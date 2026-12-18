@@ -343,6 +343,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .days div.wet{background:color-mix(in srgb,#5b9ac8 20%,var(--card))}
 .days div.wet svg{color:#3f7fae}
 .days div.go{box-shadow:inset 0 0 0 2px var(--gold)}
+.days div em,.hours div em{font-style:normal;font-size:11px;font-weight:600}
+.days div.unk{background:transparent;border:1px dashed var(--line)}.days div.unk svg{color:var(--mute)}
+.wxh{font-size:15px;font-weight:600;margin:18px 0 0}
+.hours{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:6px;scroll-snap-type:x proximity}
+.hours div{flex:0 0 64px;border-radius:12px;padding:10px 4px;text-align:center;background:var(--soft);display:grid;gap:3px;justify-items:center;font-size:12.5px;scroll-snap-align:start}
+.hours div svg{width:22px;height:22px;color:var(--green)}.hours div b{font-size:15px;font-weight:600}.hours div i{font-style:normal;font-size:11px;color:var(--mute)}
+.hours div.wet{background:color-mix(in srgb,#5b9ac8 20%,var(--card))}.hours div.wet svg{color:#3f7fae}
+.wnow{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:16px}
+.wbig{display:flex;align-items:center;gap:10px}.wbig svg{width:40px;height:40px;color:var(--green)}.wbig b{font-size:34px;font-weight:600;line-height:1}.wbig span{font-size:13px;color:var(--mute)}
+.wnow dl{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;margin:0}.wnow dt{font-size:12.5px;color:var(--mute)}.wnow dd{margin:0;font-weight:600}
+@media (max-width:480px){.wnow dl{grid-template-columns:repeat(2,auto)}}
+.walerts{margin-top:12px}.walerts li.note{font-size:13px;color:var(--mute)}.walerts li.note a{color:inherit;text-decoration:underline}
+.wplaces{margin-top:14px}.wplaces:empty{display:none}
 @media(max-width:600px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .days div i{font-style:normal;font-size:11.5px;color:var(--mute)}
 .psw{position:relative}
@@ -898,6 +911,12 @@ button,a,input,select,textarea{touch-action:manipulation}
               <label class="small psw"><span data-t="place"></span><input id="place" class="fsel" autocomplete="off" data-tp="place_ph"><div id="placeSug" class="psug" role="listbox"></div></label>
               <button class="btn" id="getWx" data-t="getwx"></button>
             </div>
+            <div class="wplaces chips" id="wplaces"></div>
+            <div class="wnow" id="wnow"></div>
+            <ul class="why walerts" id="walerts"></ul>
+            <h3 class="wxh" data-t="wx_next24"></h3>
+            <div class="hours" id="hours"></div>
+            <h3 class="wxh" data-t="wx_16"></h3>
             <div class="days" id="days"></div>
             <div class="src" id="wsrc"></div>
           </div>
@@ -1019,6 +1038,17 @@ const W = {
   p_market:['Choose a crop. Type or fetch today\'s prices. The green row leaves you the most after the truck cost.','വിള തിരഞ്ഞെടുക്കുക. ഇന്നത്തെ വില ചേർക്കുക അല്ലെങ്കിൽ തിരയുക. പച്ച വരിയിൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് കൂടുതൽ പണം.'],
   crop:['Crop','വിള'], sellq:['to sell','വിൽക്കാൻ'], getprices:['Get today\'s prices','ഇന്നത്തെ വില തിരയുക'], mk:['Market','ചന്ത'], ppq:['₹ per','₹ /'], truck:['Truck ₹','വണ്ടിക്കൂലി ₹'], home:['You get','കിട്ടുന്നത്'], addmkt:['Add a market','ചന്ത ചേർക്കുക'],
   p_harvest:['From your planting and spray records, the forecast and market prices.','നടീലും മരുന്നടിയും, കാലാവസ്ഥയും ചന്ത വിലയും നോക്കി.'],
+  wx_next24:['Next 24 hours','അടുത്ത 24 മണിക്കൂർ'], wx_16:['Next 16 days','അടുത്ത 16 ദിവസം'], wx_now:['Now','ഇപ്പോൾ'], wx_hum:['Humidity','ഈർപ്പം'], wx_wind:['Wind','കാറ്റ്'], wx_rainnow:['Rain now','ഇപ്പോഴത്തെ മഴ'], wx_upd:['Updated','പുതുക്കിയത്'],
+  wx_noplace:['Could not find "{p}". Try a nearby town name.','"{p}" കണ്ടെത്താനായില്ല. അടുത്തുള്ള പട്ടണത്തിന്റെ പേര് നൽകുക.'],
+  wx_na:['No data','വിവരമില്ല'], wx_go:['Dry day','ഉണങ്ങിയ ദിവസം'], wx_wet:['Rain','മഴ'], wx_empty:['No forecast yet. Type your place and tap Get forecast.','പ്രവചനം ഇല്ല. സ്ഥലം നൽകി "കാലാവസ്ഥ നോക്കുക" അമർത്തുക.'], wx_nohours:['Hourly forecast not loaded. Tap Get forecast again.','മണിക്കൂർ പ്രവചനം കിട്ടിയില്ല. വീണ്ടും നോക്കുക.'], wx_fail:['Could not get the forecast. Check the internet and try again.','പ്രവചനം കിട്ടിയില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കുക.'],
+  wx_old:['This forecast is old (from {when}). Refresh it before planning; old forecasts are not used to pick harvest days.','ഈ പ്രവചനം പഴയതാണ് ({when}). പ്ലാൻ ചെയ്യും മുൻപ് പുതുക്കുക; പഴയ പ്രവചനം വെച്ച് വിളവെടുപ്പ് ദിവസം തീരുമാനിക്കില്ല.'],
+  wx_oldplan:['The forecast is old, so no harvest day is picked. Open Weather to refresh it.','പ്രവചനം പഴയതായതിനാൽ ദിവസം തീരുമാനിച്ചില്ല. കാലാവസ്ഥ പേജിൽ പുതുക്കുക.'],
+  wx_heavy:['{day}: about {mm} mm of rain forecast, which IMD calls heavy rain. Protect harvested crop and check drainage.','{day}: ഏകദേശം {mm} മി.മീ. മഴ പ്രവചിക്കുന്നു (IMD കണക്കിൽ കനത്ത മഴ). വിളവ് സംരക്ഷിക്കുക, വെള്ളം ഒഴുകിപ്പോകാൻ വഴി നോക്കുക.'],
+  wx_vheavy:['{day}: about {mm} mm of rain forecast, which IMD calls very heavy rain. Protect harvested crop and check drainage.','{day}: ഏകദേശം {mm} മി.മീ. മഴ പ്രവചിക്കുന്നു (IMD കണക്കിൽ അതിശക്തമായ മഴ). വിളവ് സംരക്ഷിക്കുക, വെള്ളം ഒഴുകിപ്പോകാൻ വഴി നോക്കുക.'],
+  wx_xheavy:['{day}: about {mm} mm of rain forecast, which IMD calls extremely heavy rain. Follow official warnings and stay safe.','{day}: ഏകദേശം {mm} മി.മീ. മഴ പ്രവചിക്കുന്നു (IMD കണക്കിൽ അത്യന്തം കനത്ത മഴ). ഔദ്യോഗിക മുന്നറിയിപ്പുകൾ ശ്രദ്ധിക്കുക.'],
+  wx_spray:['Rain likely from about {time} ({rain}% chance). Spray or fertiliser put on before then may wash off.','ഏകദേശം {time} മുതൽ മഴയ്ക്ക് സാധ്യത ({rain}%). അതിനു മുൻപ് അടിക്കുന്ന മരുന്നോ വളമോ ഒലിച്ചുപോയേക്കാം.'],
+  wx_unknown:['No rain data for {days}. Treat these days as unknown, not dry.','{days}: മഴയുടെ വിവരമില്ല. ഈ ദിവസങ്ങൾ ഉണങ്ങിയതാണെന്ന് കരുതരുത്.'],
+  wx_imdnote:['These come from forecast figures, not official warnings. For official alerts see','ഇവ പ്രവചന കണക്കിൽ നിന്നാണ്, ഔദ്യോഗിക മുന്നറിയിപ്പല്ല. ഔദ്യോഗിക മുന്നറിയിപ്പിന്:'],
   p_weather:['Gold boxes are good harvest days. Blue means rain.','മഞ്ഞ കള്ളി: വിളവെടുക്കാൻ നല്ല ദിവസം. നീല: മഴ.'], place:['Place','സ്ഥലം'], getwx:['Get the forecast','കാലാവസ്ഥ തിരയുക'],
   safety:['Spray safety','മരുന്ന് സുരക്ഷ'], safety_p:['Do not harvest a field until its waiting time is over. Wear gloves and a mask when spraying.','കാത്തിരിപ്പ് സമയം കഴിയും വരെ വിളവെടുക്കരുത്. തളിക്കുമ്പോൾ കയ്യുറയും മാസ്കും ധരിക്കുക.'],
   p_truck:['Plan a trip with neighbours. The truck cost is split by how much each person sends.','അയൽക്കാരോടൊപ്പം യാത്ര പ്ലാൻ ചെയ്യുക. ഓരോരുത്തരും അയക്കുന്ന അളവ് അനുസരിച്ച് വണ്ടിക്കൂലി പങ്കിടും.'],
@@ -1154,7 +1184,7 @@ const W = {
   ca_labour:['Labour','പണിക്കൂലി'], ca_fertiliser:['Fertiliser','വളം'], ca_seed:['Seed','വിത്ത്'], ca_spray:['Pesticide','മരുന്ന്'], ca_machinery:['Machinery','യന്ത്രം'], ca_transport:['Transport','വണ്ടിക്കൂലി'], ca_other:['Other','മറ്റുള്ളവ'],
   safe_from:['Label interval ends','ലേബൽ പ്രകാരമുള്ള കാത്തിരിപ്പ് തീരുന്നത്'], safe_now:['Recorded label interval has passed','രേഖപ്പെടുത്തിയ കാത്തിരിപ്പ് സമയം കഴിഞ്ഞു'], sprayed_on:['Sprayed on','തളിച്ചത്'],
   labelinterval:['Pre-harvest interval from the product label (days, optional)','ഉൽപ്പന്നത്തിന്റെ ലേബലിലെ വിളവെടുപ്പിന് മുമ്പുള്ള കാത്തിരിപ്പ് (ദിവസം, വേണമെങ്കിൽ)'],
-  sprayunknown:['Harvest on hold. Check the pesticide label for this crop and record the waiting period.','വിളവെടുപ്പ് മാറ്റിവയ്ക്കുക. ഈ വിളയ്ക്കുള്ള മരുന്നിന്റെ ലേബൽ നോക്കി കാത്തിരിപ്പ് സമയം രേഖപ്പെടുത്തുക.'],
+  sprayunknown:['Safety status unknown. Harvest on hold: check the product label for this crop\'s waiting period, or ask your Krishi Bhavan, then record it.','സുരക്ഷാ നില അറിയില്ല. വിളവെടുപ്പ് മാറ്റിവയ്ക്കുക: ഈ വിളയ്ക്കുള്ള കാത്തിരിപ്പ് സമയം മരുന്നിന്റെ ലേബലിൽ നോക്കുക, അല്ലെങ്കിൽ കൃഷിഭവനിൽ ചോദിക്കുക, എന്നിട്ട് രേഖപ്പെടുത്തുക.'],
   sprayfield:['Unassigned spray','പറമ്പ് ചേർക്കാത്ത മരുന്ന് രേഖ'],
   micstarting:['Opening microphone…','മൈക്ക് തുറക്കുന്നു…'], micempty:['No speech heard. Try again or type your note.','ശബ്ദം കേട്ടില്ല. വീണ്ടും പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.'],
   plan_none:['Nothing to plan yet. Say when you planted, for example “Planted tapioca in the north plot today”.','പ്ലാൻ ചെയ്യാൻ ഒന്നുമില്ല. നട്ടത് പറയുക, ഉദാ: “ഇന്ന് വടക്കേ പറമ്പിൽ കപ്പ നട്ടു”.'],
@@ -1628,8 +1658,30 @@ const markets = (F, ck) => {
   const unit = marketUnit(F,c), q = num(S.prefs.sellQty[quoteKey(c,unit)]) ?? F.cropStock(c.k,unit);
   return S.prefs.markets.map((m,i)=>{ const p = quotePrice(m,c,unit), truck = num(m.truck); return {...m, i, q, unit, p, net: (p>0 && q>0 && truck!=null && truck>=0) ? p*q - truck : null}; }).sort((a,b)=>(b.net??-Infinity)-(a.net??-Infinity));
 };
+const WX_OLD_H = 12;
+const wxAge = () => { const f = S.prefs.forecast; return f?.ts ? (Date.now() - f.ts) / 3600e3 : null; };
+const wxOld = () => { const a = wxAge(); return a == null || a > WX_OLD_H; };
 const fc = () => { const f = S.prefs.forecast; return (f?.place===S.prefs.place ? f.days || [] : []).filter(d=>d.date>=iso(today())); };
 const wetDay = d => num(d.rain)>=60 || num(d.mm)>=2;
+// IMD names for rain in a day (mm): heavy 64.5–115.5, very heavy 115.6–204.4, extremely heavy 204.5 or more.
+// These come from the forecast figures; they are not IMD warnings.
+const rainBand = mm => mm==null ? null : mm >= 204.5 ? 'xheavy' : mm >= 115.6 ? 'vheavy' : mm >= 64.5 ? 'heavy' : null;
+const wxAlerts = () => {
+  const out = [], ds = fc().slice(0, 5), f = S.prefs.forecast;
+  if (!ds.length) return out;
+  if (wxOld()) out.push(['warn', 'wx_old', {when: f?.ts ? tm(f.ts) : ''}]);
+  for (const d of ds) { const b = rainBand(num(d.mm)); if (b) out.push(['rain', 'wx_'+b, {day: dayName(d.date), mm: d.mm}]); }
+  const hs = (f?.hours||[]).filter(h => h.time.slice(0,13) >= hourKey()), wetH = hs.find(h => num(h.rain) >= 60 || num(h.mm) >= 1);
+  if (wetH && !wxOld()) out.push(['rain', 'wx_spray', {time: hhmm(wetH.time), rain: wetH.rain}]);
+  const unk = ds.filter(d => num(d.rain)==null || num(d.mm)==null);
+  if (unk.length) out.push(['warn', 'wx_unknown', {days: unk.map(d => dayName(d.date)).join(', ')}]);
+  return out;
+};
+const alertText = ([ic, k, v]) => Object.entries(v).reduce((s, [a, b]) => s.replaceAll('{'+a+'}', b), t(k));
+// the forecast's hours are local time (Asia/Kolkata), so compare with the local hour
+const hourKey = (d = new Date()) => `${iso(d)}T${String(d.getHours()).padStart(2,'0')}`;
+const tm = ts => new Date(ts).toLocaleString(loc(), {weekday:'short', hour:'numeric', minute:'2-digit'});
+const hhmm = s => { const d = new Date(s); return d.toLocaleTimeString(loc(), {hour:'numeric', minute:'2-digit'}); };
 const sprayEnd = e => {
   const days = num(e.labelInterval);
   if (!e.field || !e.crop || !e.item || /^(pesticide|spray|മരുന്ന്|കീടനാശിനി)$/i.test(e.item.trim()) || !Number.isInteger(days) || days<0 || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return null;
@@ -1652,12 +1704,12 @@ const plan = (F, field) => {
   for (const d of fc()) {
     if (wetDay(d) && !rain) rain = d;
     if (d.date < iso(start)) continue;
-    if (!blocked && num(d.rain)!=null && num(d.rain)<50 && !wetDay(d) && !day) day = d;
+    if (!blocked && !wxOld() && num(d.rain)!=null && num(d.mm)!=null && num(d.rain)<50 && !wetDay(d) && !day) day = d;
   }
   const when = day ? parse(day.date) : start;
   const ms = markets(F, crop.k);
   const best = ms.find(m=>m.net!=null);
-  return {field, f, crop, age, days, pct, ready, safe, blocked, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0};
+  return {field, f, crop, age, days, pct, ready, safe, blocked, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0, oldFc: fc().length>0 && wxOld()};
 };
 
 /* ================= RENDER ================= */
@@ -1801,7 +1853,8 @@ R.harvest = F => {
     S.ui.say = head;
     const why = [['ok', ml ? `${cn} ${Math.round(p.pct*100)}% പാകം (${p.age}/${p.days} ദിവസം). ഏകദേശം ${fd(p.ready)} പാകമാകും.` : `${cn} is ${Math.round(p.pct*100)}% ready: day ${p.age} of about ${p.days}. Ready about ${fd(p.ready)} (crop timing varies).`]];
     if (!p.blocked && p.safe) why.push([p.safe>today()?'warn':'ok', p.safe>today() ? `${t('safe_from')} ${fd(p.safe)}.` : t('safe_now')]);
-    if (!p.hasFc) why.push(['warn', ml?'കാലാവസ്ഥ നോക്കിയിട്ടില്ല. കാലാവസ്ഥ പേജിൽ തിരയുക.':'No forecast yet. Get it on the Weather page to pick a dry day.']);
+    if (p.oldFc) why.push(['warn', t('wx_oldplan')]);
+    else if (!p.hasFc) why.push(['warn', ml?'കാലാവസ്ഥ നോക്കിയിട്ടില്ല. കാലാവസ്ഥ പേജിൽ തിരയുക.':'No forecast yet. Get it on the Weather page to pick a dry day.']);
     else if (p.inForecast) why.push(['ok', ml?`${dayName(p.when)} മഴ സാധ്യത കുറവ്.`:`Low chance of rain on ${dayName(p.when)}.`]);
     else if (diff(p.start, today()) <= 7) why.push(['warn', ml?'പ്രവചനത്തിൽ ഉണങ്ങിയ ദിവസമില്ല. അടുത്ത ദിവസങ്ങളിൽ വീണ്ടും നോക്കുക.':'No dry day in the forecast after the crop is ready. Check again closer to the date.']);
     if (p.rain) why.push(['warn', ml?`${dayName(p.rain.date)} മഴ (${p.rain.rain}%). വിളവ് മൂടി വെക്കുക.`:`Rain likely ${dayName(p.rain.date)} (${p.rain.rain}%). Keep the crop covered.`]);
@@ -1818,7 +1871,16 @@ R.weather = F => {
   const pc = $('#plantCrop'); if (!pc.options.length || pc.dataset.lang !== S.prefs.lang) { const cur = pc.value || 'tapioca'; pc.innerHTML = CROPS.map(c=>`<option value="${c.k}">${esc(ML()?c.ml:c.en)}</option>`).join(''); pc.value = cur; pc.dataset.lang = S.prefs.lang; }
   const ds = fc(), good = new Set();
   for (const n in F.fields) { const p = plan(F,n); if (p && p.inForecast) good.add(iso(p.when)); }
-  $('#days').innerHTML = ds.length ? ds.slice(0,16).map(d=>{const r=num(d.rain), ic = (d.sky==='rain'||wetDay(d))?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${(d.sky==='rain'||wetDay(d))?'wet':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${r==null?'—':esc(r)+'%'}</span>${d.mm!=null?`<i>${esc(d.mm)} mm</i>`:''}</div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('none'))}</div>`;
+  $('#days').innerHTML = ds.length ? ds.slice(0,16).map(d=>{const r=num(d.rain), unk = r==null || num(d.mm)==null, wet = d.sky==='rain'||wetDay(d), ic = unk ? 'warn' : wet?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${wet?'wet':''} ${unk?'unk':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]||''}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${r==null?esc(t('wx_na')):esc(r)+'%'}</span>${d.mm!=null?`<i>${esc(d.mm)} mm</i>`:''}${good.has(d.date)?`<em>${esc(t('wx_go'))}</em>`:wet?`<em>${esc(t('wx_wet'))}</em>`:''}</div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('wx_empty'))}</div>`;
+  const fw = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null, nw = fw?.now, val = (v, u) => v==null ? t('wx_na') : `${Math.round(v)}${u}`;
+  $('#wnow').innerHTML = nw ? `<div class="wbig">${I[nw.sky==='rain'?'rain':nw.sky]||''}<b>${esc(val(nw.temp,'°C'))}</b><span>${esc(t('wx_now'))}</span></div>
+    <dl><div><dt>${esc(t('wx_hum'))}</dt><dd>${esc(val(nw.hum,'%'))}</dd></div><div><dt>${esc(t('wx_wind'))}</dt><dd>${esc(val(nw.wind,' km/h'))}</dd></div><div><dt>${esc(t('wx_rainnow'))}</dt><dd>${nw.mm==null?esc(t('wx_na')):esc(nw.mm)+' mm'}</dd></div><div><dt>${esc(t('wx_upd'))}</dt><dd>${esc(tm(fw.ts))}</dd></div></dl>` : '';
+  const al = fw ? wxAlerts() : [];
+  $('#walerts').innerHTML = al.map(a=>`<li class="warn">${I[a[0]]||I.warn}<span>${esc(alertText(a))}</span></li>`).join('') + (al.some(a=>/^wx_(x|v)?heavy/.test(a[1])) ? `<li class="note"><span>${esc(t('wx_imdnote'))} <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">IMD</a> · <a href="https://sdma.kerala.gov.in/" target="_blank" rel="noopener">KSDMA</a></span></li>` : '');
+  const hs = (fw?.hours||[]).filter(h=>h.time.slice(0,13) >= hourKey());
+  $('#hours').innerHTML = hs.length ? hs.map(h=>`<div class="${num(h.rain)>=60||num(h.mm)>=1?'wet':''}"><span>${esc(hhmm(h.time))}</span>${I[h.sky==='rain'?'rain':h.sky]||''}<b>${esc(val(h.temp,'°'))}</b><span>${h.rain==null?esc(t('wx_na')):esc(h.rain)+'%'}</span>${num(h.mm)?`<i>${esc(h.mm)} mm</i>`:''}</div>`).join('') : `<p class="small mute">${esc(t(fw ? 'wx_nohours' : 'wx_empty'))}</p>`;
+  const seen = new Set(), places = [S.prefs.place, ...(S.prefs.wxPlaces||[]), ...plots().map(p=>p.place)].map(x=>String(x||'').trim()).filter(x => { const k = lc(placeQ(x)); if (!x || seen.has(k)) return false; seen.add(k); return true; });
+  $('#wplaces').innerHTML = places.length > 1 ? places.map(p=>`<button type="button" class="chip ${p===S.prefs.place?'on':''}" data-wplace="${esc(p)}" aria-pressed="${p===S.prefs.place}">${esc(p.split(',')[0])}</button>`).join('') : '';
   const f = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null, src = f?.sources || [];
   $('#wsrc').innerHTML = f ? `${f.sample?esc(t('samplenote')):f.free?esc(t('wxfree')):esc(fd(f.at))} · ${esc(f.place||'')}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}` : '';
   const sprays = [...Object.values(F.fields).filter(f=>!f.harvest).flatMap(f=>f.sprays||[]), ...F.unassignedSprays];
@@ -2431,8 +2493,9 @@ const wireDict = d => {
 
 /* ---------- free weather: Open-Meteo (no key, no AI limit) ---------- */
 const OM_GEO = 'https://geocoding-api.open-meteo.com/v1/search', OM_FC = 'https://api.open-meteo.com/v1/forecast';
-const PLACE_ML = {'തിരുവനന്തപുരം':'Thiruvananthapuram','കൊല്ലം':'Kollam','പത്തനംതിട്ട':'Pathanamthitta','ആലപ്പുഴ':'Alappuzha','കോട്ടയം':'Kottayam','ഇടുക്കി':'Idukki','എറണാകുളം':'Ernakulam','കൊച്ചി':'Kochi','തൃശ്ശൂർ':'Thrissur','തൃശൂർ':'Thrissur','പാലക്കാട്':'Palakkad','മലപ്പുറം':'Malappuram','കോഴിക്കോട്':'Kozhikode','വയനാട്':'Kalpetta','കല്പറ്റ':'Kalpetta','കണ്ണൂർ':'Kannur','കാസർഗോഡ്':'Kasaragod','കാസർകോട്':'Kasaragod','കുന്നംകുളം':'Kunnamkulam','ചങ്ങനാശ്ശേരി':'Changanassery','കായംകുളം':'Kayamkulam','കരുനാഗപ്പള്ളി':'Karunagappalli','കൊട്ടാരക്കര':'Kottarakkara','പുനലൂർ':'Punalur','അടൂർ':'Adoor','തിരുവല്ല':'Thiruvalla','പാല':'Pala','തൊടുപുഴ':'Thodupuzha','മൂവാറ്റുപുഴ':'Muvattupuzha','ആലുവ':'Aluva','പെരുമ്പാവൂർ':'Perumbavoor','ചാലക്കുടി':'Chalakudy','ഇരിങ്ങാലക്കുട':'Irinjalakuda','ഗുരുവായൂർ':'Guruvayur','ഒറ്റപ്പാലം':'Ottappalam','മണ്ണാർക്കാട്':'Mannarkkad','പെരിന്തൽമണ്ണ':'Perinthalmanna','തിരൂർ':'Tirur','മഞ്ചേരി':'Manjeri','വടകര':'Vatakara','തലശ്ശേരി':'Thalassery','പയ്യന്നൂർ':'Payyanur','കാഞ്ഞങ്ങാട്':'Kanhangad','നെയ്യാറ്റിൻകര':'Neyyattinkara','ആറ്റിങ്ങൽ':'Attingal','വർക്കല':'Varkala','ചേർത്തല':'Cherthala','കുട്ടനാട്':'Kuttanad','മാവേലിക്കര':'Mavelikkara','ഹരിപ്പാട്':'Haripad','സുൽത്താൻ ബത്തേരി':'Sultan Bathery','മാനന്തവാടി':'Mananthavady','നിലമ്പൂർ':'Nilambur','കട്ടപ്പന':'Kattappana','മൂന്നാർ':'Munnar','കുമളി':'Kumily'};
-const placeQ = q => { q = String(q||'').split(',')[0].trim(); for (const k in PLACE_ML) if (q.startsWith(k) || k.startsWith(q) && q.length >= 2) return PLACE_ML[k]; return q; };
+const PLACE_ML = {'തിരുവനന്തപുരം':'Thiruvananthapuram','കൊല്ലം':'Kollam','പത്തനംതിട്ട':'Pathanamthitta','ആലപ്പുഴ':'Alappuzha','കോട്ടയം':'Kottayam','ഇടുക്കി':'Idukki','എറണാകുളം':'Ernakulam','കൊച്ചി':'Kochi','തൃശ്ശൂർ':'Thrissur','തൃശൂർ':'Thrissur','പാലക്കാട്':'Palakkad','മലപ്പുറം':'Malappuram','കോഴിക്കോട്':'Kozhikode','വയനാട്':'Kalpatta','കല്പറ്റ':'Kalpetta','കണ്ണൂർ':'Kannur','കാസർഗോഡ്':'Kasaragod','കാസർകോട്':'Kasaragod','കുന്നംകുളം':'Kunnamkulam','ചങ്ങനാശ്ശേരി':'Changanassery','കായംകുളം':'Kayamkulam','കരുനാഗപ്പള്ളി':'Karunagappalli','കൊട്ടാരക്കര':'Kottarakkara','പുനലൂർ':'Punalur','അടൂർ':'Adoor','തിരുവല്ല':'Thiruvalla','പാല':'Pala','തൊടുപുഴ':'Thodupuzha','മൂവാറ്റുപുഴ':'Muvattupuzha','ആലുവ':'Aluva','പെരുമ്പാവൂർ':'Perumbavoor','ചാലക്കുടി':'Chalakudy','ഇരിങ്ങാലക്കുട':'Irinjalakuda','ഗുരുവായൂർ':'Guruvayur','ഒറ്റപ്പാലം':'Ottappalam','മണ്ണാർക്കാട്':'Mannarkkad','പെരിന്തൽമണ്ണ':'Perinthalmanna','തിരൂർ':'Tirur','മഞ്ചേരി':'Manjeri','വടകര':'Vatakara','തലശ്ശേരി':'Thalassery','പയ്യന്നൂർ':'Payyanur','കാഞ്ഞങ്ങാട്':'Kanhangad','നെയ്യാറ്റിൻകര':'Neyyattinkara','ആറ്റിങ്ങൽ':'Attingal','വർക്കല':'Varkala','ചേർത്തല':'Cherthala','കുട്ടനാട്':'Kuttanad','മാവേലിക്കര':'Mavelikkara','ഹരിപ്പാട്':'Haripad','സുൽത്താൻ ബത്തേരി':'Sultan Bathery','മാനന്തവാടി':'Mananthavady','നിലമ്പൂർ':'Nilambur','കട്ടപ്പന':'Kattappana','മൂന്നാർ':'Munnar','കുമളി':'Kumily'};
+const PLACE_EN = {wayanad:'Kalpatta', kalpetta:'Kalpatta', kasargod:'Kasaragod', calicut:'Kozhikode', trivandrum:'Thiruvananthapuram', alleppey:'Alappuzha', quilon:'Kollam', palghat:'Palakkad', trichur:'Thrissur', cannanore:'Kannur', cochin:'Kochi'};
+const placeQ = q => { q = String(q||'').split(',')[0].trim(); if (PLACE_EN[q.toLowerCase()]) return PLACE_EN[q.toLowerCase()]; for (const k in PLACE_ML) if (q.startsWith(k) || k.startsWith(q) && q.length >= 2) return PLACE_ML[k]; return q; };
 const geoSearch = async q => {
   const name = placeQ(q); if (name.length < 2) return [];
   const r = await fetch(`${OM_GEO}?name=${encodeURIComponent(name)}&count=10&language=en&format=json&countryCode=IN`); if (!r.ok) throw {code:'geo'};
@@ -2447,13 +2510,17 @@ const getForecast = async () => {
     const requested = S.prefs.place;
     let g = S.prefs.placeGeo;
     if (!g) { const res = await geoSearch(requested || 'Thrissur'); if (!res.length) throw {code:'noplace'}; g = res[0]; }
-    const r = await fetch(`${OM_FC}?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=16`);
+    const r = await fetch(`${OM_FC}?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=precipitation_probability,precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&forecast_hours=24&timezone=Asia%2FKolkata&forecast_days=16`);
     if (!r.ok) throw {code:'wx'};
-    const d = (await r.json()).daily;
-    const days = d.time.map((date,i)=>{ const mm = num(d.precipitation_sum?.[i]), pr = num(d.precipitation_probability_max?.[i]); return {date, rain:pr==null?null:Math.round(pr), mm:mm==null?null:+mm.toFixed(1), max:d.temperature_2m_max?.[i], min:d.temperature_2m_min?.[i], sky: mm>=2 ? 'rain' : skyOf(d.weather_code?.[i])}; });
+    const J = await r.json(), d = J.daily;
+    const days = d.time.map((date,i)=>{ const mm = num(d.precipitation_sum?.[i]), pr = num(d.precipitation_probability_max?.[i]); return {date, rain:pr==null?null:Math.round(pr), mm:mm==null?null:+mm.toFixed(1), max:d.temperature_2m_max?.[i], min:d.temperature_2m_min?.[i], wind:num(d.wind_speed_10m_max?.[i]), gust:num(d.wind_gusts_10m_max?.[i]), sky: mm>=2 ? 'rain' : skyOf(d.weather_code?.[i])}; });
     if (S.prefs.place!==requested) return null;
     S.prefs.placeGeo = g; S.prefs.place = `${g.name}, ${g.admin}`;
-    S.prefs.forecast = {at: iso(today()), ts: Date.now(), place: S.prefs.place, free:true, days, sources:[{url:'https://open-meteo.com/', title:'Open-Meteo'}]};
+    S.prefs.wxPlaces = [S.prefs.place, ...(S.prefs.wxPlaces||[]).filter(x => x!==S.prefs.place)].slice(0, 6);
+    const c = J.current || {}, h = J.hourly || {};
+    const now = c.time ? {time:c.time, temp:num(c.temperature_2m), hum:num(c.relative_humidity_2m), mm:num(c.precipitation), wind:num(c.wind_speed_10m), sky:skyOf(c.weather_code)} : null;
+    const hours = (h.time||[]).slice(0,24).map((time,i)=>({time, rain:num(h.precipitation_probability?.[i]), mm:num(h.precipitation?.[i]), temp:num(h.temperature_2m?.[i]), hum:num(h.relative_humidity_2m?.[i]), wind:num(h.wind_speed_10m?.[i]), sky:skyOf(h.weather_code?.[i])}));
+    S.prefs.forecast = {at: iso(today()), ts: Date.now(), place: S.prefs.place, free:true, days, now, hours, sources:[{url:'https://open-meteo.com/', title:'Open-Meteo'}]};
     savePrefs();
     return S.prefs.forecast;
   })();
@@ -2931,6 +2998,12 @@ const plotFromSpeech = text => {
 };
 
 const unpaidText = e => num(e.received) > 0 && num(e.amount) ? `${rs(num(e.received))} ${t('got')}, ${rs(num(e.amount)-num(e.received))} ${t('tocome')}` : t('unpaid');
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-wplace]'); if (!b || b.dataset.wplace===S.prefs.place) return;
+  const prev = [S.prefs.place, S.prefs.placeGeo], want = b.dataset.wplace;
+  S.prefs.place = want; S.prefs.placeGeo = null; b.disabled = true;
+  getForecast().then(() => render()).catch(err => { [S.prefs.place, S.prefs.placeGeo] = prev; savePrefs(); toast(t(err?.code==='noplace' ? 'wx_noplace' : 'wx_fail').replace('{p}', want)); });
+});
 /* events */
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) return removeEntry(d.dataset.del);

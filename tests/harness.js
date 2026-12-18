@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const EXPOSE = ['S', 'facts', 'plan', 'sentence', 'sentenceEn', 'sentenceMl', 'localParse', 'validateRecord', 'cropOf', 'inputOf',
   'calcFert', 'calcSpray', 'calcPlants', 'calcSeed', 'calcLand', 'calcCheck', 'money', 'lowStock', 'fieldName', 'W', 't', 'iso', 'today',
-  'addEntries', 'updateEntry', 'removeEntry', 'render', 'R', 'stockUnitLabel', 'priceStatus', 'sJson', 'summary', 'SAMPLE', 'plots', 'plotByName', 'autoPlot', 'plotCheck', 'plotAcres', 'areaText', 'stageOf', 'drawPending', 'plotChips', 'closeWord', 'INPUTS', 'filterRecords', 'recordsCSV', 'cropOn', 'csvCell', 'drawFilters', 'sumMoney', 'groupMoney', 'stockShort', 'plotFromSpeech', 'confirmAsk', 'needsPlot', 'drawDiary', 'setPending', 'unpaidText'];
+  'addEntries', 'updateEntry', 'removeEntry', 'render', 'R', 'stockUnitLabel', 'priceStatus', 'sJson', 'summary', 'SAMPLE', 'plots', 'plotByName', 'autoPlot', 'plotCheck', 'plotAcres', 'areaText', 'stageOf', 'drawPending', 'plotChips', 'closeWord', 'INPUTS', 'filterRecords', 'wxAlerts', 'wxOld', 'rainBand', 'alertText', 'plan', 'recordsCSV', 'cropOn', 'csvCell', 'drawFilters', 'sumMoney', 'groupMoney', 'stockShort', 'plotFromSpeech', 'confirmAsk', 'needsPlot', 'drawDiary', 'setPending', 'unpaidText'];
 
 export function load({ lang = 'en', entries = [], prefs = {}, now } = {}) {
   // drop external scripts (shim, login) and the network; keep the app script
