@@ -11,7 +11,7 @@
 <script src="/shim.js"></script>
 <script type="module" src="/login.js"></script>
 <title>KrishiOne</title>
-<meta name="claude:search" content="KrishiOne, a working Malayalam voice farm book. Speak in any Kerala dialect (Thiruvananthapuram to Kasaragod) or type what you did in the field, confirm what was understood, then save; Claude turns it into records, and common words are understood on the phone even without internet that update stock, money in and out, spray safety dates and a harvest-to-sale plan for paddy, tapioca, banana, vegetables and more. Market prices and weather can be fetched by web search, shared truck costs are split, and tips come from your own records. Minimal light design with English and Malayalam modes, plus a scroll-animated introduction website. Farm management app, crop diary, farm ledger.">
+<meta name="claude:search" content="KrishiOne, a working Malayalam voice farm book. Speak in any Kerala dialect (Thiruvananthapuram to Kasaragod) or type what you did in the field, confirm what was understood, then save; Claude turns it into records, and common words are understood on the phone even without internet that update stock, money in and out, spray safety dates and a harvest-to-sale plan for paddy, tapioca, banana, vegetables and more. Market prices and weather can be fetched by web search, an agri calculator works out fertilizer bags, spray mix, plant count and land units, and tips come from your own records. Minimal light design with English and Malayalam modes, plus a scroll-animated introduction website. Farm management app, crop diary, farm ledger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
@@ -493,6 +493,19 @@ button,a,input,select,textarea{touch-action:manipulation}
 .ask b{display:block;font-weight:500;margin-bottom:10px}
 .ask .opts{display:flex;flex-wrap:wrap;gap:8px}
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.ctabs{margin-top:0}
+.ctabs button.on{background:var(--green);color:var(--bg1);box-shadow:none}
+.cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.cform label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.cform input,.cform select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;color:var(--ink)}
+.cform .pair{display:grid;grid-template-columns:1fr auto;gap:6px}
+.cform .pair select{width:auto}
+.cout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.cout div{background:var(--soft);border-radius:14px;padding:14px 16px}
+.cout span{display:block;font-size:13.5px;color:var(--mute)}
+.cout b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:2px;color:var(--green)}
+.cout small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.cnote{font-size:13.5px;color:var(--mute);margin-top:14px;line-height:1.55}
 .mhead label{display:grid;gap:4px}
 .mhead .btn{margin-left:auto}
 .mlist{margin-top:14px}
@@ -787,9 +800,9 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
       </section>
 
-      <section class="pg" data-pg="truck">
-        <div class="pt"><h1 data-t="n_truck"></h1><p data-t="p_truck"></p></div>
-        <div class="stk"><div id="trips" class="stk"></div><div><button class="btn" id="addTrip" data-t="newtrip"></button></div></div>
+      <section class="pg" data-pg="calc">
+        <div class="pt"><h1 data-t="n_calc"></h1><p data-t="p_calc"></p></div>
+        <div class="stk"><div class="chips ctabs" id="calcTabs" role="tablist"></div><div class="card" id="calcBox"></div></div>
       </section>
 
       <section class="pg" data-pg="tips">
@@ -875,7 +888,7 @@ const W = {
   m_title:['Add a record','രേഖ ചേർക്കുക'], f_date:['Date','തീയതി'], f_type:['What happened','എന്തു ചെയ്തു'], f_item:['Item or crop','സാധനം / വിള'], f_field:['Field','കണ്ടം / പറമ്പ്'], f_qty:['Quantity','അളവ്'], f_unit:['Unit','യൂണിറ്റ്'], f_amount:['Money (₹)','തുക (₹)'], f_cat:['Money type','ചെലവിന്റെ തരം'],
   e_title:['Your farm book is empty','കൃഷി പുസ്തകം ഇപ്പോൾ ശൂന്യമാണ്'], e_text:['Say your first note above, or load a sample season to see how it works.','മുകളിൽ ആദ്യ കുറിപ്പ് പറയുക, അല്ലെങ്കിൽ മാതൃകാ സീസൺ തുറന്നു നോക്കുക.'],
   sample:['Load a sample season','മാതൃകാ സീസൺ തുറക്കുക'], t_title:['Today','ഇന്ന് ചെയ്യാനുള്ളത്'], nothing:['Nothing urgent today.','ഇന്ന് അടിയന്തിരമായി ഒന്നുമില്ല.'], open:['Open','തുറക്കുക'],
-  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_truck:['Share a truck','വണ്ടി പങ്കിടാം'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
+  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_calc:['Agri calculator','കൃഷി കാൽക്കുലേറ്റർ'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
   p_records:['Everything you said, and the stock it adds up to. Tap × to remove a mistake.','നിങ്ങൾ പറഞ്ഞതെല്ലാം, അതിൽ നിന്നുള്ള സ്റ്റോക്കും. തെറ്റ് മായ്ക്കാൻ × തൊടുക.'],
   stock:['Stock in store','കയ്യിലുള്ള സ്റ്റോക്ക്'], stock_p:['From what you bought, harvested, used and sold.','വാങ്ങിയതും വിളവെടുത്തതും ഉപയോഗിച്ചതും വിറ്റതും കണക്കാക്കി.'], diary:['Diary','ഡയറി'],
   p_money:['Money in and out, from your records.','നിങ്ങളുടെ രേഖകളിൽ നിന്നുള്ള വരവും ചെലവും.'],
@@ -886,7 +899,27 @@ const W = {
   p_weather:['Gold boxes are good harvest days. Blue means rain.','മഞ്ഞ കള്ളി: വിളവെടുക്കാൻ നല്ല ദിവസം. നീല: മഴ.'], place:['Place','സ്ഥലം'], getwx:['Get the forecast','കാലാവസ്ഥ തിരയുക'],
   safety:['Spray safety','മരുന്ന് സുരക്ഷ'], safety_p:['Do not harvest a field until its waiting time is over. Wear gloves and a mask when spraying.','കാത്തിരിപ്പ് സമയം കഴിയും വരെ വിളവെടുക്കരുത്. തളിക്കുമ്പോൾ കയ്യുറയും മാസ്കും ധരിക്കുക.'],
   p_truck:['Plan a trip with neighbours. The truck cost is split by how much each person sends.','അയൽക്കാരോടൊപ്പം യാത്ര പ്ലാൻ ചെയ്യുക. ഓരോരുത്തരും അയക്കുന്ന അളവ് അനുസരിച്ച് വണ്ടിക്കൂലി പങ്കിടും.'],
-  newtrip:['Plan a new trip','പുതിയ യാത്ര'], p_tips:['Suggestions based on your farm records, market estimates, and forecast.','നിങ്ങളുടെ രേഖകൾ വായിച്ച് മെച്ചപ്പെടുത്താനുള്ള നിർദേശങ്ങൾ.'], gettips:['Get tips from my records','എന്റെ രേഖകളിൽ നിന്ന് നിർദേശങ്ങൾ'],
+  p_calc:['Work out the right amount before you buy or spray.','വാങ്ങുന്നതിനും തളിക്കുന്നതിനും മുൻപ് ശരിയായ അളവ് കണക്കാക്കുക.'],
+  c_fert:['Fertilizer','വളം'], c_spray:['Spray mix','മരുന്ന് കലക്കൽ'], c_plants:['Plant count','ചെടികളുടെ എണ്ണം'], c_seed:['Seed','വിത്ത്'], c_land:['Land units','സ്ഥല അളവ്'],
+  c_area:['Land area','സ്ഥലം'], c_preset:['Crop','വിള'], c_own:['Type my own','സ്വയം നൽകുക'], c_basis:['Dose given per','അളവ് ഏതിന്'],
+  c_perplant:['plant / palm','ചെടി / തെങ്ങ്'], c_plantsn:['Number of plants','ചെടികളുടെ എണ്ണം'],
+  c_n:['N (nitrogen)','N (നൈട്രജൻ)'], c_p:['P₂O₅ (phosphorus)','P₂O₅ (ഫോസ്ഫറസ്)'], c_k:['K₂O (potash)','K₂O (പൊട്ടാഷ്)'],
+  c_unitk:['kg','കിലോ'], c_unitg:['g','ഗ്രാം'], c_psrc:['Phosphorus from','ഫോസ്ഫറസിന്'],
+  c_urea:['Urea','യൂറിയ'], c_mop:['Potash (MOP)','പൊട്ടാഷ് (MOP)'], c_bags:['bags','ചാക്ക്'], c_each:['Each plant','ഒരു ചെടിക്ക്'],
+  c_fertnote:['Crop values are general KAU Package of Practices doses. Your soil test or Krishi Bhavan advice comes first. Give organic manure and lime as advised.','വിള തിരഞ്ഞെടുക്കുമ്പോൾ വരുന്നത് KAU പാക്കേജ് ഓഫ് പ്രാക്ടീസസിലെ പൊതുവായ അളവാണ്. മണ്ണ് പരിശോധനയോ കൃഷിഭവൻ നിർദേശമോ ഉണ്ടെങ്കിൽ അതാണ് ആദ്യം. ജൈവവളവും കുമ്മായവും നിർദേശം പോലെ നൽകുക.'],
+  c_extran:['The phosphorus fertilizer already gives more nitrogen than needed, so no urea.','ഫോസ്ഫറസ് വളത്തിൽ നിന്ന് തന്നെ ആവശ്യത്തിലധികം നൈട്രജൻ കിട്ടും, യൂറിയ വേണ്ട.'],
+  c_mode:['Label dose','ലേബലിലെ അളവ്'], c_perl:['per litre of water','ഒരു ലിറ്റർ വെള്ളത്തിന്'], c_peracre:['per acre','ഒരു ഏക്കറിന്'],
+  c_dose:['Dose','അളവ്'], c_tank:['Sprayer tank (litres)','സ്പ്രേയർ ടാങ്ക് (ലിറ്റർ)'], c_water:['Water per acre (litres)','ഒരു ഏക്കറിന് വെള്ളം (ലിറ്റർ)'],
+  c_pertank:['In one tank','ഒരു ടാങ്കിൽ'], c_tanks:['Tanks needed','വേണ്ട ടാങ്ക്'], c_total:['Total to buy','ആകെ വാങ്ങേണ്ടത്'], c_totw:['Total water','ആകെ വെള്ളം'],
+  c_spraynote:['Always follow the label: wear gloves and a mask, and keep the waiting time before harvest.','ലേബൽ നിർദേശം പാലിക്കുക: കയ്യുറയും മാസ്കും ധരിക്കുക, വിളവെടുപ്പിന് മുൻപുള്ള കാത്തിരിപ്പ് സമയം പാലിക്കുക.'],
+  c_row:['Row to row','വരി തമ്മിൽ'], c_gap:['Plant to plant','ചെടി തമ്മിൽ'], c_sunit:['Spacing in','അകലം'],
+  c_plantsfit:['Plants that fit','നടാവുന്ന ചെടികൾ'], c_perac:['Per acre','ഒരു ഏക്കറിൽ'], c_percent:['Per cent','ഒരു സെന്റിൽ'],
+  c_spacingnote:['Spacing values for a crop are common Kerala spacings; change them to yours.','വിളയുടെ അകലം കേരളത്തിൽ സാധാരണ ഉപയോഗിക്കുന്നതാണ്; നിങ്ങളുടേത് നൽകാം.'],
+  c_hill:['Seeds per pit / hill','ഒരു കുഴിയിൽ വിത്ത്'], c_germ:['Germination %','മുളയ്ക്കൽ %'], c_w1000:['Weight of 1000 seeds (g, optional)','1000 വിത്തിന്റെ തൂക്കം (ഗ്രാം, വേണമെങ്കിൽ)'],
+  c_seeds:['Seeds needed','വേണ്ട വിത്ത്'], c_seedkg:['Seed weight','വിത്തിന്റെ തൂക്കം'], c_seednote:['Uses the land area and spacing from Plant count. Buy about 10% extra for gap filling.','ചെടികളുടെ എണ്ണത്തിലെ സ്ഥലവും അകലവും ഉപയോഗിക്കുന്നു. വിടവ് നികത്താൻ 10% കൂടുതൽ വാങ്ങുക.'],
+  c_value:['Value','അളവ്'], c_from:['Unit','യൂണിറ്റ്'], c_landnote:['1 acre = 100 cents = 4,047 m². 1 hectare = 2.47 acres.','1 ഏക്കർ = 100 സെന്റ് = 4,047 ച.മീ. 1 ഹെക്ടർ = 2.47 ഏക്കർ.'],
+  u_cent:['cent','സെന്റ്'], u_acre:['acre','ഏക്കർ'], u_ha:['hectare','ഹെക്ടർ'], u_are:['are','ആർ'], u_m2:['sq. metre','ച. മീറ്റർ'], u_ft2:['sq. feet','ച. അടി'],
+  u_cm:['cm','സെ.മീ'], u_m:['metre','മീറ്റർ'], u_ft:['feet','അടി'], u_ml:['ml','മി.ലി'], u_g:['g','ഗ്രാം'], u_l:['litres','ലിറ്റർ'], p_tips:['Suggestions based on your farm records, market estimates, and forecast.','നിങ്ങളുടെ രേഖകൾ വായിച്ച് മെച്ചപ്പെടുത്താനുള്ള നിർദേശങ്ങൾ.'], gettips:['Get tips from my records','എന്റെ രേഖകളിൽ നിന്ന് നിർദേശങ്ങൾ'],
   settings:['Settings','ക്രമീകരണം'], acres:['Farm size (acres)','കൃഷി സ്ഥലം (ഏക്കർ)'], waitdays:['Spray waiting time (days)','മരുന്ന് കാത്തിരിപ്പ് (ദിവസം)'], clear:['Delete all my records','എല്ലാ രേഖകളും മായ്ക്കുക'], clear2:['Tap again to delete everything','എല്ലാം മായ്ക്കാൻ വീണ്ടും തൊടുക'],
   voicehelp:['Speaking works best when…','സംസാരം നന്നായി പ്രവർത്തിക്കാൻ'],
   g1:['Tap the green mic and speak','പച്ച മൈക്ക് തൊട്ട് പറയൂ'], g1s:['In your own dialect, like you would tell a neighbour: bought, used, sprayed, harvested, sold, paid wages.','അയൽക്കാരനോട് പറയുന്ന പോലെ നിങ്ങളുടെ നാട്ടുഭാഷയിൽ: വാങ്ങിയത്, വളമിട്ടത്, മരുന്നടിച്ചത്, വിളവെടുത്തത്, വിറ്റത്, കൂലി കൊടുത്തത്.'],
@@ -1126,6 +1159,7 @@ const I = {
   harvest: sv('<path d="M12 21V9"/><path d="M12 9c-1-3 0-5 2-6 0 2 0 4-2 6zM12 13c-3-1-4-3-4-6 2 1 4 2 4 6zM12 13c3-1 4-3 4-6-2 1-4 2-4 6zM12 17c-3-1-4-3-4-6 2 1 4 2 4 6zM12 17c3-1 4-3 4-6-2 1-4 2-4 6z"/>'),
   weather: sv('<path d="M7 15a4.5 4.5 0 0 1 .8-9 6 6 0 0 1 11.2 2.3A3.8 3.8 0 0 1 18 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
   truck: sv('<path d="M2 7h11v10H2zM13 10h5l4 4v3h-9"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>'),
+  calc: sv('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 15v2"/>'),
   tips: sv('<path d="M12 21v-9"/><path d="M12 14c-4 0-6-3-6-7 4 0 6 3 6 7zM12 12c0-3.5 2-6 6-6 0 3.5-2 6-6 6z"/>'),
   more: sv('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
   mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',2),
@@ -1281,18 +1315,6 @@ const markets = (F, ck) => {
   const unit = marketUnit(F,c), q = num(S.prefs.sellQty[quoteKey(c,unit)]) ?? F.cropStock(c.k,unit);
   return S.prefs.markets.map((m,i)=>{ const p = quotePrice(m,c,unit), truck = num(m.truck); return {...m, i, q, unit, p, net: (p>0 && q>0 && truck!=null && truck>=0) ? p*q - truck : null}; }).sort((a,b)=>(b.net??-Infinity)-(a.net??-Infinity));
 };
-const sharedTrip = (market, earliest) => {
-  if (!market || market.q<=0) return null;
-  const trips = S.prefs.trips.flatMap(trip=>{
-    if (!sameMkt(trip.to,market.n) || !trip.date || trip.date<iso(earliest) || diff(parse(trip.date),earliest)>3 || !trip.unit || !(num(trip.cost)>0)) return [];
-    const qty = convertQty(market.q,market.unit,trip.unit);
-    const neighbours = trip.people.slice(1).reduce((sum,p)=>sum+Math.max(0,num(p.q)||0),0);
-    if (!(qty>0 && neighbours>0)) return [];
-    const share = num(trip.cost)*qty/(qty+neighbours), saved = num(market.truck)-share;
-    return saved>0 ? [{date:trip.date, share, saved}] : [];
-  });
-  return trips.sort((a,b)=>b.saved-a.saved)[0] || null;
-};
 const fc = () => { const f = S.prefs.forecast; return (f?.place===S.prefs.place ? f.days || [] : []).filter(d=>d.date>=iso(today())); };
 const wetDay = d => num(d.rain)>=60 || num(d.mm)>=2;
 const sprayEnd = e => {
@@ -1324,14 +1346,14 @@ const plan = (F, field) => {
 };
 
 /* ================= RENDER ================= */
-const pages = ['farm','records','money','market','harvest','weather','truck','tips','more'];
-const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',truck:'truck',tips:'tips',more:'more'};
+const pages = ['farm','records','money','market','harvest','weather','calc','tips','more'];
+const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',tips:'tips',more:'more'};
 const renderNav = () => {
   $('#rail').innerHTML = `<a class="logo" href="#farm">${LOGO}KrishiOne</a>` + pages.filter(p=>p!=='more').map(p=>`<a href="#${p}" data-r="${p}">${I[pIcon[p]]}<span>${esc(t('n_'+p))}</span></a>`).join('')
     + `<a href="#more" data-r="more">${I.more}<span>${esc(t('settings'))}</span></a><div class="grow2"></div><div class="sync" id="sync"><i></i><span></span></div><a href="#home">${I.back}<span>${esc(t('n_site'))}</span></a>`;
   $('#tabbar').innerHTML = `<a href="#farm" data-r="farm">${I.home}<span>${esc(t('n_farm'))}</span></a><a href="#records" data-r="records">${I.rec}<span>${esc(t('n_records'))}</span></a><button class="spk" id="tabSpeak"><span class="o">${I.mic}</span><span>${esc(t('n_speak'))}</span></button><a href="#harvest" data-r="harvest">${I.harvest}<span>${esc(t('n_harvest'))}</span></a><a href="#more" data-r="more">${I.more}<span>${esc(t('n_more'))}</span></a>`;
   $('#tabSpeak').addEventListener('click', ()=>{ startMic(); if (route!=='farm') location.hash='farm'; });
-  $('#moreLinks').innerHTML = ['money','market','weather','truck','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
+  $('#moreLinks').innerHTML = ['money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
   setSync(syncState); markNav();
 };
 const markNav = () => $$('[data-r]').forEach(a=>a.classList.toggle('on', a.dataset.r===route));
@@ -1466,8 +1488,6 @@ R.harvest = F => {
     if (p.rain) why.push(['warn', ml?`${dayName(p.rain.date)} മഴ (${p.rain.rain}%). വിളവ് മൂടി വെക്കുക.`:`Rain likely ${dayName(p.rain.date)} (${p.rain.rain}%). Keep the crop covered.`]);
     if (p.best) why.push(['ok', ml?`${p.best.n}: ${+p.best.q.toFixed(2)} ${uName(p.best.unit)} വിറ്റാൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് ${rs(p.best.net)}.`:`${p.best.n} gives the most for ${+p.best.q.toFixed(2)} ${uName(p.best.unit)}: ${rs(p.best.net)} after truck cost.`]);
     else why.push(['warn', ml?`${cn}: അളവ്, ചന്ത വില, വണ്ടിക്കൂലി എന്നിവ ചേർക്കുക.`:`Enter ${cn} quantity, market prices, and truck costs to compare expected earnings.`]);
-    const trip = p.inForecast && sharedTrip(p.best,p.when);
-    if (trip) why.push(['ok', ml?`${fd(trip.date)} ചേർത്ത യാത്ര പങ്കിട്ടാൽ നിങ്ങളുടെ വണ്ടിക്കൂലി ${rs(trip.share)}; ലാഭം ${rs(trip.saved)}.`:`A shared trip you planned for ${fd(trip.date)} could reduce your truck share to ${rs(trip.share)} and save ${rs(trip.saved)}.`]);
     main = `<div class="plan"><span class="k">${esc(ml?'പ്ലാൻ':'The plan')}</span><h2>${esc(head)}</h2><div class="meter"><i style="width:${Math.round(p.pct*100)}%"></i></div>${tts?`<div class="acts"><button class="btn gold sm" id="sayPlan">${I.speak}${esc(t('readaloud'))}</button></div>`:''}</div>
       <div class="card"><ul class="why">${why.map(([ic,tx])=>`<li class="${ic==='warn'?'warn':''}">${I[ic]}<span>${esc(tx)}</span></li>`).join('')}</ul></div>`;
   }
@@ -1486,25 +1506,108 @@ R.weather = F => {
   const rows = sprays.map(e=>{const sd = sprayEnd(e), ok = sd && sd<=today(); return row('shield', esc(e.field?fieldName(e.field):t('sprayfield')), `${esc(e.item||t('ty_spray'))} · ${esc(t('sprayed_on'))} ${esc(fd(e.date))}`, `<span class="pill ${ok?'':'gold'}">${esc(!sd?t('sprayunknown'):ok?t('safe_now'):t('safe_from')+' '+fd(sd,{day:'numeric',month:'short'}))}</span>`);});
   $('#safe').innerHTML = rows.length ? rows.join('') : `<div class="empty">${esc(t('none'))}</div>`;
 };
-const updateShares = () => S.prefs.trips.forEach((x,ti)=>{
-  const weight = p => Math.max(0,num(p.q)||0), tot = x.people.reduce((s,p)=>s+weight(p),0), cost = num(x.cost);
-  x.people.forEach((p,pi)=>{ const c=$(`[data-share="${ti}-${pi}"]`); if(c) c.textContent = tot>0 && cost!=null && cost>=0 ? rs(cost*weight(p)/tot) : '—'; });
-  const el = $(`[data-saving="${ti}"]`), own = weight(x.people[0]);
-  if (el) el.textContent = cost>0 && own>0 && tot>own ? `${ML()?'ഒറ്റയ്ക്ക് പോകുന്നതിനെക്കാൾ ലാഭം':'Your savings versus hiring the truck alone'} · ${rs(cost*(1-own/tot))}` : '';
-});
-R.truck = () => {
-  const tr = S.prefs.trips || [];
-  if ($('#trips').contains(document.activeElement) && $$('#trips > .card').length === tr.length) { updateShares(); return; }
-  $('#trips').innerHTML = tr.map((x,ti)=>`<div class="card"><div class="form f3">
-      <label>${esc(t('trip_to'))}<input data-tr="${ti}" data-k="to" value="${esc(x.to)}"></label>
-      <label>${esc(t('trip_date'))}<input type="date" data-tr="${ti}" data-k="date" value="${esc(x.date)}"></label>
-      <label>${esc(t('trip_cost'))}<input type="number" min="0" inputmode="numeric" data-tr="${ti}" data-k="cost" value="${esc(x.cost)}"></label></div>
-      <div class="tblw"><table class="tbl" style="margin-top:14px"><thead><tr><th>${esc(t('who'))}</th><th>${esc(t('q'))}${x.unit?' ('+esc(uName(x.unit))+')':''}</th><th style="text-align:right">${esc(t('share'))}</th><th></th></tr></thead><tbody>
-      ${x.people.map((p,pi)=>`<tr><td><input data-tr="${ti}" data-p="${pi}" data-k="n" value="${esc(p.n)}" aria-label="${esc(t('who'))}"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-tr="${ti}" data-p="${pi}" data-k="q" value="${esc(p.q)}" aria-label="${esc(t('q'))}" style="min-width:70px"></td><td class="n" data-share="${ti}-${pi}"></td><td>${pi?`<button class="x" data-delp="${ti}-${pi}" aria-label="Remove">${I.x}</button>`:''}</td></tr>`).join('')}
-      </tbody></table></div><p class="small" data-saving="${ti}"></p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;justify-content:space-between"><button class="btn ghost sm" data-addp="${ti}">${esc(t('addp'))}</button><button class="btn danger sm" data-deltrip="${ti}">${esc(t('deltrip'))}</button></div></div>`).join('');
-  updateShares();
+/* CALC-MATH */
+const AREA_M2 = {cent:40.468564224, acre:4046.8564224, ha:10000, are:100, m2:1, ft2:0.09290304};
+const SPACE_M = {cm:0.01, m:1, ft:0.3048};
+const PSRC = {factamfos:{en:'Factamfos 20:20', ml:'ഫാക്ടംഫോസ് 20:20', n:.20, p:.20}, dap:{en:'DAP 18:46', ml:'ഡിഎപി 18:46', n:.18, p:.46}, rajphos:{en:'Rajphos (rock phosphate)', ml:'രാജ്‌ഫോസ് (റോക്ക് ഫോസ്ഫേറ്റ്)', n:0, p:.20}};
+const BAG = {urea:45, p:50, mop:50};
+const calcFert = ({n=0, p=0, k=0, basis='acre', area=0, areaUnit='acre', plants=0, psrc='factamfos'}) => {
+  const mult = basis==='plant' ? plants/1000 : area*AREA_M2[areaUnit]/AREA_M2[basis];
+  const N = n*mult, P = p*mult, K = k*mult, src = PSRC[psrc];
+  const pq = P/src.p, nFrom = pq*src.n;
+  return {pq, urea: Math.max(0, N-nFrom)/0.46, mop: K/0.60, extraN: nFrom > N + 1e-9 && N >= 0};
 };
+const calcSpray = ({mode='perL', dose=0, tank=16, water=200, area=0, areaUnit='acre'}) => {
+  const acres = area*AREA_M2[areaUnit]/AREA_M2.acre, totW = water*acres, tanks = tank>0 ? totW/tank : 0;
+  if (mode==='perAcre') return {acres, totW, tanks, perTank: water>0 ? dose*tank/water : 0, total: dose*acres};
+  return {acres, totW, tanks, perTank: dose*tank, total: dose*totW};
+};
+const calcPlants = ({row=0, gap=0, sunit='m', area=0, areaUnit='acre'}) => {
+  const each = row*gap*SPACE_M[sunit]**2;
+  if (!(each>0)) return {count:0, perAcre:0, perCent:0};
+  return {count: Math.floor(area*AREA_M2[areaUnit]/each + 1e-9), perAcre: Math.floor(AREA_M2.acre/each + 1e-9), perCent: AREA_M2.cent/each};
+};
+const calcSeed = ({count=0, hill=1, germ=100, w1000=0}) => { const seeds = germ>0 ? Math.ceil(count*hill*100/germ) : 0; return {seeds, kg: w1000>0 ? seeds*w1000/1e6 : null}; };
+const calcLand = (v, u) => Object.fromEntries(Object.keys(AREA_M2).map(k=>[k, v*AREA_M2[u]/AREA_M2[k]]));
+/* /CALC-MATH */
+const FERT_PRESETS = [
+  {k:'rice', en:'Rice (medium duration)', ml:'നെല്ല് (മധ്യകാല ഇനം)', n:90, p:45, k2:45, basis:'ha'},
+  {k:'tapioca', en:'Tapioca', ml:'കപ്പ', n:50, p:50, k2:50, basis:'ha'},
+  {k:'banana', en:'Banana, Nendran (per plant)', ml:'നേന്ത്രവാഴ (ഒരു വാഴയ്ക്ക്)', n:190, p:115, k2:300, basis:'plant'},
+  {k:'coconut', en:'Coconut, adult palm per year', ml:'തെങ്ങ് (കായ്ക്കുന്നത്, ഒരു വർഷം)', n:500, p:320, k2:1200, basis:'plant'}];
+const SPACE_PRESETS = [
+  {k:'coconut', en:'Coconut', ml:'തെങ്ങ്', row:7.5, gap:7.5, sunit:'m'},
+  {k:'arecanut', en:'Arecanut', ml:'കമുക്', row:2.7, gap:2.7, sunit:'m'},
+  {k:'banana', en:'Banana (Nendran)', ml:'നേന്ത്രവാഴ', row:2, gap:2, sunit:'m'},
+  {k:'tapioca', en:'Tapioca', ml:'കപ്പ', row:90, gap:90, sunit:'cm'}];
+const CALC_TABS = ['fert','spray','plants','seed','land'];
+const calcDefaults = () => ({tab:'fert', area:1, areaUnit:'acre', fpreset:'', n:'', p:'', k:'', basis:'acre', plants:'', psrc:'factamfos',
+  smode:'perL', dose:'', tank:16, water:200, spreset:'', row:'', gap:'', sunit:'m', hill:1, germ:90, w1000:'', lv:1, lu:'acre'});
+const CS = () => (S.prefs.calc = {...calcDefaults(), ...(S.prefs.calc||{})});
+const fmt = (v, d=1) => v==null || !isFinite(v) ? '—' : (+v.toFixed(d)).toLocaleString(ML()?'en-IN':'en-IN');
+const kgTxt = kg => kg>=1 ? `${fmt(kg,1)} ${t('c_unitk')}` : `${fmt(kg*1000,0)} ${t('c_unitg')}`;
+const bagTxt = (kg, size) => { if (!(kg>0)) return ''; const b = Math.floor(kg/size+1e-9), r = kg-b*size; return b ? `${b} × ${size} kg ${t('c_bags')}${r>=0.5?' + '+fmt(r,1)+' kg':''}` : ''; };
+const opt = (v, cur, label) => `<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(label)}</option>`;
+const unitSel = (id, cur, keys) => `<select data-c="${id}">${keys.map(k=>opt(k,cur,t('u_'+k))).join('')}</select>`;
+const fld = (id, label, val, extra='') => `<label>${esc(label)}<input data-c="${id}" type="number" min="0" step="any" inputmode="decimal" value="${esc(val??'')}" ${extra}></label>`;
+const areaFld = c => `<label>${esc(t('c_area'))}<span class="pair"><input data-c="area" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.area??'')}">${unitSel('areaUnit', c.areaUnit, ['cent','acre','ha'])}</span></label>`;
+const outBox = (label, value, sub='') => `<div><span>${esc(label)}</span><b>${esc(value)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+const calcForm = c => {
+  const L = x => ML()?x.ml:x.en;
+  if (c.tab==='fert') {
+    const per = c.basis==='plant';
+    return `<div class="cform">
+      <label>${esc(t('c_preset'))}<select data-c="fpreset">${opt('',c.fpreset,t('c_own'))}${FERT_PRESETS.map(p=>opt(p.k,c.fpreset,L(p))).join('')}</select></label>
+      <label>${esc(t('c_basis'))}<select data-c="basis">${opt('acre',c.basis,t('u_acre')+' (kg)')}${opt('ha',c.basis,t('u_ha')+' (kg)')}${opt('plant',c.basis,t('c_perplant')+' (g)')}</select></label>
+      ${fld('n', t('c_n')+(per?' g':' kg'), c.n)}${fld('p', t('c_p')+(per?' g':' kg'), c.p)}${fld('k', t('c_k')+(per?' g':' kg'), c.k)}
+      ${per ? fld('plants', t('c_plantsn'), c.plants) : areaFld(c)}
+      <label>${esc(t('c_psrc'))}<select data-c="psrc">${Object.entries(PSRC).map(([k,v])=>opt(k,c.psrc,L(v))).join('')}</select></label>
+    </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_fertnote'))}</p>`;
+  }
+  if (c.tab==='spray') return `<div class="cform">
+      <label>${esc(t('c_mode'))}<select data-c="smode">${opt('perL',c.smode,t('c_perl'))}${opt('perAcre',c.smode,t('c_peracre'))}</select></label>
+      ${fld('dose', t('c_dose')+' (ml / g)', c.dose)}${fld('tank', t('c_tank'), c.tank)}${fld('water', t('c_water'), c.water)}${areaFld(c)}
+    </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_spraynote'))}</p>`;
+  if (c.tab==='plants' || c.tab==='seed') return `<div class="cform">
+      <label>${esc(t('c_preset'))}<select data-c="spreset">${opt('',c.spreset,t('c_own'))}${SPACE_PRESETS.map(p=>opt(p.k,c.spreset,L(p))).join('')}</select></label>
+      ${areaFld(c)}${fld('row', t('c_row'), c.row)}${fld('gap', t('c_gap'), c.gap)}
+      <label>${esc(t('c_sunit'))}${unitSel('sunit', c.sunit, ['cm','m','ft'])}</label>
+      ${c.tab==='seed' ? fld('hill', t('c_hill'), c.hill)+fld('germ', t('c_germ'), c.germ)+fld('w1000', t('c_w1000'), c.w1000) : ''}
+    </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t(c.tab==='seed'?'c_seednote':'c_spacingnote'))}</p>`;
+  return `<div class="cform">${fld('lv', t('c_value'), c.lv)}<label>${esc(t('c_from'))}${unitSel('lu', c.lu, Object.keys(AREA_M2))}</label></div>
+    <div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_landnote'))}</p>`;
+};
+const calcOut = c => {
+  const v = k => num(c[k]) ?? 0;
+  if (c.tab==='fert') {
+    const per = c.basis==='plant', r = calcFert({n:v('n'), p:v('p'), k:v('k'), basis:c.basis, area:v('area'), areaUnit:c.areaUnit, plants:v('plants'), psrc:c.psrc});
+    const src = ML()?PSRC[c.psrc].ml:PSRC[c.psrc].en, pl = v('plants');
+    const each = kg => per && pl>0 ? `${t('c_each')}: ${kgTxt(kg/pl)}` : '';
+    const sub = (kg, size) => [bagTxt(kg,size), each(kg)].filter(Boolean).join(' · ');
+    return outBox(t('c_urea'), kgTxt(r.urea), sub(r.urea,BAG.urea)) + outBox(src, kgTxt(r.pq), sub(r.pq,BAG.p)) + outBox(t('c_mop'), kgTxt(r.mop), sub(r.mop,BAG.mop))
+      + (r.extraN && v('p')>0 ? `<div style="grid-column:1/-1"><small>${esc(t('c_extran'))}</small></div>` : '');
+  }
+  if (c.tab==='spray') {
+    const r = calcSpray({mode:c.smode, dose:v('dose'), tank:v('tank'), water:v('water'), area:v('area'), areaUnit:c.areaUnit});
+    return outBox(t('c_pertank'), `${fmt(r.perTank,1)} ml / g`) + outBox(t('c_tanks'), fmt(Math.ceil(r.tanks-1e-9),0), `${fmt(r.tanks,1)}`) + outBox(t('c_total'), `${fmt(r.total,0)} ml / g`) + outBox(t('c_totw'), `${fmt(r.totW,0)} ${t('u_l')}`);
+  }
+  if (c.tab==='plants' || c.tab==='seed') {
+    const r = calcPlants({row:v('row'), gap:v('gap'), sunit:c.sunit, area:v('area'), areaUnit:c.areaUnit});
+    if (c.tab==='plants') return outBox(t('c_plantsfit'), fmt(r.count,0)) + outBox(t('c_perac'), fmt(r.perAcre,0)) + outBox(t('c_percent'), fmt(r.perCent,1));
+    const sd = calcSeed({count:r.count, hill:v('hill'), germ:v('germ'), w1000:v('w1000')});
+    return outBox(t('c_plantsfit'), fmt(r.count,0)) + outBox(t('c_seeds'), fmt(sd.seeds,0)) + (sd.kg!=null ? outBox(t('c_seedkg'), kgTxt(sd.kg)) : '');
+  }
+  const r = calcLand(v('lv'), c.lu);
+  return Object.keys(AREA_M2).filter(k=>k!==c.lu).map(k=>outBox(t('u_'+k), fmt(r[k], r[k]<10?3:1))).join('');
+};
+R.calc = () => {
+  const c = CS(), key = c.tab+'|'+S.prefs.lang+'|'+c.basis+'|'+c.fpreset+'|'+c.spreset;
+  $('#calcTabs').innerHTML = CALC_TABS.map(k=>`<button type="button" role="tab" aria-selected="${c.tab===k}" class="${c.tab===k?'on':''}" data-ctab="${k}">${esc(t('c_'+k))}</button>`).join('');
+  const box = $('#calcBox');
+  if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = calcForm(c); }
+  $('#calcOut').innerHTML = calcOut(c);
+};
+
 R.tips = () => {
   const tp = S.prefs.tips?.fromRecords ? S.prefs.tips : null;
   if ($('#getTips').disabled) return;
@@ -2006,23 +2109,15 @@ document.addEventListener('click', e => {
   const edit = e.target.closest('[data-edit-spray]');
   if (edit) { const entry = allEntries().find(r=>r.id===edit.dataset.editSpray); if (entry) { location.hash='farm'; openManual(entry,true); } return; }
   const dm = e.target.closest('[data-delmk]'); if (dm) { S.prefs.markets.splice(+dm.dataset.delmk,1); $('#mkt').innerHTML=''; return savePrefs(); }
-  const ap = e.target.closest('[data-addp]'); if (ap) { S.prefs.trips[+ap.dataset.addp].people.push({n:'',q:''}); $('#trips').innerHTML=''; return savePrefs(); }
-  const dp = e.target.closest('[data-delp]'); if (dp) { const [a,b] = dp.dataset.delp.split('-').map(Number); S.prefs.trips[a].people.splice(b,1); $('#trips').innerHTML=''; return savePrefs(); }
-  const dt = e.target.closest('[data-deltrip]'); if (dt) { S.prefs.trips.splice(+dt.dataset.deltrip,1); $('#trips').innerHTML=''; return savePrefs(); }
+  const ct = e.target.closest('[data-ctab]'); if (ct) { CS().tab = ct.dataset.ctab; savePrefs(false); R.calc(); return; }
   const mc = e.target.closest('[data-mcrop]'); if (mc) { S.prefs.mcrop = mc.dataset.mcrop; if (mc.dataset.munit) S.prefs.marketUnits[S.prefs.mcrop] = mc.dataset.munit; $('#mkt').innerHTML=''; savePrefs(false); }
-  const lg = e.target.closest('[data-lang]'); if (lg) { S.prefs.lang = lg.dataset.lang; savePrefs(false); applyLang(); $('#mkt').innerHTML=''; $('#trips').innerHTML=''; if (pending) drawPending(); render(); }
+  const lg = e.target.closest('[data-lang]'); if (lg) { S.prefs.lang = lg.dataset.lang; savePrefs(false); applyLang(); $('#mkt').innerHTML=''; if (pending) drawPending(); render(); }
 });
 $('#addMkt').addEventListener('click', ()=>{ S.prefs.markets.push({n:'',truck:null,prices:{}}); $('#mkt').innerHTML=''; savePrefs(); $(`[data-mk="${S.prefs.markets.length-1}"][data-k="n"]`)?.focus(); });
-$('#addTrip').addEventListener('click', ()=>{
-  const F = facts(), c = cropOf(S.prefs.mcrop), best = markets(F,c.k).find(m=>m.net!=null) || S.prefs.markets[0];
-  const unit = marketUnit(F,c), qty = F.cropStock(c.k,unit);
-  S.prefs.trips.push({to:best?.n||'', date:iso(addDays(today(),3)), unit, cost:num(best?.truck)??'', people:[{n:t('you'),q:qty?+qty.toFixed(2):''},{n:'',q:''}]});
-  $('#trips').innerHTML=''; savePrefs();
-});
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.mk != null) { const m = S.prefs.markets[+el.dataset.mk]; if (el.dataset.k==='n') m.n = el.value; else if (el.dataset.k==='p') { const c = cropOf(S.prefs.mcrop); m.prices[quoteKey(c,marketUnit(facts(),c))] = num(el.value); } else m.truck = num(el.value); savePrefs(); }
-  else if (el.dataset.tr != null) { const x = S.prefs.trips[+el.dataset.tr]; if (el.dataset.p != null) x.people[+el.dataset.p][el.dataset.k] = el.value; else x[el.dataset.k] = el.value; savePrefs(); }
+  else if (el.dataset.c != null && el.tagName==='INPUT') { CS()[el.dataset.c] = el.value; savePrefs(false); R.calc(); }
   else if (el.id==='sellq') { const c = cropOf(S.prefs.mcrop); S.prefs.sellQty[quoteKey(c,marketUnit(facts(),c))] = num(el.value); savePrefs(); }
   else if (el.id==='place') { S.prefs.place = el.value; savePrefs(false); }
   else if (el.id==='s_acres') { S.prefs.acres = num(el.value); savePrefs(false); }
@@ -2033,6 +2128,12 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.done) { S.prefs.done[el.dataset.done] = el.checked; savePrefs(false); if (el.checked) burst(el); }
   if (el.id==='fieldSel') { S.ui.field = el.value; render(); }
+  if (el.dataset.c != null && el.tagName==='SELECT') {
+    const c = CS(); c[el.dataset.c] = el.value;
+    if (el.dataset.c==='fpreset') { const p = FERT_PRESETS.find(x=>x.k===el.value); if (p) Object.assign(c, {n:p.n, p:p.p, k:p.k2, basis:p.basis}); }
+    if (el.dataset.c==='spreset') { const p = SPACE_PRESETS.find(x=>x.k===el.value); if (p) Object.assign(c, {row:p.row, gap:p.gap, sunit:p.sunit}); }
+    savePrefs(false); R.calc();
+  }
   if (el.id==='mcrop') { S.prefs.mcrop = el.value; $('#mkt').innerHTML=''; savePrefs(); }
   if (el.id==='marketUnit') { S.prefs.marketUnits[S.prefs.mcrop] = el.value; $('#mkt').innerHTML=''; savePrefs(); }
 });
@@ -2102,9 +2203,10 @@ const SC = {
   transport: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><circle cx="262" cy="34" r="14" fill="var(--sun)"/><path d="M0 104 C60 86 120 96 180 88 C240 80 280 92 320 86 V130 H0Z" fill="var(--hillT)"/><g class="roll">${range(8).map(i=>`<g transform="translate(${i*80+20} 100)"><path d="M0 0 C1 -16 3 -28 6 -38" stroke="#8a6a4a" stroke-width="3" fill="none"/><path d="M6 -38 q-16 -2 -22 8 M6 -38 q16 -4 22 6 M6 -38 q-6 -12 -18 -12 M6 -38 q6 -12 18 -10" stroke="var(--stalk)" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('')}</g><rect x="0" y="122" width="320" height="38" fill="var(--road)"/><path class="dash" d="M0 141 H320" stroke="#f4f1e6" stroke-width="3"/><g class="bob"><rect x="86" y="72" width="112" height="46" rx="5" fill="var(--green)"/>${range(4).map(i=>`<path d="M${96+i*25} 72 c0 -12 4 -16 10 -16 h4 c6 0 10 4 10 16z" fill="#ead6ae"/>`).join('')}<path d="M198 84 H226 Q236 84 240 94 L246 106 V118 H198Z" fill="#f2c14e"/><path d="M204 90 H224 Q230 90 233 98 L235 104 H204Z" fill="var(--glass)"/></g>${[118,222].map(x=>`<g class="wh"><circle cx="${x}" cy="122" r="12" fill="#222"/><circle cx="${x}" cy="122" r="5" fill="#bbb"/><path d="M${x-9} 122 H${x+9} M${x} 113 V131" stroke="#555" stroke-width="2"/></g>`).join('')}</svg>`,
   weather: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><circle cx="80" cy="44" r="20" fill="var(--sun)" opacity=".8"/><g class="drift"><path d="M110 70 a22 22 0 0 1 6 -43 a32 32 0 0 1 60 -4 a24 24 0 0 1 34 22 a20 20 0 0 1 -4 25z" fill="var(--white)"/></g>${range(14).map(i=>`<path class="drop" d="M${120+i*7} 74 l-3 10" stroke="#4d8cc0" stroke-width="2.4" stroke-linecap="round" style="animation-delay:${(-(i*37%10)/10).toFixed(2)}s;animation-duration:${(.8+(i%3)*.15).toFixed(2)}s"/>`).join('')}<path d="M0 132 C80 124 240 126 320 120 V160 H0Z" fill="var(--field)"/>${range(3).map(i=>`<ellipse class="ripple" cx="${140+i*36}" cy="142" rx="16" ry="4" fill="none" stroke="#4d8cc0" stroke-width="1.5" style="animation-delay:${i*.5}s"/>`).join('')}</svg>`,
   harvest: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><circle cx="250" cy="44" r="22" fill="var(--sun)"/><path d="M0 120 C100 110 220 116 320 108 V160 H0Z" fill="var(--hground)"/>${range(11).map(i=>{const x=18+i*27,h=60+(i*13%24),l=(i%2?8:-6);return `<g class="st" style="--dl:${(-i*.37).toFixed(2)}s;--a:4deg;--d:4.5s"><path d="M${x} 132 C${x} ${132-h*.5} ${x+l*.3} ${132-h*.8} ${x+l} ${132-h}" stroke="var(--hstalk)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${range(5).map(k=>`<ellipse cx="${x+l+(l>0?1:-1)*k*2.6}" cy="${132-h+k*5}" rx="2.6" ry="4.6" fill="var(--grain)" transform="rotate(${l>0?30:-30} ${x+l+(l>0?1:-1)*k*2.6} ${132-h+k*5})"/>`).join('')}</g>`;}).join('')}</svg>`,
+  calc: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><path d="M70 146 C56 146 52 132 56 110 C60 88 62 70 74 62 H130 C142 70 144 88 148 110 C152 132 148 146 134 146Z" fill="#e8dcc0"/><path d="M74 62 C84 54 120 54 130 62" stroke="#c9b98f" stroke-width="4" fill="none"/><text x="102" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="15" fill="#5b4a2a">50 kg</text><rect x="184" y="34" width="86" height="112" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="196" y="46" width="62" height="24" rx="5" fill="var(--soft)"/><text class="popl" x="252" y="63" text-anchor="end" font-family="Inter,sans-serif" font-weight="600" font-size="14" fill="var(--green)" style="transform-origin:240px 58px">4.3</text>${range(9).map(i=>`<rect x="${197+(i%3)*21}" y="${80+Math.floor(i/3)*20}" width="16" height="14" rx="4" fill="${i===8?'var(--green)':'var(--line)'}"/>`).join('')}</svg>`,
   insights: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">${range(4).map(i=>`<path d="M40 ${40+i*26} H290" stroke="var(--gridl)" stroke-width="1.5"/>`).join('')}<path class="draw" pathLength="1" d="M120 124 L160 110 L195 116 L230 84 L270 52" stroke="var(--green)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 150 L46 118 H102 L96 150Z" fill="#c2703f"/><rect x="42" y="112" width="64" height="10" rx="3" fill="#a55a2f"/><path d="M74 112 V84" stroke="var(--stalk)" stroke-width="3" stroke-linecap="round"/><path class="popl" d="M74 96 C60 96 52 86 52 72 C66 72 74 82 74 96Z" fill="var(--leaf)" style="transform-origin:74px 96px"/><path class="popl" d="M74 88 C86 88 96 80 96 66 C84 66 74 74 74 88Z" fill="var(--green)" style="transform-origin:74px 88px;animation-delay:.25s"/></svg>`
 };
-const fcards = [['farm','voice','Speak your dialect','Kappa, kolli or poola: say it your way, check it, save.'],['records','records','Records and stock','A diary and a stock list that keep themselves.'],['money','ledger','Money in and out','Profit by month and where the money went.'],['market','market','Market prices','For every crop: which market leaves you the most.'],['truck','transport','Share a truck','Split the truck cost fairly with neighbours.'],['weather','weather','Weather and safety','Forecast and spray waiting times per field.'],['harvest','harvest','Harvest plan','The best day to cut and where to sell.'],['tips','insights','Tips for you','Suggestions from your own past records.']];
+const fcards = [['farm','voice','Speak your dialect','Kappa, kolli or poola: say it your way, check it, save.'],['records','records','Records and stock','A diary and a stock list that keep themselves.'],['money','ledger','Money in and out','Profit by month and where the money went.'],['market','market','Market prices','For every crop: which market leaves you the most.'],['calc','calc','Agri calculator','Fertilizer bags, spray mix, plant count and land units in seconds.'],['weather','weather','Weather and safety','Forecast and spray waiting times per field.'],['harvest','harvest','Harvest plan','The best day to cut and where to sell.'],['tips','insights','Tips for you','Suggestions from your own past records.']];
 $('#rtrack').innerHTML = fcards.map(([r,s,h,p])=>`<a class="fcard" href="#${r}"><div class="sbox s-${s}">${SC[s]()}</div><div class="tx"><h3>${h}</h3><p>${p}</p></div></a>`).join('');
 const stalk = (x, base, h, sc) => {
   const lean=rnd(-14,18), dir=lean>=0?1:-1;
@@ -2138,7 +2240,7 @@ if (fine && !reduce){
 }
 $('#fstalks').innerHTML = range(150).map(i=>{const x=i*8+rnd(0,6),h=rnd(120,240),l=rnd(-14,14);
   return `<g class="st" style="--dl:${(-rnd(0,5)).toFixed(2)}s;--a:${rnd(2,4).toFixed(1)}deg"><path d="M${x.toFixed(1)} 300 Q${x.toFixed(1)} ${300-h*.6} ${(x+l).toFixed(1)} ${300-h}" stroke="${i%3?'#6f9a45':'#5a8a3a'}" stroke-width="2" fill="none"/><ellipse cx="${(x+l).toFixed(1)}" cy="${300-h+6}" rx="3" ry="7" fill="#d9a83a"/><ellipse cx="${(x+l+3).toFixed(1)}" cy="${300-h+16}" rx="2.6" ry="6" fill="#d9a83a"/></g>`;}).join('');
-const ba = [['paper','Notes on scraps of paper, often lost','mic','Say it once, it is saved'],['market','Sell to whoever comes to the farm','market','See which market pays the most'],['rain','Rain spoils cut paddy in the field','weather','Forecast checked before harvest'],['q','No idea if the season made money','money','Profit shown every month'],['truck','Hire a full truck alone','truck','Share a truck, split the cost'],['shield','Forget the spray waiting time','shield','Told when each field is safe']];
+const ba = [['paper','Notes on scraps of paper, often lost','mic','Say it once, it is saved'],['market','Sell to whoever comes to the farm','market','See which market pays the most'],['rain','Rain spoils cut paddy in the field','weather','Forecast checked before harvest'],['q','No idea if the season made money','money','Profit shown every month'],['q','Guess how much fertilizer to buy','calc','Exact bags of urea, potash and phosphate'],['shield','Forget the spray waiting time','shield','Told when each field is safe']];
 const layer = (cls,title,sub,i0) => `<div class="layer ${cls}"${cls==='after'?' id="after"':''}><div class="hd"><b>${title}</b><span>${sub}</span></div><div class="rows">${ba.map(r=>`<div class="r">${I[r[i0]]}<span>${r[i0+1]}</span></div>`).join('')}</div></div>`;
 $('#baw').innerHTML = layer('before','Without KrishiOne','A season of guessing',0) + layer('after','With KrishiOne','The same season, remembered',2) + `<div class="divi" id="divi"><i>${I.tips}</i></div>`;
 { const el=$('#aimtext'); let out='';
