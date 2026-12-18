@@ -495,6 +495,32 @@ button,a,input,select,textarea{touch-action:manipulation}
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .ctabs{margin-top:0}
 .chat{display:flex;flex-direction:column;gap:14px}
+.compose textarea{width:100%;min-height:96px;resize:vertical;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;color:var(--ink)}
+.compose textarea:focus-visible,.cmtin input:focus-visible{outline:2px solid var(--green);outline-offset:0}
+.compose .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.compose .bar select{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font:inherit;color:var(--ink)}
+.cfilter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.post{display:flex;flex-direction:column;gap:10px}
+.post .who{display:flex;gap:11px;align-items:center}
+.post .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;color:#fff;background:var(--green)}
+.post .who b{display:block;font-weight:600;line-height:1.3}
+.post .who small{color:var(--mute);font-size:13px}
+.post .ty{margin-left:auto;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--green);white-space:nowrap}
+.post .ty.question{color:#b26a00;background:light-dark(#fff3df,#2e2414)}
+.post .ty.experience{color:light-dark(#3f5fa8,#9db6f0);background:light-dark(#eaf0fd,#1b2233)}
+.post .txt{line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.post .acts button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:500;padding:8px 10px;border-radius:10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.post .acts button:hover{background:var(--soft);color:var(--ink)}
+.post .acts button.on{color:var(--red)}
+.post .acts svg{width:18px;height:18px}
+.post .acts .end{margin-left:auto}
+.cmts{display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:14px;padding:12px}
+.cmt{font-size:14.5px;line-height:1.5}
+.cmt b{font-weight:600}.cmt small{color:var(--mute);margin-left:6px}
+.cmt .x2{border:0;background:none;color:var(--mute);font-size:12.5px;cursor:pointer;padding:0 0 0 8px}
+.cmtin{display:flex;gap:8px}
+.cmtin input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}
 .chatlog{display:flex;flex-direction:column;gap:12px;max-height:min(60svh,560px);min-height:220px;overflow-y:auto;padding:2px 2px 6px;scroll-behavior:smooth}
 .msg{display:flex;flex-direction:column;align-items:flex-start;max-width:min(86%,620px)}
 .msg.me{align-self:flex-end;align-items:flex-end}
@@ -512,7 +538,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 .chatin .btn{min-height:50px;width:54px;padding:0}
 .chatfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .lnk{border:0;background:none;color:var(--green);font:inherit;font-weight:500;cursor:pointer;padding:0}
-.ctabs button.on{background:var(--green);color:var(--bg1);box-shadow:none}
+.chips button.on{background:var(--green);color:var(--bg1);box-shadow:none}
 .cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
 .cform label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
 .cform input,.cform select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;color:var(--ink)}
@@ -833,6 +859,11 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
       </section>
 
+      <section class="pg" data-pg="community">
+        <div class="pt"><h1 data-t="n_community"></h1><p data-t="p_community"></p></div>
+        <div class="stk" id="commBox"></div>
+      </section>
+
       <section class="pg" data-pg="tips">
         <div class="pt"><h1 data-t="n_tips"></h1><p data-t="p_tips"></p></div>
         <div class="stk"><div><button class="btn" id="getTips" data-t="gettips"></button></div><div id="tips" class="stk"></div></div>
@@ -916,7 +947,7 @@ const W = {
   m_title:['Add a record','രേഖ ചേർക്കുക'], f_date:['Date','തീയതി'], f_type:['What happened','എന്തു ചെയ്തു'], f_item:['Item or crop','സാധനം / വിള'], f_field:['Field','കണ്ടം / പറമ്പ്'], f_qty:['Quantity','അളവ്'], f_unit:['Unit','യൂണിറ്റ്'], f_amount:['Money (₹)','തുക (₹)'], f_cat:['Money type','ചെലവിന്റെ തരം'],
   e_title:['Your farm book is empty','കൃഷി പുസ്തകം ഇപ്പോൾ ശൂന്യമാണ്'], e_text:['Say your first note above, or load a sample season to see how it works.','മുകളിൽ ആദ്യ കുറിപ്പ് പറയുക, അല്ലെങ്കിൽ മാതൃകാ സീസൺ തുറന്നു നോക്കുക.'],
   sample:['Load a sample season','മാതൃകാ സീസൺ തുറക്കുക'], t_title:['Today','ഇന്ന് ചെയ്യാനുള്ളത്'], nothing:['Nothing urgent today.','ഇന്ന് അടിയന്തിരമായി ഒന്നുമില്ല.'], open:['Open','തുറക്കുക'],
-  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_calc:['Agri calculator','കൃഷി കാൽക്കുലേറ്റർ'], n_ask:['Ask AI','AI-യോട് ചോദിക്കാം'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
+  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_calc:['Agri calculator','കൃഷി കാൽക്കുലേറ്റർ'], n_ask:['Ask AI','AI-യോട് ചോദിക്കാം'], n_community:['Farmer community','കർഷക കൂട്ടായ്മ'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
   p_records:['Everything you said, and the stock it adds up to. Tap × to remove a mistake.','നിങ്ങൾ പറഞ്ഞതെല്ലാം, അതിൽ നിന്നുള്ള സ്റ്റോക്കും. തെറ്റ് മായ്ക്കാൻ × തൊടുക.'],
   stock:['Stock in store','കയ്യിലുള്ള സ്റ്റോക്ക്'], stock_p:['From what you bought, harvested, used and sold.','വാങ്ങിയതും വിളവെടുത്തതും ഉപയോഗിച്ചതും വിറ്റതും കണക്കാക്കി.'], diary:['Diary','ഡയറി'],
   p_money:['Money in and out, from your records.','നിങ്ങളുടെ രേഖകളിൽ നിന്നുള്ള വരവും ചെലവും.'],
@@ -933,6 +964,20 @@ const W = {
   ask_clear:['Clear chat','ചാറ്റ് മായ്ക്കുക'], ask_clear_q:['Clear this chat?','ഈ ചാറ്റ് മായ്ക്കണോ?'], ask_think:['Thinking','ആലോചിക്കുന്നു'],
   ask_off:['I can only help with farming questions. Ask me about crops, pests, fertilizer, weather or prices.','കൃഷിയെക്കുറിച്ചുള്ള ചോദ്യങ്ങൾക്ക് മാത്രമേ സഹായിക്കാനാകൂ. വിള, കീടം, വളം, കാലാവസ്ഥ, വില എന്നിവ ചോദിക്കാം.'],
   ask_read:['Read aloud','കേൾക്കുക'],
+  p_community:['Ask other farmers, share what worked, and reply to each other.','മറ്റ് കർഷകരോട് ചോദിക്കാം, അനുഭവങ്ങൾ പങ്കുവെക്കാം, പരസ്പരം മറുപടി നൽകാം.'],
+  cm_question:['Question','ചോദ്യം'], cm_tip:['Tip','നുറുങ്ങ്'], cm_experience:['Experience','അനുഭവം'], cm_all:['All','എല്ലാം'],
+  cm_latest:['Latest','പുതിയത്'], cm_popular:['Popular','ജനപ്രിയം'], cm_ph:['Ask a question or share a tip with other farmers…','മറ്റ് കർഷകരോട് ചോദിക്കൂ, അല്ലെങ്കിൽ ഒരു നുറുങ്ങ് പങ്കുവെക്കൂ…'],
+  cm_post:['Post','പോസ്റ്റ് ചെയ്യുക'], cm_crop:['Crop (optional)','വിള (വേണമെങ്കിൽ)'], cm_like:['Like','ഇഷ്ടം'], cm_reply:['Reply','മറുപടി'],
+  cm_replies:['replies','മറുപടികൾ'], cm_askai:['AI answer','AI ഉത്തരം'], cm_del:['Delete','മായ്ക്കുക'], cm_report:['Report','റിപ്പോർട്ട്'],
+  cm_del_q:['Delete this post and its replies?','ഈ പോസ്റ്റും മറുപടികളും മായ്ക്കണോ?'], cm_delc_q:['Delete this reply?','ഈ മറുപടി മായ്ക്കണോ?'],
+  cm_report_q:['Why are you reporting this? (spam, rude, wrong advice…)','എന്തുകൊണ്ട് റിപ്പോർട്ട് ചെയ്യുന്നു? (സ്പാം, മോശം ഭാഷ, തെറ്റായ ഉപദേശം…)'],
+  cm_reported:['Thank you. It is hidden for you and will be checked.','നന്ദി. ഇത് നിങ്ങൾക്ക് മറച്ചു, പരിശോധിക്കും.'],
+  cm_posted:['Posted to the community','കൂട്ടായ്മയിൽ പോസ്റ്റ് ചെയ്തു'], cm_failed:['Could not post. Check the internet and try again.','പോസ്റ്റ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കുക.'],
+  cm_empty:['No posts yet','ഇതുവരെ പോസ്റ്റുകളില്ല'], cm_empty2:['Be the first to ask or share something.','ആദ്യം ചോദിക്കുന്നതോ പങ്കുവെക്കുന്നതോ നിങ്ങളാകട്ടെ.'],
+  cm_signin:['Sign in to join the community','കൂട്ടായ്മയിൽ ചേരാൻ സൈൻ ഇൻ ചെയ്യുക'], cm_signin2:['The farmer community works on the KrishiOne website after you sign in with Google.','Google ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്താൽ KrishiOne വെബ്സൈറ്റിൽ കൂട്ടായ്മ ഉപയോഗിക്കാം.'],
+  cm_loading:['Loading posts','പോസ്റ്റുകൾ വരുന്നു'], cm_err:['Could not load the community. Check the internet.','കൂട്ടായ്മ തുറക്കാനായില്ല. ഇന്റർനെറ്റ് നോക്കുക.'],
+  cm_now:['just now','ഇപ്പോൾ'], cm_m:['min ago','മിനിറ്റ് മുൻപ്'], cm_h:['h ago','മണിക്കൂർ മുൻപ്'], cm_d:['d ago','ദിവസം മുൻപ്'], cm_you:['You','നിങ്ങൾ'],
+  cm_rules:['Be kind. Do not share phone numbers or bank details here.','മാന്യമായി പെരുമാറുക. ഫോൺ നമ്പറോ ബാങ്ക് വിവരങ്ങളോ ഇവിടെ പങ്കുവെക്കരുത്.'],
   ask_fail:['Could not get an answer just now. Please try again.','ഇപ്പോൾ ഉത്തരം കിട്ടിയില്ല. ഒന്നുകൂടി ശ്രമിക്കുക.'],
   p_calc:['Work out the right amount before you buy or spray.','വാങ്ങുന്നതിനും തളിക്കുന്നതിനും മുൻപ് ശരിയായ അളവ് കണക്കാക്കുക.'],
   c_fert:['Fertilizer','വളം'], c_spray:['Spray mix','മരുന്ന് കലക്കൽ'], c_plants:['Plant count','ചെടികളുടെ എണ്ണം'], c_seed:['Seed','വിത്ത്'], c_land:['Land units','സ്ഥല അളവ്'],
@@ -1194,6 +1239,11 @@ const I = {
   harvest: sv('<path d="M12 21V9"/><path d="M12 9c-1-3 0-5 2-6 0 2 0 4-2 6zM12 13c-3-1-4-3-4-6 2 1 4 2 4 6zM12 13c3-1 4-3 4-6-2 1-4 2-4 6zM12 17c-3-1-4-3-4-6 2 1 4 2 4 6zM12 17c3-1 4-3 4-6-2 1-4 2-4 6z"/>'),
   weather: sv('<path d="M7 15a4.5 4.5 0 0 1 .8-9 6 6 0 0 1 11.2 2.3A3.8 3.8 0 0 1 18 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
   truck: sv('<path d="M2 7h11v10H2zM13 10h5l4 4v3h-9"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>'),
+  people: sv('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>'),
+  heart: sv('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'),
+  heartf: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
+  flag: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  trash: sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   chat: sv('<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>'),
   send: sv('<path d="M4 12l16-8-6 16-3-7z"/>',2),
   calc: sv('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 15v2"/>'),
@@ -1383,14 +1433,14 @@ const plan = (F, field) => {
 };
 
 /* ================= RENDER ================= */
-const pages = ['farm','records','ask','money','market','harvest','weather','calc','tips','more'];
-const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',ask:'chat',tips:'tips',more:'more'};
+const pages = ['farm','records','ask','community','money','market','harvest','weather','calc','tips','more'];
+const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',ask:'chat',community:'people',tips:'tips',more:'more'};
 const renderNav = () => {
   $('#rail').innerHTML = `<a class="logo" href="#farm">${LOGO}KrishiOne</a>` + pages.filter(p=>p!=='more').map(p=>`<a href="#${p}" data-r="${p}">${I[pIcon[p]]}<span>${esc(t('n_'+p))}</span></a>`).join('')
     + `<a href="#more" data-r="more">${I.more}<span>${esc(t('settings'))}</span></a><div class="grow2"></div><div class="sync" id="sync"><i></i><span></span></div><a href="#home">${I.back}<span>${esc(t('n_site'))}</span></a>`;
   $('#tabbar').innerHTML = `<a href="#farm" data-r="farm">${I.home}<span>${esc(t('n_farm'))}</span></a><a href="#records" data-r="records">${I.rec}<span>${esc(t('n_records'))}</span></a><button class="spk" id="tabSpeak"><span class="o">${I.mic}</span><span>${esc(t('n_speak'))}</span></button><a href="#harvest" data-r="harvest">${I.harvest}<span>${esc(t('n_harvest'))}</span></a><a href="#more" data-r="more">${I.more}<span>${esc(t('n_more'))}</span></a>`;
   $('#tabSpeak').addEventListener('click', ()=>{ startMic(); if (route!=='farm') location.hash='farm'; });
-  $('#moreLinks').innerHTML = ['ask','money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
+  $('#moreLinks').innerHTML = ['ask','community','money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
   setSync(syncState); markNav();
 };
 const markNav = () => $$('[data-r]').forEach(a=>a.classList.toggle('on', a.dataset.r===route));
@@ -1706,6 +1756,101 @@ $('#chatText').addEventListener('input', e => { const ta = e.target; ta.style.he
 $('#chatClear').addEventListener('click', () => { if (!confirm(t('ask_clear_q'))) return; chat = []; saveChat(); R.ask(); });
 $('#chatSugg').addEventListener('click', e => { const b = e.target.closest('[data-sugg]'); if (b) sendChat(b.dataset.sugg); });
 $('#chatLog').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; const i = +b.dataset.say; speak(i<0 ? t('ask_hi') : chat[i]?.t?.replace(/\*\*|^[-*•]\s+/gm,''), true); });
+
+/* Farmer community */
+const CM = {sort:'latest', type:'', posts:null, err:false, unsub:null, sortOn:null, open:{}, cmts:{}, counts:{}, draft:'', dtype:'question', dcrop:'', hidden:new Set(JSON.parse(localStorage.getItem('k1hide')||'[]'))};
+const ago = ms => { const m = Math.max(0, (Date.now()-ms)/60000); return m<1 ? t('cm_now') : m<60 ? `${Math.floor(m)} ${t('cm_m')}` : m<1440 ? `${Math.floor(m/60)} ${t('cm_h')}` : m<10080 ? `${Math.floor(m/1440)} ${t('cm_d')}` : fd(new Date(ms),{day:'numeric',month:'short'}); };
+const avColor = s => `hsl(${[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 40%)`;
+const cmWatch = () => {
+  const K = window.K1community; if (!K) return;
+  if (CM.unsub && CM.sortOn===CM.sort) return;
+  CM.unsub?.(); CM.sortOn = CM.sort; CM.posts = null; CM.err = false;
+  CM.unsub = K.watch(CM.sort, posts => { CM.posts = posts; CM.err = false;
+      posts.forEach(p => { if (!(p.id in CM.counts)) { CM.counts[p.id] = null; K.count(p.id).then(n => { CM.counts[p.id] = n; const el = $(`[data-ccount="${p.id}"]`); if (el && n) el.textContent = n; }); } });
+      if (route==='community') drawFeed(); },
+    () => { CM.err = true; if (route==='community') drawFeed(); });
+};
+const postHtml = p => {
+  const K = window.K1community, ml = ML(), c = p.crop ? cropOf(p.crop) : null, open = CM.open[p.id], list = CM.cmts[p.id];
+  const nm = p.mine ? t('cm_you') : p.name;
+  return `<article class="card post" data-post="${esc(p.id)}">
+    <div class="who"><span class="av" style="background:${avColor(p.authorUid||p.name)}">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>
+      <div><b>${esc(nm)}</b><small>${esc([p.district, ago(p.at), c ? (ml?c.ml:c.en) : ''].filter(Boolean).join(' · '))}</small></div>
+      <span class="ty ${esc(p.type)}">${esc(t('cm_'+p.type))}</span></div>
+    <div class="txt">${esc(p.text)}</div>
+    <div class="acts">
+      <button type="button" class="${p.liked?'on':''}" data-like="${esc(p.id)}" aria-pressed="${p.liked}">${p.liked?I.heartf:I.heart}<span>${p.likes||''}</span> ${esc(t('cm_like'))}</button>
+      <button type="button" data-open="${esc(p.id)}" aria-expanded="${!!open}">${I.chat}<span data-ccount="${esc(p.id)}">${CM.counts[p.id]||''}</span> ${esc(t('cm_reply'))}</button>
+      ${p.type==='question' ? `<button type="button" data-aians="${esc(p.id)}">${I.tips}${esc(t('cm_askai'))}</button>` : ''}
+      ${p.mine ? `<button type="button" class="end" data-pdel="${esc(p.id)}" aria-label="${esc(t('cm_del'))}">${I.trash}</button>` : `<button type="button" class="end" data-prep="${esc(p.id)}" aria-label="${esc(t('cm_report'))}">${I.flag}</button>`}
+    </div>
+    ${open ? `<div class="cmts">${list==null ? `<span class="small dots">${esc(t('cm_loading'))}</span>` : list.map(cm=>`<div class="cmt"><b>${esc(cm.mine?t('cm_you'):cm.name)}</b><small>${esc([cm.district, ago(cm.at)].filter(Boolean).join(' · '))}</small>${cm.mine||p.mine?`<button type="button" class="x2" data-cdel="${esc(p.id)}|${esc(cm.id)}">${esc(t('cm_del'))}</button>`:''}<div>${esc(cm.text)}</div></div>`).join('')}
+      <form class="cmtin" data-cform="${esc(p.id)}"><input maxlength="1000" placeholder="${esc(t('cm_reply'))}…" aria-label="${esc(t('cm_reply'))}"><button class="btn sm" type="submit">${I.send}</button></form></div>` : ''}
+  </article>`;
+};
+const drawFeed = () => {
+  const box = $('#commFeed'); if (!box) return;
+  if (CM.err && !CM.posts) { box.innerHTML = `<div class="card empty"><b>${esc(t('cm_err'))}</b></div>`; return; }
+  if (!CM.posts) { box.innerHTML = `<div class="card empty"><span class="dots">${esc(t('cm_loading'))}</span></div>`; return; }
+  const list = CM.posts.filter(p => !CM.hidden.has(p.id) && (!CM.type || p.type===CM.type));
+  const focus = document.activeElement?.closest?.('[data-cform]')?.dataset.cform, val = focus ? document.activeElement.value : '';
+  box.innerHTML = list.length ? list.map(postHtml).join('') : `<div class="card empty"><b>${esc(t('cm_empty'))}</b>${esc(t('cm_empty2'))}</div>`;
+  if (focus) { const i = $(`[data-cform="${focus}"] input`); if (i) { i.value = val; i.focus(); } }
+};
+R.community = () => {
+  const K = window.K1community, box = $('#commBox');
+  if (!K) { box.innerHTML = `<div class="card empty"><b>${esc(t('cm_signin'))}</b>${esc(t('cm_signin2'))}</div>`; return; }
+  const key = 'v|'+S.prefs.lang+'|'+CM.sort+'|'+CM.type;
+  if (box.dataset.key !== key) {
+    const ta = $('#cmText'); if (ta) CM.draft = ta.value;
+    box.dataset.key = key;
+    const seg = (attr, cur, opts) => `<div class="seg">${opts.map(([v,l])=>`<button type="button" class="${cur===v?'on':''}" data-${attr}="${v}">${esc(l)}</button>`).join('')}</div>`;
+    box.innerHTML = `<form class="card compose" id="cmForm">
+        ${seg('dtype', CM.dtype, ['question','tip','experience'].map(k=>[k,t('cm_'+k)]))}
+        <textarea id="cmText" maxlength="2000" style="margin-top:12px" placeholder="${esc(t('cm_ph'))}" aria-label="${esc(t('cm_ph'))}">${esc(CM.draft)}</textarea>
+        <div class="bar"><select id="cmCrop" aria-label="${esc(t('cm_crop'))}"><option value="">${esc(t('cm_crop'))}</option>${CROPS.filter(c=>c.cat!=='other').map(c=>`<option value="${c.k}" ${CM.dcrop===c.k?'selected':''}>${esc(ML()?c.ml:c.en)}</option>`).join('')}</select>
+          <button class="btn" type="submit" id="cmPost">${esc(t('cm_post'))}</button></div>
+        <p class="small" style="margin-top:10px">${esc(t('cm_rules'))}</p></form>
+      <div class="cfilter">${seg('csort', CM.sort, [['latest',t('cm_latest')],['popular',t('cm_popular')]])}
+        <div class="chips" style="margin:0">${[['',t('cm_all')],['question',t('cm_question')],['tip',t('cm_tip')],['experience',t('cm_experience')]].map(([v,l])=>`<button type="button" class="${CM.type===v?'on':''}" data-ctype="${v}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="stk" id="commFeed"></div>`;
+  }
+  cmWatch(); drawFeed();
+};
+document.addEventListener('submit', async e => {
+  const K = window.K1community; if (!K) return;
+  if (e.target.id==='cmForm') {
+    e.preventDefault(); const ta = $('#cmText'), text = ta.value.trim(); if (!text) { ta.focus(); return; }
+    const b = $('#cmPost'); b.disabled = true;
+    try { await K.add({type:CM.dtype, crop:$('#cmCrop').value, text}); ta.value = ''; CM.draft = ''; toast(t('cm_posted')); if (CM.sort!=='latest') { CM.sort='latest'; R.community(); } }
+    catch (err) { console.warn(err); toast(t('cm_failed')); }
+    b.disabled = false; return;
+  }
+  const cf = e.target.closest('[data-cform]'); if (!cf) return;
+  e.preventDefault(); const inp = cf.querySelector('input'), v = inp.value.trim(); if (!v) return;
+  inp.value = ''; try { await K.comment(cf.dataset.cform, v); CM.counts[cf.dataset.cform] = (CM.counts[cf.dataset.cform]||0)+1; } catch (err) { console.warn(err); inp.value = v; toast(t('cm_failed')); }
+});
+document.addEventListener('click', async e => {
+  const K = window.K1community; if (!K || !e.target.closest('#commBox')) return;
+  const q = a => e.target.closest(`[data-${a}]`)?.dataset[a.replace(/-./g,m=>m[1].toUpperCase())];
+  let v;
+  if ((v = q('dtype'))) { CM.dtype = v; $$('[data-dtype]').forEach(b=>b.classList.toggle('on', b.dataset.dtype===v)); return; }
+  if ((v = q('csort')) != null) { CM.sort = v; R.community(); return; }
+  if ((v = q('ctype')) != null) { CM.type = v; R.community(); return; }
+  if ((v = q('like'))) { const p = CM.posts?.find(x=>x.id===v); if (!p) return; const on = !p.liked; p.liked = on; p.likes += on?1:-1; drawFeed(); K.like(v,on).catch(err=>{ console.warn(err); p.liked=!on; p.likes += on?-1:1; drawFeed(); toast(t('cm_failed')); }); return; }
+  if ((v = q('open'))) {
+    if (CM.open[v]) { CM.open[v](); delete CM.open[v]; delete CM.cmts[v]; drawFeed(); return; }
+    CM.cmts[v] = null; CM.open[v] = K.watchComments(v, list => { CM.cmts[v] = list; CM.counts[v] = list.length; drawFeed(); }, () => { CM.cmts[v] = []; drawFeed(); });
+    drawFeed(); $(`[data-cform="${v}"] input`)?.focus(); return;
+  }
+  if ((v = q('aians'))) { const p = CM.posts?.find(x=>x.id===v); if (!p) return; location.hash = '#ask'; setTimeout(()=>sendChat(p.text), 400); return; }
+  if ((v = q('pdel'))) { if (!confirm(t('cm_del_q'))) return; CM.open[v]?.(); delete CM.open[v]; K.remove(v).catch(err=>{ console.warn(err); toast(t('cm_failed')); }); return; }
+  if ((v = q('cdel'))) { if (!confirm(t('cm_delc_q'))) return; const [pid,cid] = v.split('|'); K.uncomment(pid,cid).then(()=>{ CM.counts[pid] = Math.max(0,(CM.counts[pid]||1)-1); }).catch(err=>{ console.warn(err); toast(t('cm_failed')); }); return; }
+  if ((v = q('prep'))) { const why = prompt(t('cm_report_q')); if (why==null) return; K.report(v, why).catch(()=>{}); CM.hidden.add(v); try { localStorage.setItem('k1hide', JSON.stringify([...CM.hidden].slice(-300))); } catch (err) {} toast(t('cm_reported')); drawFeed(); }
+});
+document.addEventListener('change', e => { if (e.target.id==='cmCrop') CM.dcrop = e.target.value; });
+document.addEventListener('input', e => { if (e.target.id==='cmText') CM.draft = e.target.value; });
+setInterval(() => { if (route==='community' && CM.posts && !document.activeElement?.closest?.('#commFeed')) drawFeed(); }, 60000);
 
 R.tips = () => {
   const tp = S.prefs.tips?.fromRecords ? S.prefs.tips : null;

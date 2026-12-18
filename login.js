@@ -363,6 +363,58 @@ function cloudFor(uid) {
   return { db, user: { id: async () => uid } };
 }
 
+/* ---------------- farmer community ----------------
+   posts/{id}: authorUid, name, district, type, crop, text, createdAt, likes, likedBy[]
+   posts/{id}/comments/{id}: authorUid, name, district, text, createdAt
+   reports/{id}: create-only, read in the Firebase console */
+const TYPES = ['question', 'tip', 'experience'];
+function community(uid) {
+  let me = null;
+  const profile = async () => {
+    if (me) return me;
+    let d = {};
+    try { const s = await F.getDoc(F.doc(F.db, 'users', uid)); d = s.exists() ? s.data() : {}; } catch (e) {}
+    const name = String(d.name || window.K1auth?.profileName || F.auth.currentUser?.displayName || 'Farmer').trim().slice(0, 60);
+    return (me = { name, district: String(d.district || '').slice(0, 40) });
+  };
+  const ts = v => (v && typeof v.toMillis === 'function' ? v.toMillis() : Date.now());
+  const post = d => { const x = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, authorUid: x.authorUid, name: x.name || '', district: x.district || '', type: x.type, crop: x.crop || '', text: x.text || '', at: ts(x.createdAt), likes: x.likes || 0, liked: (x.likedBy || []).includes(uid), mine: x.authorUid === uid, pending: d.metadata.hasPendingWrites }; };
+  const comment = d => { const x = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, name: x.name || '', district: x.district || '', text: x.text || '', at: ts(x.createdAt), mine: x.authorUid === uid }; };
+  const postRef = id => F.doc(F.db, 'posts', id);
+  const comments = id => F.collection(F.db, 'posts', id, 'comments');
+  return {
+    uid,
+    // live feed: newest first, or most liked
+    watch(sort, cb, err) {
+      const q = F.query(F.collection(F.db, 'posts'), F.orderBy(sort === 'popular' ? 'likes' : 'createdAt', 'desc'), F.limit(40));
+      return F.onSnapshot(q, s => cb(s.docs.map(post)), err);
+    },
+    async add({ type, crop, text }) {
+      text = String(text || '').trim().slice(0, 2000);
+      if (!text || !TYPES.includes(type)) throw new Error('bad post');
+      const p = await profile();
+      const ref = F.doc(F.collection(F.db, 'posts'));
+      await F.setDoc(ref, { authorUid: uid, name: p.name, district: p.district, type, crop: String(crop || '').slice(0, 40), text, createdAt: F.serverTimestamp(), likes: 0, likedBy: [] });
+      return ref.id;
+    },
+    like: (id, on) => F.updateDoc(postRef(id), on ? { likedBy: F.arrayUnion(uid), likes: F.increment(1) } : { likedBy: F.arrayRemove(uid), likes: F.increment(-1) }),
+    async remove(id) {
+      const s = await F.getDocs(F.query(comments(id), F.limit(400)));
+      const b = F.writeBatch(F.db); s.docs.forEach(d => b.delete(d.ref)); b.delete(postRef(id));
+      await b.commit();
+    },
+    watchComments: (id, cb, err) => F.onSnapshot(F.query(comments(id), F.orderBy('createdAt', 'asc'), F.limit(100)), s => cb(s.docs.map(comment)), err),
+    count: async id => { try { return (await F.getCountFromServer(comments(id))).data().count; } catch (e) { return null; } },
+    async comment(id, text) {
+      text = String(text || '').trim().slice(0, 1000); if (!text) return;
+      const p = await profile();
+      await F.addDoc(comments(id), { authorUid: uid, name: p.name, district: p.district, text, createdAt: F.serverTimestamp() });
+    },
+    uncomment: (id, cid) => F.deleteDoc(F.doc(F.db, 'posts', id, 'comments', cid)),
+    report: (id, reason, commentId = '') => F.addDoc(F.collection(F.db, 'reports'), { postId: id, commentId, reporterUid: uid, reason: String(reason || '').slice(0, 200), createdAt: F.serverTimestamp() }),
+  };
+}
+
 let finished = false;
 async function finish(u, animate) {
   if (finished) return; finished = true;
@@ -373,6 +425,7 @@ async function finish(u, animate) {
   });
   F.setDoc(F.doc(F.db, 'users', u.uid), { phone: u.phoneNumber || null, email: u.email || null, provider, lastSeen: F.serverTimestamp() }, { merge: true }).catch(() => {});
   window.K1cloudSet?.(cloudFor(u.uid));
+  window.K1community = community(u.uid);
   dispatchEvent(new Event('k1auth'));
   if (root) {
     if (animate && !reduce) { step = 'done'; draw(false); await sleep(1700); }

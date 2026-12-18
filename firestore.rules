@@ -1,12 +1,68 @@
 rules_version = '2';
 // KrishiOne: each farmer can read and write only their own profile, records and settings.
+// The community (posts, comments) is readable by every signed-in farmer; each one changes only their own words.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && request.auth.uid == uid;
       match /{rest=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if signedIn() && request.auth.uid == uid;
       }
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['authorUid', 'name', 'district', 'type', 'crop', 'text', 'createdAt', 'likes', 'likedBy'])
+        && request.resource.data.authorUid == request.auth.uid
+        && isText(request.resource.data.name, 60)
+        && request.resource.data.district is string && request.resource.data.district.size() <= 40
+        && request.resource.data.type in ['question', 'tip', 'experience']
+        && request.resource.data.crop is string && request.resource.data.crop.size() <= 40
+        && isText(request.resource.data.text, 2000)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.likes == 0
+        && request.resource.data.likedBy == [];
+      // like or unlike: only your own id is added or removed, and the count matches the list
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy'])
+        && request.resource.data.likes == request.resource.data.likedBy.size()
+        && (
+          (request.resource.data.likedBy.size() == resource.data.likedBy.size() + 1
+            && request.resource.data.likedBy.toSet().difference(resource.data.likedBy.toSet()) == [request.auth.uid].toSet())
+          || (request.resource.data.likedBy.size() == resource.data.likedBy.size() - 1
+            && resource.data.likedBy.toSet().difference(request.resource.data.likedBy.toSet()) == [request.auth.uid].toSet())
+        );
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['authorUid', 'name', 'district', 'text', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && isText(request.resource.data.name, 60)
+          && request.resource.data.district is string && request.resource.data.district.size() <= 40
+          && isText(request.resource.data.text, 1000)
+          && request.resource.data.createdAt == request.time
+          && exists(/databases/$(database)/documents/posts/$(postId));
+        // the comment's writer, or the post's owner, can remove it
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid
+          || get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid);
+      }
+    }
+
+    // reports are only written by farmers and read in the Firebase console
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['postId', 'commentId', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.postId is string && request.resource.data.postId.size() <= 40
+        && request.resource.data.commentId is string && request.resource.data.commentId.size() <= 40
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 200
+        && request.resource.data.createdAt == request.time;
     }
   }
 }
