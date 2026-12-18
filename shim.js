@@ -120,21 +120,34 @@
     function startSR() {
       return new Promise((res, rej) => {
         rec = new SR(); rec.lang = 'ml-IN'; rec.interimResults = true; rec.continuous = true;
-        let started = false, err = null; srFail = false;
-        rec.onstart = () => { started = true; cb.s({ state: 'listening' }); res(); };
+        let started = false, settled = false, err = null; srFail = false;
+        const timer = setTimeout(() => { if (!settled) { rec.abort(); finish({code:'failed'}); } }, 15000);
+        const finish = error => {
+          if (settled) return;
+          settled = true; clearTimeout(timer);
+          if (error) rej(error); else res();
+        };
+        const fallback = () => {
+          if (settled) return;
+          settled = true; clearTimeout(timer);
+          useRec = true; setFlag(); startRecorder().then(res, rej);
+        };
+        rec.onstart = () => { if (settled) return; started = true; cb.s({ state: 'listening' }); finish(); };
         rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) cb.f({ text: r[0].transcript.trim() }); else interim += r[0].transcript; } cb.p({ text: interim }); };
         rec.onerror = e => {
           if (e.error === 'not-allowed') err = 'not_granted';
           else if (e.error === 'no-speech' || e.error === 'aborted') err = null;
           else { srFail = true; } // network, service-not-allowed, language-not-supported, audio-capture...
-          if (!started) { if (srFail) { useRec = true; setFlag(); startRecorder().then(res, rej); } else if (err) rej({ code: err }); }
+          if (!started) { if (srFail) fallback(); else finish({code:err || 'failed'}); }
         };
         rec.onend = () => {
           cb.p({ text: '' });
           if (started && srFail) { useRec = true; setFlag(); startRecorder().then(() => cb.p({ text: ml() ? 'ദയവായി ഒന്നുകൂടി പറയൂ…' : 'Please say it once more…' }), () => cb.s({ state: 'idle', reason: 'error' })); return; }
-          if (started) cb.s({ state: 'idle', reason: 'stopped' });
+          if (started && err) { cb.p({text:ml()?'മൈക്ക് ഉപയോഗിക്കാൻ അനുമതി നൽകുക.':'Allow microphone access to speak.'}); cb.s({state:'idle',reason:'error'}); }
+          else if (started) cb.s({ state: 'idle', reason: 'stopped' });
+          else finish({code:'failed'});
         };
-        try { rec.start(); } catch (e) { useRec = true; setFlag(); startRecorder().then(res, rej); }
+        try { rec.start(); } catch (e) { fallback(); }
       });
     }
 

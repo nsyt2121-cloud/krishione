@@ -697,6 +697,8 @@ button,a,input,select,textarea{touch-action:manipulation}
               <label><span data-t="f_unit">Unit</span><select id="m_unit"></select></label>
               <label><span data-t="f_amount">Money (₹)</span><input id="m_amount" type="number" inputmode="numeric" min="0" step="any"></label>
               <label><span data-t="f_cat">Money type</span><select id="m_cat"></select></label>
+              <label id="m_spray_crop_row" hidden><span data-t="crop"></span><select id="m_spray_crop"></select></label>
+              <label id="m_interval_row" hidden><span data-t="labelinterval"></span><input id="m_interval" type="number" min="0" step="1" inputmode="numeric"></label>
             </div>
             <datalist id="itemList"></datalist><datalist id="fieldList"></datalist>
             <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="m_save" data-t="save">Save</button><button class="btn ghost" id="m_cancel" data-t="cancel">Cancel</button></div>
@@ -734,6 +736,7 @@ button,a,input,select,textarea{touch-action:manipulation}
         <div class="card">
           <div class="mhead">
             <label class="small"><span data-t="crop"></span><select id="mcrop" class="fsel"></select></label>
+            <label class="small"><span data-t="f_unit"></span><select id="marketUnit" class="fsel"></select></label>
             <label class="small"><span id="sellqL"></span><input id="sellq" class="fsel" type="number" min="0" step="any" inputmode="decimal"></label>
             <button class="btn" id="getPrices" data-t="getprices"></button>
           </div>
@@ -785,7 +788,6 @@ button,a,input,select,textarea{touch-action:manipulation}
             <h2 data-t="settings"></h2>
             <div class="form" style="margin-top:16px">
               <label><span data-t="acres"></span><input id="s_acres" type="number" min="0" step="any" inputmode="decimal"></label>
-              <label><span data-t="waitdays"></span><input id="s_wait" type="number" min="0" max="60" inputmode="numeric"></label>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px"><button class="btn soft" id="loadSample2" data-t="sample"></button><button class="btn danger" id="clearAll" data-t="clear"></button></div>
             <p class="small" id="storeNote" style="margin-top:14px"></p>
@@ -862,7 +864,7 @@ const W = {
   p_weather:['Gold boxes are good harvest days. Blue means rain.','മഞ്ഞ കള്ളി: വിളവെടുക്കാൻ നല്ല ദിവസം. നീല: മഴ.'], place:['Place','സ്ഥലം'], getwx:['Get the forecast','കാലാവസ്ഥ തിരയുക'],
   safety:['Spray safety','മരുന്ന് സുരക്ഷ'], safety_p:['Do not harvest a field until its waiting time is over. Wear gloves and a mask when spraying.','കാത്തിരിപ്പ് സമയം കഴിയും വരെ വിളവെടുക്കരുത്. തളിക്കുമ്പോൾ കയ്യുറയും മാസ്കും ധരിക്കുക.'],
   p_truck:['Plan a trip with neighbours. The truck cost is split by how much each person sends.','അയൽക്കാരോടൊപ്പം യാത്ര പ്ലാൻ ചെയ്യുക. ഓരോരുത്തരും അയക്കുന്ന അളവ് അനുസരിച്ച് വണ്ടിക്കൂലി പങ്കിടും.'],
-  newtrip:['Plan a new trip','പുതിയ യാത്ര'], p_tips:['Claude reads your own records and suggests what to do better.','നിങ്ങളുടെ രേഖകൾ വായിച്ച് മെച്ചപ്പെടുത്താനുള്ള നിർദേശങ്ങൾ.'], gettips:['Get tips from my records','എന്റെ രേഖകളിൽ നിന്ന് നിർദേശങ്ങൾ'],
+  newtrip:['Plan a new trip','പുതിയ യാത്ര'], p_tips:['Suggestions based on your farm records, market estimates, and forecast.','നിങ്ങളുടെ രേഖകൾ വായിച്ച് മെച്ചപ്പെടുത്താനുള്ള നിർദേശങ്ങൾ.'], gettips:['Get tips from my records','എന്റെ രേഖകളിൽ നിന്ന് നിർദേശങ്ങൾ'],
   settings:['Settings','ക്രമീകരണം'], acres:['Farm size (acres)','കൃഷി സ്ഥലം (ഏക്കർ)'], waitdays:['Spray waiting time (days)','മരുന്ന് കാത്തിരിപ്പ് (ദിവസം)'], clear:['Delete all my records','എല്ലാ രേഖകളും മായ്ക്കുക'], clear2:['Tap again to delete everything','എല്ലാം മായ്ക്കാൻ വീണ്ടും തൊടുക'],
   voicehelp:['Speaking works best when…','സംസാരം നന്നായി പ്രവർത്തിക്കാൻ'],
   g1:['Tap the green mic and speak','പച്ച മൈക്ക് തൊട്ട് പറയൂ'], g1s:['In your own dialect, like you would tell a neighbour: bought, used, sprayed, harvested, sold, paid wages.','അയൽക്കാരനോട് പറയുന്ന പോലെ നിങ്ങളുടെ നാട്ടുഭാഷയിൽ: വാങ്ങിയത്, വളമിട്ടത്, മരുന്നടിച്ചത്, വിളവെടുത്തത്, വിറ്റത്, കൂലി കൊടുത്തത്.'],
@@ -875,8 +877,8 @@ const W = {
   aifail:['Could not understand that. Say it again a little differently, or fill the form.','മനസ്സിലായില്ല. കുറച്ചു മാറ്റി വീണ്ടും പറയുക, അല്ലെങ്കിൽ ഫോം വഴി ചേർക്കുക.'],
   busy:['The free AI is busy right now. Your notes still save; try this search again in a minute.','സൗജന്യ AI ഇപ്പോൾ തിരക്കിലാണ്. കുറിപ്പുകൾ സാധാരണ പോലെ സേവ് ചെയ്യാം; ഈ തിരയൽ ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും നോക്കൂ.'],
   nolive:['No live price for this crop right now. Type today\'s prices in the table.','ഈ വിളയ്ക്ക് ഇപ്പോൾ ഓൺലൈൻ വില കിട്ടിയില്ല. ഇന്നത്തെ വില പട്ടികയിൽ ടൈപ്പ് ചെയ്യുക.'], nolive_note:['Answered without a live web search (free AI limit), from the forecast and season facts above.','ഓൺലൈൻ തിരയൽ ഇല്ലാതെ (സൗജന്യ AI പരിധി), മുകളിലെ കാലാവസ്ഥയും കൃഷിക്കാലവും നോക്കി പറഞ്ഞത്.'],
-  offh:['Official prices in Kerala today (Agmarknet)','കേരളത്തിലെ ഇന്നത്തെ ഔദ്യോഗിക വില (Agmarknet)'], offadd:['Add','ചേർക്കുക'], offnone:['No official price for this crop in Kerala today. Type the prices, or try again tomorrow.','ഈ വിളയ്ക്ക് ഇന്ന് കേരളത്തിൽ ഔദ്യോഗിക വില വന്നിട്ടില്ല. വില ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ നാളെ നോക്കൂ.'],
-  offnote:['Official Agmarknet price (₹ per quintal, modal), converted to your unit.','Agmarknet ഔദ്യോഗിക വില (ക്വിന്റലിന് ₹, സാധാരണ വില), നിങ്ങളുടെ അളവിലേക്ക് മാറ്റിയത്.'],
+  offh:['Recent reported prices in Kerala (Agmarknet)','കേരളത്തിൽ അടുത്തിടെ രേഖപ്പെടുത്തിയ വില (Agmarknet)'], offadd:['Use quote','വില ഉപയോഗിക്കുക'], offnone:['No reported price for this crop in Kerala. Type the prices, or try again later.','ഈ വിളയ്ക്ക് കേരളത്തിലെ വില ലഭിച്ചില്ല. വില ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ പിന്നീട് നോക്കൂ.'],
+  offnote:['Latest Agmarknet report in these results','ഈ ഫലങ്ങളിലെ ഏറ്റവും പുതിയ Agmarknet റിപ്പോർട്ട്'],
   place_ph:['Type a place: Kollam, Thrissur…','സ്ഥലം ടൈപ്പ് ചെയ്യൂ: കൊല്ലം, തൃശ്ശൂർ…'], noplace:['Place not found. Try the town or district name.','സ്ഥലം കണ്ടില്ല. പട്ടണത്തിന്റെയോ ജില്ലയുടെയോ പേര് നോക്കൂ.'],
   wxfree:['Forecast from Open-Meteo (free, updated hourly)','Open-Meteo-ൽ നിന്നുള്ള പ്രവചനം (സൗജന്യം, മണിക്കൂർ തോറും പുതുക്കുന്നു)'],
   plant_h:['Is now a good time to plant?','ഇപ്പോൾ നടാൻ പറ്റിയ സമയമാണോ?'], plant_p:['Checks the season, the next 16 days of weather at your place, and market prices.','കൃഷിക്കാലം, നിങ്ങളുടെ സ്ഥലത്തെ അടുത്ത 16 ദിവസത്തെ കാലാവസ്ഥ, ചന്ത വില എന്നിവ നോക്കി പറയും.'],
@@ -888,7 +890,11 @@ const W = {
   low:['Running low','തീരാറായി'], ok:['In stock','ഉണ്ട്'], none:['Nothing yet','ഇതുവരെ ഒന്നുമില്ല'],
   ty_expense:['Paid','ചെലവ്'], ty_sale:['Sold','വിറ്റു'], ty_harvest:['Harvested','വിളവെടുത്തു'], ty_purchase:['Bought','വാങ്ങി'], ty_use:['Applied','ഇട്ടു / ഉപയോഗിച്ചു'], ty_sow:['Planted','നട്ടു / വിതച്ചു'], ty_spray:['Sprayed','മരുന്നടിച്ചു'], ty_income:['Other income','മറ്റു വരവ്'], ty_note:['Note','കുറിപ്പ്'],
   ca_labour:['Labour','പണിക്കൂലി'], ca_fertiliser:['Fertiliser','വളം'], ca_seed:['Seed','വിത്ത്'], ca_spray:['Pesticide','മരുന്ന്'], ca_machinery:['Machinery','യന്ത്രം'], ca_transport:['Transport','വണ്ടിക്കൂലി'], ca_other:['Other','മറ്റുള്ളവ'],
-  safe_from:['Safe from','സുരക്ഷിതം:'], safe_now:['Safe to harvest','വിളവെടുക്കാം'], sprayed_on:['Sprayed on','തളിച്ചത്'],
+  safe_from:['Label interval ends','ലേബൽ പ്രകാരമുള്ള കാത്തിരിപ്പ് തീരുന്നത്'], safe_now:['Recorded label interval has passed','രേഖപ്പെടുത്തിയ കാത്തിരിപ്പ് സമയം കഴിഞ്ഞു'], sprayed_on:['Sprayed on','തളിച്ചത്'],
+  labelinterval:['Pre-harvest interval from the product label (days, optional)','ഉൽപ്പന്നത്തിന്റെ ലേബലിലെ വിളവെടുപ്പിന് മുമ്പുള്ള കാത്തിരിപ്പ് (ദിവസം, വേണമെങ്കിൽ)'],
+  sprayunknown:['Harvest on hold. Check the pesticide label for this crop and record the waiting period.','വിളവെടുപ്പ് മാറ്റിവയ്ക്കുക. ഈ വിളയ്ക്കുള്ള മരുന്നിന്റെ ലേബൽ നോക്കി കാത്തിരിപ്പ് സമയം രേഖപ്പെടുത്തുക.'],
+  sprayfield:['Unassigned spray','പറമ്പ് ചേർക്കാത്ത മരുന്ന് രേഖ'],
+  micstarting:['Opening microphone…','മൈക്ക് തുറക്കുന്നു…'], micempty:['No speech heard. Try again or type your note.','ശബ്ദം കേട്ടില്ല. വീണ്ടും പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.'],
   plan_none:['Nothing to plan yet. Say when you planted, for example “Planted tapioca in the north plot today”.','പ്ലാൻ ചെയ്യാൻ ഒന്നുമില്ല. നട്ടത് പറയുക, ഉദാ: “ഇന്ന് വടക്കേ പറമ്പിൽ കപ്പ നട്ടു”.'],
   harvested:['Already harvested','വിളവെടുപ്പ് കഴിഞ്ഞു'], perennial:['This crop gives harvests all year. Keep saying each harvest; it shows in Records and Money.','ഇത് വർഷം മുഴുവൻ വിളവ് തരുന്ന വിളയാണ്. ഓരോ വിളവെടുപ്പും പറയുക; രേഖകളിലും പണത്തിലും കാണാം.'], field:['Field','കണ്ടം'],
   trip_to:['To market','ചന്തയിലേക്ക്'], trip_date:['Date','തീയതി'], trip_cost:['Truck cost ₹','വണ്ടിക്കൂലി ₹'], who:['Farmer','കർഷകൻ'], q:['Quantity','അളവ്'], share:['Pays','പങ്ക്'], addp:['Add a neighbour','അയൽക്കാരനെ ചേർക്കുക'], you:['You','നിങ്ങൾ'], deltrip:['Delete trip','യാത്ര മായ്ക്കുക'],
@@ -985,7 +991,10 @@ const findBest = (list, text) => { const s = lc(text); let best = null, bl = 0; 
 const cropOf = s => s ? (CROPS.find(c=>c.k===s) || findBest(CROPS, s)) : null;
 const inputOf = s => s ? (INPUTS.find(c=>c.k===s) || findBest(INPUTS, s)) : null;
 const fieldName = f => { if (!f || !ML()) return f||''; let m = /^Field (\d+)$/.exec(f); if (m && ORDML[+m[1]]) return ORDML[+m[1]]+' കണ്ടം'; m = /^(North|South|East|West) plot$/.exec(f); if (m) return DIRML[m[1]]+' പറമ്പ്'; return f; };
+const bananaName = text => /ചെറുപഴം/.test(text || '') ? ['Small banana', 'ചെറുപഴം'] : null;
 const itemName = e => {
+  const variety = e.crop === 'banana' && bananaName(e.said || e.item_ml);
+  if (variety && ['sow','harvest','sale'].includes(e.type)) return variety[ML()?1:0];
   if (!['purchase','use'].includes(e.type)) { const c = cropOf(e.crop); if (c) return ML()?c.ml:c.en; }
   if (ML() && e.item_ml) return e.item_ml;
   const i = INPUTS.find(x=>lc(x.en)===lc(e.item)); if (i) return ML()?i.ml:i.en;
@@ -1001,10 +1010,14 @@ const startsAny = (tok, list) => { const s = lc(tok); return list.some(w => s.st
 const unitOf = tok => { for (const [u,ws] of UNITW) if (startsAny(tok, ws)) return u; return null; };
 const localParse = text => {
   const raw = String(text||'').trim(); if (!raw) return null;
-  const s = lc(raw), {qty:q0, unit:u0, amount:a0, rest} = numbers(raw);
+  const dateText = raw.match(/\b(?:\d{4}-\d{2}-\d{2}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})\b/i)?.[0];
+  const parsedDate = dateText && (/^\d/.test(dateText) ? parse(dateText) : new Date(dateText));
+  const s = lc(raw), {qty:q0, unit:u0, amount:a0, rest} = numbers(dateText ? raw.replace(dateText, '') : raw);
   let qty = q0, unit = u0, amount = a0;
-  const crop = findBest(CROPS, s), input = findBest(INPUTS, s);
-  return typeAndFill(raw, s, crop, input, qty, unit, amount, rest);
+  const crop = bananaName(raw) ? cropOf('banana') : findBest(CROPS, s), input = findBest(INPUTS, s);
+  const record = typeAndFill(raw, s, crop, input, qty, unit, amount, rest);
+  if (record && parsedDate && !isNaN(parsedDate) && (!/^\d/.test(dateText) || iso(parsedDate)===dateText)) record.date = iso(parsedDate);
+  return record;
 };
 const numbers = raw => {
   const toks = tokenize(raw);
@@ -1048,6 +1061,7 @@ const typeAndFill = (raw, s, crop, input, qty, unit, amount, rest) => {
   let field = null;
   for (const [w,n] of Object.entries(ORD)) if (s.includes(w)) { field = 'Field '+n; break; }
   if (!field) { const m = /field\s*(\d+)/.exec(s) || /(\d+)\s*(?:-?ാം|ആം)?\s*(?:കണ്ട|kand)/.exec(s); if (m) field = 'Field '+m[1]; }
+  if (!field) { const m = /\b(north|south|east|west)(?:ern)?\s+(?:plot|field)\b/i.exec(s); if (m) field = m[1][0].toUpperCase()+m[1].slice(1)+' plot'; }
   if (!field) for (const [w,d] of Object.entries(DIR)) if (s.includes(w)) { field = d+' plot'; break; }
   // date
   let date = iso(today());
@@ -1109,12 +1123,12 @@ const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16
 $$('.lg').forEach(e=>e.outerHTML = LOGO);
 
 /* ================= STATE + STORAGE ================= */
-const defaults = () => ({lang:'ml', acres:1.5, wait:10, place:'Thrissur, Kerala', mcrop:'paddy', sellQty:{},
+const defaults = () => ({lang:'ml', acres:1.5, place:'Thrissur, Kerala', mcrop:'paddy', sellQty:{}, marketUnits:{},
   markets:[{n:'Thrissur',truck:900,prices:{}},{n:'Palakkad',truck:1400,prices:{}},{n:'Kunnamkulam',truck:750,prices:{}},{n:'Local trader',truck:0,prices:{}}],
   priceDay:{}, priceSrc:{}, priceNote:{}, forecast:null, trips:[], tips:null, done:{}, guided:false});
 const lsGet = (k,d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
 const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
-const fixPrefs = p => { p = {...defaults(), ...p}; p.markets = (p.markets||[]).map(m => ({n:m.n||'', truck:m.truck??null, prices: m.prices || (m.p!=null ? {paddy:m.p} : {})})); if (typeof p.sellQty !== 'object' || p.sellQty===null) p.sellQty = {}; for (const k of ['priceDay','priceSrc','priceNote']) if (typeof p[k] !== 'object' || p[k]===null) p[k] = {}; return p; };
+const fixPrefs = p => { p = {...defaults(), ...p}; p.markets = (p.markets||[]).map(m => ({n:m.n||'', truck:m.truck??null, prices: m.prices || (m.p!=null ? {paddy:m.p} : {})})); for (const k of ['sellQty','marketUnits','priceDay','priceSrc','priceNote']) if (typeof p[k] !== 'object' || p[k]===null) p[k] = {}; return p; };
 const S = { entries: lsGet('k1e', []), out: lsGet('k1out', []), queue: lsGet('k1q', []), prefs: fixPrefs(lsGet('k1p', {})), ui:{field:null, say:'', ans:''} };
 let mode = 'local', db = null, uid = null, prefsReady = true, syncState = 'local';
 const uidGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -1184,6 +1198,8 @@ const cloudInit = async () => {
 
 /* ================= DERIVED FARM FACTS ================= */
 const guessCat = e => (e.category && cats.includes(e.category)) ? e.category : (inputOf(e.item)?.cat) || (e.type==='purchase' && cropOf(e.item) ? 'seed' : 'other');
+const mass = {kg:1, quintal:100};
+const convertQty = (qty, from, to) => from === to ? qty : mass[from] && mass[to] ? qty*mass[from]/mass[to] : null;
 const stockKey = e => {
   if (['harvest','sale'].includes(e.type)) { const c = cropOf(e.crop) || cropOf(e.item); if (c) return 'crop:'+c.k; }
   if ((e.type==='purchase' || e.type==='use') && cropOf(e.crop)) return 'seed:'+cropOf(e.crop).k;
@@ -1193,7 +1209,7 @@ const stockKey = e => {
 const stockName = (key, e) => { const [kind,k] = key.split(':'); if (kind==='crop') { const c = cropOf(k); return ML()?c.ml:c.en; } if (kind==='in') { const i = INPUTS.find(x=>x.k===k); return ML()?i.ml:i.en; } if (kind==='seed') { const c = cropOf(k); return ML()?c.ml+' വിത്ത്':c.en+' seed'; } return e ? itemName(e) : k; };
 const facts = () => {
   const es = allEntries().sort((a,b)=> a.date===b.date ? (b.at||0)-(a.at||0) : (a.date<b.date?1:-1));
-  let inn = 0, out = 0; const byCat = {}, stock = {}, months = {}, fields = {};
+  let inn = 0, out = 0; const byCat = {}, stock = {}, months = {}, fields = {}, unassignedSprays = [];
   for (const e of [...es].reverse()) {
     const amt = num(e.amount) || 0, q = num(e.qty) || 0, mk = (e.date||'').slice(0,7);
     months[mk] ||= {in:0,out:0};
@@ -1202,28 +1218,63 @@ const facts = () => {
     if (q && ['purchase','harvest','use','sale','spray'].includes(e.type)) {
       const key = stockKey(e);
       if (key) {
-        stock[key] ||= {key, name: stockName(key, e), unit:'', qty:0};
-        stock[key].qty += ['purchase','harvest'].includes(e.type) ? q : -q;
-        if (!stock[key].unit && e.unit) stock[key].unit = e.unit;
+        const crop = key.startsWith('crop:') ? cropOf(key.slice(5)) : null;
+        const unit = mass[e.unit] ? (mass[crop?.unit] ? crop.unit : 'kg') : (e.unit || '');
+        const bucket = `${key}/${unit}`;
+        stock[bucket] ||= {key, name: stockName(key, e), unit, qty:0};
+        stock[bucket].qty += (['purchase','harvest'].includes(e.type) ? q : -q) * (convertQty(1, e.unit || '', unit) ?? 1);
       }
     }
     if (e.field) {
       const f = fields[e.field] ||= {name:e.field};
-      if (e.type==='sow') { f.sow = e; f.spray = null; f.harvest = null; }
-      if (e.type==='spray') f.spray = e;
+      if (e.type==='sow') { f.sow = e; f.sprays = (f.sprays||[]).filter(s=>s.date>=e.date); f.harvest = null; }
+      if (e.type==='spray') (f.sprays ||= []).push(e);
       if (e.type==='harvest') f.harvest = e;
-    }
+    } else if (e.type==='spray') unassignedSprays.push(e);
   }
-  const cropStock = k => Math.max(0, stock['crop:'+k]?.qty || 0);
-  return {es, inn, out, byCat, stock, months, fields, cropStock};
+  const cropStock = (k, unit) => Math.max(0, Object.values(stock).filter(s=>s.key==='crop:'+k).reduce((sum,s)=>sum+(convertQty(s.qty, s.unit, unit) ?? 0), 0));
+  return {es, inn, out, byCat, stock, months, fields, cropStock, unassignedSprays};
 };
-const cropsInUse = F => { const ks = new Set(['paddy']); for (const k in F.stock) if (k.startsWith('crop:')) ks.add(k.slice(5)); for (const n in F.fields) { const c = cropOf(F.fields[n].sow?.crop) || cropOf(F.fields[n].sow?.item); if (c) ks.add(c.k); } return [...ks]; };
+const cropsInUse = F => { const ks = new Set(['paddy']); for (const s of Object.values(F.stock)) if (s.key.startsWith('crop:')) ks.add(s.key.slice(5)); for (const n in F.fields) { const c = cropOf(F.fields[n].sow?.crop) || cropOf(F.fields[n].sow?.item); if (c) ks.add(c.k); } return [...ks]; };
+const marketUnits = c => [...new Set([c.unit, 'kg', 'quintal', 'bunch', 'nut'])];
+const marketUnit = (F,c) => {
+  const options = marketUnits(c), selected = S.prefs.marketUnits[c.k];
+  if (options.includes(selected)) return selected;
+  return options.find(u=>F.cropStock(c.k,u)>0) || c.unit;
+};
+const quoteKey = (c, unit) => unit===c.unit ? c.k : `${c.k}/${unit}`;
+const quotePrice = (m, c, unit) => {
+  const exact = num(m.prices?.[quoteKey(c,unit)]);
+  if (exact!=null) return exact;
+  if (!mass[unit]) return null;
+  const other = unit==='kg' ? 'quintal' : 'kg';
+  const price = num(m.prices?.[quoteKey(c,other)]);
+  return price==null ? null : convertQty(price, unit, other);
+};
 const markets = (F, ck) => {
   const c = cropOf(ck) || CROPS[0];
-  const q = num(S.prefs.sellQty[c.k]) ?? F.cropStock(c.k);
-  return S.prefs.markets.map((m,i)=>{ const p = num(m.prices?.[c.k]); return {...m, i, q, p, net: (p!=null && q>0) ? p*q - (num(m.truck)||0) : null}; }).sort((a,b)=>(b.net??-1e12)-(a.net??-1e12));
+  const unit = marketUnit(F,c), q = num(S.prefs.sellQty[quoteKey(c,unit)]) ?? F.cropStock(c.k,unit);
+  return S.prefs.markets.map((m,i)=>{ const p = quotePrice(m,c,unit), truck = num(m.truck); return {...m, i, q, unit, p, net: (p>0 && q>0 && truck!=null && truck>=0) ? p*q - truck : null}; }).sort((a,b)=>(b.net??-Infinity)-(a.net??-Infinity));
 };
-const fc = () => (S.prefs.forecast?.days || []).filter(d => d.date >= iso(today()));
+const sharedTrip = (market, earliest) => {
+  if (!market || market.q<=0) return null;
+  const trips = S.prefs.trips.flatMap(trip=>{
+    if (!sameMkt(trip.to,market.n) || !trip.date || trip.date<iso(earliest) || diff(parse(trip.date),earliest)>3 || !trip.unit || !(num(trip.cost)>0)) return [];
+    const qty = convertQty(market.q,market.unit,trip.unit);
+    const neighbours = trip.people.slice(1).reduce((sum,p)=>sum+Math.max(0,num(p.q)||0),0);
+    if (!(qty>0 && neighbours>0)) return [];
+    const share = num(trip.cost)*qty/(qty+neighbours), saved = num(market.truck)-share;
+    return saved>0 ? [{date:trip.date, share, saved}] : [];
+  });
+  return trips.sort((a,b)=>b.saved-a.saved)[0] || null;
+};
+const fc = () => { const f = S.prefs.forecast; return (f?.place===S.prefs.place ? f.days || [] : []).filter(d=>d.date>=iso(today())); };
+const wetDay = d => num(d.rain)>=60 || num(d.mm)>=2;
+const sprayEnd = e => {
+  const days = num(e.labelInterval);
+  if (!e.field || !e.crop || !e.item || /^(pesticide|spray|മരുന്ന്|കീടനാശിനി)$/i.test(e.item.trim()) || !Number.isInteger(days) || days<0 || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return null;
+  return addDays(parse(e.date),days);
+};
 const plan = (F, field) => {
   const f = F.fields[field]; if (!f || !f.sow) return null;
   const crop = cropOf(f.sow.crop) || cropOf(f.sow.item) || CROPS[0];
@@ -1231,18 +1282,20 @@ const plan = (F, field) => {
   if (!crop.days) return {field, perennial:true, f, crop};
   const sowD = parse(f.sow.date), days = crop.days;
   const age = diff(today(), sowD), ready = addDays(sowD, days), pct = clamp(age/days);
-  const safe = f.spray ? addDays(parse(f.spray.date), num(S.prefs.wait) ?? 10) : null;
+  const sprays = [...(f.sprays||[]), ...F.unassignedSprays.filter(e=>e.date>=f.sow.date)];
+  const ends = sprays.map(e=>e.crop===crop.k ? sprayEnd(e) : null), blocked = ends.some(e=>!e);
+  const safe = ends.filter(Boolean).sort((a,b)=>b-a)[0] || null;
   const start = new Date(Math.max(+today(), +addDays(ready,-3), safe ? +safe : 0));
   let day = null, rain = null;
   for (const d of fc()) {
-    if (num(d.rain) >= 60 && !rain) rain = d;
+    if (wetDay(d) && !rain) rain = d;
     if (d.date < iso(start)) continue;
-    if (num(d.rain) < 50 && !day) day = d;
+    if (!blocked && num(d.rain)!=null && num(d.rain)<50 && !wetDay(d) && !day) day = d;
   }
   const when = day ? parse(day.date) : start;
   const ms = markets(F, crop.k);
-  const best = ms.find(m=>m.net!=null) || ms.filter(m=>m.p!=null).sort((a,b)=>(b.p-(num(b.truck)||0)/10)-(a.p-(num(a.truck)||0)/10))[0];
-  return {field, f, crop, age, days, pct, ready, safe, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0};
+  const best = ms.find(m=>m.net!=null);
+  return {field, f, crop, age, days, pct, ready, safe, blocked, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0};
 };
 
 /* ================= RENDER ================= */
@@ -1267,6 +1320,10 @@ const applyLang = () => {
   $('#m_type').innerHTML = types.map(x=>`<option value="${x}">${esc(t('ty_'+x))}</option>`).join('');
   $('#m_cat').innerHTML = cats.map(x=>`<option value="${x}">${esc(t('ca_'+x))}</option>`).join('');
   $('#m_unit').innerHTML = Object.keys(UNITS).map(u=>`<option value="${u}">${esc(uName(u))}</option>`).join('') + '<option value="">—</option>';
+  const sprayCrop = $('#m_spray_crop');
+  const selectedSprayCrop = sprayCrop.value;
+  sprayCrop.innerHTML = '<option value="">—</option>' + CROPS.map(c=>`<option value="${c.k}">${esc(ML()?c.ml:c.en)}</option>`).join('');
+  sprayCrop.value = selectedSprayCrop;
   if (ty) $('#m_type').value = ty; if (ca) $('#m_cat').value = ca; if (un) $('#m_unit').value = un;
   $('#itemList').innerHTML = [...CROPS, ...INPUTS].map(c=>`<option value="${esc(ML()?c.ml:c.en)}">`).join('');
   $('#examples').innerHTML = `<span class="lbl">${esc(t('ex'))}</span>` + EXAMPLES.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('');
@@ -1302,17 +1359,17 @@ R.farm = F => {
   for (const name in F.fields) {
     const p = plan(F, name); if (!p || p.done || p.perennial) continue;
     const fn = fieldName(name), cn = ML()?p.crop.ml:p.crop.en;
-    if (p.safe && p.safe > today()) items.push(['shield', ML() ? `${esc(fn)}: മരുന്ന് കാരണം ${esc(fd(p.safe))} മുതൽ മാത്രം വിളവെടുക്കുക` : `${esc(fn)} was sprayed: safe to harvest from ${esc(fd(p.safe))}`, 'weather', 'safe-'+name]);
-    if (diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} ${esc(dayName(p.when))} വിളവെടുക്കുക` : `Harvest ${esc(cn)} in ${esc(fn)} on ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))}`, 'harvest', 'hv-'+name]);
+    if (p.blocked || p.safe && p.safe>today()) items.push(['shield', `${esc(fn)} · ${esc(p.blocked?t('sprayunknown'):t('safe_from')+' '+fd(p.safe))}`, 'weather', 'safe-'+name]);
+    if (p.inForecast && diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} ${esc(dayName(p.when))} വിളവെടുക്കുക` : `Harvest ${esc(cn)} in ${esc(fn)} on ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))}`, 'harvest', 'hv-'+name]);
   }
   const anyCrop = Object.keys(F.stock).some(k=>k.startsWith('crop:') && F.stock[k].qty>0);
-  const rainSoon = fc().find(d => num(d.rain) >= 60 && diff(parse(d.date), today()) <= 3);
+  const rainSoon = fc().find(d => wetDay(d) && diff(parse(d.date), today()) <= 3);
   if (rainSoon && anyCrop) items.push(['rain', ML() ? `${esc(dayName(rainSoon.date))} മഴ: സൂക്ഷിച്ച വിളവ് മൂടി വെക്കുക` : `Rain on ${esc(dayName(rainSoon.date))}: keep your stored crop covered`, 'weather', 'rain-'+rainSoon.date]);
   for (const k in F.stock) { const s = F.stock[k]; if (!k.startsWith('crop:') && s.qty > 0 && s.qty <= 1) items.push(['market', ML() ? `${esc(s.name)} തീരാറായി: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} ബാക്കി` : `${esc(s.name)} is low: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} left`, 'records', 'buy-'+k]); }
-  for (const k in F.stock) { if (!k.startsWith('crop:')) continue; const s = F.stock[k], ck = k.slice(5); if (s.qty > 0 && S.prefs.priceDay[ck] !== tdy) items.push(['money', ML() ? `${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} ${esc(s.name)} കയ്യിലുണ്ട്: ഇന്നത്തെ വില നോക്കുക` : `You have ${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} of ${esc(s.name)}: check today's prices`, 'market', 'price-'+ck, ck]); }
-  $('#todo').innerHTML = items.length ? items.map(([ic,txt,r,key,ck])=>{const k=key+'@'+tdy;return `<div class="row"><input type="checkbox" data-done="${esc(k)}" ${S.prefs.done[k]?'checked':''} aria-label="Done"><div class="t"><b>${txt}</b></div><a href="#${r}" ${ck?`data-mcrop="${esc(ck)}"`:''}>${esc(t('open'))}</a></div>`;}).join('') : `<p class="mute" style="padding:8px 0">${esc(t('nothing'))}</p>`;
+  for (const [k,s] of Object.entries(F.stock)) { if (!s.key.startsWith('crop:')) continue; const ck = s.key.slice(5); if (s.qty > 0 && S.prefs.priceDay[ck] !== tdy) items.push(['money', ML() ? `${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} ${esc(s.name)} കയ്യിലുണ്ട്: ഇന്നത്തെ വില നോക്കുക` : `You have ${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} of ${esc(s.name)}: check today's prices`, 'market', 'price-'+k, ck, s.unit]); }
+  $('#todo').innerHTML = items.length ? items.map(([ic,txt,r,key,ck,unit])=>{const k=key+'@'+tdy;return `<div class="row"><input type="checkbox" data-done="${esc(k)}" ${S.prefs.done[k]?'checked':''} aria-label="Done"><div class="t"><b>${txt}</b></div><a href="#${r}" ${ck?`data-mcrop="${esc(ck)}" data-munit="${esc(unit || '')}"`:''}>${esc(t('open'))}</a></div>`;}).join('') : `<p class="mute" style="padding:8px 0">${esc(t('nothing'))}</p>`;
   const pr = F.inn - F.out;
-  const nextP = Object.keys(F.fields).map(n=>plan(F,n)).filter(p=>p&&!p.done&&!p.perennial).sort((a,b)=>a.when-b.when)[0];
+  const nextP = Object.keys(F.fields).map(n=>plan(F,n)).filter(p=>p?.inForecast).sort((a,b)=>a.when-b.when)[0];
   const best = markets(F, nextP?.crop.k || S.prefs.mcrop).find(m=>m.net!=null);
   const cs = Object.keys(F.stock).filter(k=>k.startsWith('crop:')&&F.stock[k].qty>0).map(k=>F.stock[k]);
   $('#glance').innerHTML = [
@@ -1324,9 +1381,9 @@ R.farm = F => {
 };
 R.records = F => {
   const st = Object.values(F.stock);
-  $('#stock').innerHTML = st.length ? st.map(s=>{const crop = s.key.startsWith('crop:'); return row(crop?'harvest':'market', esc(s.name), esc(t(!crop&&s.qty<=1?'low':'ok')), `<span class="r">${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))}</span>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  $('#stock').innerHTML = st.length ? st.map(s=>{const crop = s.key.startsWith('crop:'); const status = s.qty<0 ? (ML()?'രേഖപ്പെടുത്തിയ ഉപയോഗം സ്റ്റോക്കിനെക്കാൾ കൂടുതലാണ്':'Recorded outflow exceeds stock in this unit') : t(!crop&&s.qty<=1?'low':'ok'); return row(crop?'harvest':'market', esc(s.name), esc(status), `<span class="r">${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))}</span>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
   const outIds = new Set(S.out.map(e=>e.id));
-  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', `<button class="x" data-del="${esc(e.id)}" aria-label="Remove">${I.x}</button>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', `<button class="x" data-del="${esc(e.id)}" aria-label="Remove">${I.x}</button>`+(e.type==='spray'?`<button class="btn soft sm" data-edit-spray="${esc(e.id)}">${esc(t('edit'))}</button>`:''));}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
 };
 R.money = F => {
   const pr = F.inn - F.out;
@@ -1342,20 +1399,21 @@ R.money = F => {
 };
 R.market = F => {
   const crops = cropsInUse(F); if (!crops.includes(S.prefs.mcrop)) crops.push(S.prefs.mcrop);
-  const c = cropOf(S.prefs.mcrop) || CROPS[0];
+  const c = cropOf(S.prefs.mcrop) || CROPS[0], unit = marketUnit(F,c), key = quoteKey(c,unit);
   const sel = $('#mcrop'); sel.innerHTML = CROPS.filter(x=>crops.includes(x.k)).concat(CROPS.filter(x=>!crops.includes(x.k))).map(x=>`<option value="${x.k}" ${x.k===c.k?'selected':''}>${esc(ML()?x.ml:x.en)}</option>`).join('');
-  $('#sellqL').textContent = ML() ? `${t('sellq')} (${uName(c.unit)})` : `${uName(c.unit)} ${t('sellq')}`;
-  const sq = $('#sellq'); if (document.activeElement !== sq) sq.value = S.prefs.sellQty[c.k] ?? (F.cropStock(c.k) ? +F.cropStock(c.k).toFixed(2) : '');
+  $('#marketUnit').innerHTML = marketUnits(c).map(u=>`<option value="${u}" ${u===unit?'selected':''}>${esc(uName(u))}</option>`).join('');
+  $('#sellqL').textContent = ML() ? `${t('sellq')} (${uName(unit)})` : `${uName(unit)} ${t('sellq')}`;
+  const sq = $('#sellq'), stock = F.cropStock(c.k,unit); if (document.activeElement !== sq) sq.value = S.prefs.sellQty[key] ?? (stock ? +stock.toFixed(2) : '');
   const ms = markets(F, c.k), bestI = ms.find(m=>m.net!=null)?.i, box = $('#mkt');
-  const per = `${t('ppq')} ${uName(c.unit)}`;
-  if (box.contains(document.activeElement) && box.querySelectorAll('.mrow:not(.hd)').length === S.prefs.markets.length && box.dataset.crop === c.k) {
+  const per = `${t('ppq')} ${uName(unit)}`;
+  if (box.contains(document.activeElement) && box.querySelectorAll('.mrow:not(.hd)').length === S.prefs.markets.length && box.dataset.crop === key) {
     ms.forEach(m=>{ const el = box.querySelector(`[data-net="${m.i}"]`); if (el) { el.textContent = m.net!=null?rs(m.net):'—'; el.closest('.mrow').classList.toggle('best', m.i===bestI); } });
   } else {
-    box.dataset.crop = c.k;
-    box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(m.prices?.[c.k]??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):'—'}</span></div><button class="x" data-delmk="${i}" aria-label="Remove">${I.x}</button></div>`;}).join('');
+    box.dataset.crop = key;
+    box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(mm.p??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):'—'}</span></div><button class="x" data-delmk="${i}" aria-label="Remove">${I.x}</button></div>`;}).join('');
   }
   const day = S.prefs.priceDay[c.k], src = S.prefs.priceSrc[c.k] || [];
-  $('#offp').innerHTML = offHtml(c);
+  $('#offp').innerHTML = offHtml(c,unit);
   $('#psrc').innerHTML = day ? `${day==='sample'?esc(t('samplenote')):esc(fd(day))}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}${S.prefs.priceNote[c.k] && !/null|unavailable/i.test(S.prefs.priceNote[c.k])?`<br>${esc(S.prefs.priceNote[c.k])}`:''}` : '';
 };
 R.harvest = F => {
@@ -1370,17 +1428,20 @@ R.harvest = F => {
   else {
     const day = `${dayName(p.when)}, ${fd(p.when,{day:'numeric',month:'short'})}`;
     const sell = p.best ? (ml ? ` ${p.best.n} ചന്തയിൽ വിൽക്കുക.` : ` Sell at ${p.best.n}.`) : '';
-    const head = ml ? `${fn}: ${cn} ${day} വിളവെടുക്കുക.${sell}` : `Harvest ${cn} in ${fn} on ${day}.${sell}`;
+    const head = p.blocked ? `${fn} · ${t('sprayunknown')}` : p.inForecast
+      ? (ml ? `${fn}: ${cn} ${day} വിളവെടുക്കുക.${sell}` : `Harvest ${cn} in ${fn} on ${day}.${sell}`)
+      : (ml ? `${fn}: ${cn} വിളവെടുപ്പിന് ${day} മുതൽ കാലാവസ്ഥ പരിശോധിക്കുക.` : `${fn}: check for a dry harvest day for ${cn} from ${day}.`);
     S.ui.say = head;
     const why = [['ok', ml ? `${cn} ${Math.round(p.pct*100)}% പാകം (${p.age}/${p.days} ദിവസം). പൂർണ്ണ പാകം ${fd(p.ready)}.` : `${cn} is ${Math.round(p.pct*100)}% ready: day ${p.age} of about ${p.days}. Fully ready ${fd(p.ready)}.`]];
-    if (p.safe) why.push([p.safe>today()?'warn':'ok', p.safe>today() ? (ml?`മരുന്ന് കാത്തിരിപ്പ്: ${fd(p.safe)} മുതൽ മാത്രം വിളവെടുക്കുക.`:`Spray waiting time: safe to harvest from ${fd(p.safe)}, not earlier.`) : (ml?'മരുന്ന് കാത്തിരിപ്പ് കഴിഞ്ഞു.':'Spray waiting time is over.')]);
+    if (!p.blocked && p.safe) why.push([p.safe>today()?'warn':'ok', p.safe>today() ? `${t('safe_from')} ${fd(p.safe)}.` : t('safe_now')]);
     if (!p.hasFc) why.push(['warn', ml?'കാലാവസ്ഥ നോക്കിയിട്ടില്ല. കാലാവസ്ഥ പേജിൽ തിരയുക.':'No forecast yet. Get it on the Weather page to pick a dry day.']);
     else if (p.inForecast) why.push(['ok', ml?`${dayName(p.when)} മഴ സാധ്യത കുറവ്.`:`Low chance of rain on ${dayName(p.when)}.`]);
     else if (diff(p.start, today()) <= 7) why.push(['warn', ml?'പ്രവചനത്തിൽ ഉണങ്ങിയ ദിവസമില്ല. അടുത്ത ദിവസങ്ങളിൽ വീണ്ടും നോക്കുക.':'No dry day in the forecast after the crop is ready. Check again closer to the date.']);
     if (p.rain) why.push(['warn', ml?`${dayName(p.rain.date)} മഴ (${p.rain.rain}%). വിളവ് മൂടി വെക്കുക.`:`Rain likely ${dayName(p.rain.date)} (${p.rain.rain}%). Keep the crop covered.`]);
-    if (p.best && p.best.net == null) why.push(['ok', ml?`${p.best.n}: ${rs(p.best.p)} / ${uName(p.crop.unit)}, വണ്ടിക്കൂലി ${rs(num(p.best.truck)||0)}. ഏറ്റവും നല്ല വില.`:`${p.best.n} pays the most: ${rs(p.best.p)} per ${uName(p.crop.unit)}, truck ${rs(num(p.best.truck)||0)}.`]);
-    else if (p.best) why.push(['ok', ml?`${p.best.n}: ${+p.best.q.toFixed(1)} ${uName(p.crop.unit)} വിറ്റാൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് ${rs(p.best.net)}.`:`${p.best.n} gives the most for ${+p.best.q.toFixed(1)} ${uName(p.crop.unit)}: ${rs(p.best.net)} after truck cost.`]);
-    else why.push(['warn', ml?`${cn} ചന്ത വില ചേർത്തിട്ടില്ല.`:`No ${cn} market prices yet. Add them on the Market page.`]);
+    if (p.best) why.push(['ok', ml?`${p.best.n}: ${+p.best.q.toFixed(2)} ${uName(p.best.unit)} വിറ്റാൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് ${rs(p.best.net)}.`:`${p.best.n} gives the most for ${+p.best.q.toFixed(2)} ${uName(p.best.unit)}: ${rs(p.best.net)} after truck cost.`]);
+    else why.push(['warn', ml?`${cn}: അളവ്, ചന്ത വില, വണ്ടിക്കൂലി എന്നിവ ചേർക്കുക.`:`Enter ${cn} quantity, market prices, and truck costs to compare expected earnings.`]);
+    const trip = p.inForecast && sharedTrip(p.best,p.when);
+    if (trip) why.push(['ok', ml?`${fd(trip.date)} ചേർത്ത യാത്ര പങ്കിട്ടാൽ നിങ്ങളുടെ വണ്ടിക്കൂലി ${rs(trip.share)}; ലാഭം ${rs(trip.saved)}.`:`A shared trip you planned for ${fd(trip.date)} could reduce your truck share to ${rs(trip.share)} and save ${rs(trip.saved)}.`]);
     main = `<div class="plan"><span class="k">${esc(ml?'പ്ലാൻ':'The plan')}</span><h2>${esc(head)}</h2><div class="meter"><i style="width:${Math.round(p.pct*100)}%"></i></div>${tts?`<div class="acts"><button class="btn gold sm" id="sayPlan">${I.speak}${esc(t('readaloud'))}</button></div>`:''}</div>
       <div class="card"><ul class="why">${why.map(([ic,tx])=>`<li class="${ic==='warn'?'warn':''}">${I[ic]}<span>${esc(tx)}</span></li>`).join('')}</ul></div>`;
   }
@@ -1392,13 +1453,19 @@ R.weather = F => {
   const pc = $('#plantCrop'); if (!pc.options.length || pc.dataset.lang !== S.prefs.lang) { const cur = pc.value || 'tapioca'; pc.innerHTML = CROPS.map(c=>`<option value="${c.k}">${esc(ML()?c.ml:c.en)}</option>`).join(''); pc.value = cur; pc.dataset.lang = S.prefs.lang; }
   const ds = fc(), good = new Set();
   for (const n in F.fields) { const p = plan(F,n); if (p && p.inForecast) good.add(iso(p.when)); }
-  $('#days').innerHTML = ds.length ? ds.slice(0,14).map(d=>{const r=num(d.rain)||0, ic = (d.sky==='rain'||r>=60)?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${(d.sky==='rain'||r>=60)?'wet':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${esc(r)}%</span>${d.mm!=null?`<i>${esc(d.mm)} mm</i>`:''}</div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('none'))}</div>`;
-  const f = S.prefs.forecast, src = f?.sources || [];
+  $('#days').innerHTML = ds.length ? ds.slice(0,16).map(d=>{const r=num(d.rain), ic = (d.sky==='rain'||wetDay(d))?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${(d.sky==='rain'||wetDay(d))?'wet':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${r==null?'—':esc(r)+'%'}</span>${d.mm!=null?`<i>${esc(d.mm)} mm</i>`:''}</div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('none'))}</div>`;
+  const f = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null, src = f?.sources || [];
   $('#wsrc').innerHTML = f ? `${f.sample?esc(t('samplenote')):f.free?esc(t('wxfree')):esc(fd(f.at))} · ${esc(f.place||'')}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}` : '';
-  const rows = Object.values(F.fields).filter(f=>f.spray && !f.harvest).map(f=>{const sd = addDays(parse(f.spray.date), num(S.prefs.wait) ?? 10), ok = sd<=today(); return row('shield', esc(fieldName(f.name)), `${esc(t('sprayed_on'))} ${esc(fd(f.spray.date))}`, `<span class="pill ${ok?'':'gold'}">${esc(ok?t('safe_now'):t('safe_from')+' '+fd(sd,{day:'numeric',month:'short'}))}</span>`);});
+  const sprays = [...Object.values(F.fields).filter(f=>!f.harvest).flatMap(f=>f.sprays||[]), ...F.unassignedSprays];
+  const rows = sprays.map(e=>{const sd = sprayEnd(e), ok = sd && sd<=today(); return row('shield', esc(e.field?fieldName(e.field):t('sprayfield')), `${esc(e.item||t('ty_spray'))} · ${esc(t('sprayed_on'))} ${esc(fd(e.date))}`, `<span class="pill ${ok?'':'gold'}">${esc(!sd?t('sprayunknown'):ok?t('safe_now'):t('safe_from')+' '+fd(sd,{day:'numeric',month:'short'}))}</span>`);});
   $('#safe').innerHTML = rows.length ? rows.join('') : `<div class="empty">${esc(t('none'))}</div>`;
 };
-const updateShares = () => (S.prefs.trips||[]).forEach((x,ti)=>{const tot=x.people.reduce((s,p)=>s+(num(p.q)||0),0); x.people.forEach((p,pi)=>{const c=$(`[data-share="${ti}-${pi}"]`); if(c) c.textContent = tot?rs((num(x.cost)||0)*(num(p.q)||0)/tot):'—';});});
+const updateShares = () => S.prefs.trips.forEach((x,ti)=>{
+  const weight = p => Math.max(0,num(p.q)||0), tot = x.people.reduce((s,p)=>s+weight(p),0), cost = num(x.cost);
+  x.people.forEach((p,pi)=>{ const c=$(`[data-share="${ti}-${pi}"]`); if(c) c.textContent = tot>0 && cost!=null && cost>=0 ? rs(cost*weight(p)/tot) : '—'; });
+  const el = $(`[data-saving="${ti}"]`), own = weight(x.people[0]);
+  if (el) el.textContent = cost>0 && own>0 && tot>own ? `${ML()?'ഒറ്റയ്ക്ക് പോകുന്നതിനെക്കാൾ ലാഭം':'Your savings versus hiring the truck alone'} · ${rs(cost*(1-own/tot))}` : '';
+});
 R.truck = () => {
   const tr = S.prefs.trips || [];
   if ($('#trips').contains(document.activeElement) && $$('#trips > .card').length === tr.length) { updateShares(); return; }
@@ -1406,18 +1473,18 @@ R.truck = () => {
       <label>${esc(t('trip_to'))}<input data-tr="${ti}" data-k="to" value="${esc(x.to)}"></label>
       <label>${esc(t('trip_date'))}<input type="date" data-tr="${ti}" data-k="date" value="${esc(x.date)}"></label>
       <label>${esc(t('trip_cost'))}<input type="number" min="0" inputmode="numeric" data-tr="${ti}" data-k="cost" value="${esc(x.cost)}"></label></div>
-      <div class="tblw"><table class="tbl" style="margin-top:14px"><thead><tr><th>${esc(t('who'))}</th><th>${esc(t('q'))}</th><th style="text-align:right">${esc(t('share'))}</th><th></th></tr></thead><tbody>
+      <div class="tblw"><table class="tbl" style="margin-top:14px"><thead><tr><th>${esc(t('who'))}</th><th>${esc(t('q'))}${x.unit?' ('+esc(uName(x.unit))+')':''}</th><th style="text-align:right">${esc(t('share'))}</th><th></th></tr></thead><tbody>
       ${x.people.map((p,pi)=>`<tr><td><input data-tr="${ti}" data-p="${pi}" data-k="n" value="${esc(p.n)}" aria-label="${esc(t('who'))}"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-tr="${ti}" data-p="${pi}" data-k="q" value="${esc(p.q)}" aria-label="${esc(t('q'))}" style="min-width:70px"></td><td class="n" data-share="${ti}-${pi}"></td><td>${pi?`<button class="x" data-delp="${ti}-${pi}" aria-label="Remove">${I.x}</button>`:''}</td></tr>`).join('')}
-      </tbody></table></div>
+      </tbody></table></div><p class="small" data-saving="${ti}"></p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;justify-content:space-between"><button class="btn ghost sm" data-addp="${ti}">${esc(t('addp'))}</button><button class="btn danger sm" data-deltrip="${ti}">${esc(t('deltrip'))}</button></div></div>`).join('');
   updateShares();
 };
 R.tips = () => {
-  const tp = S.prefs.tips;
+  const tp = S.prefs.tips?.fromRecords ? S.prefs.tips : null;
   if ($('#getTips').disabled) return;
   $('#tips').innerHTML = tp && tp.list?.length ? tp.list.map(x=>`<div class="card"><h2>${esc(ML()?x.title_ml||x.title_en:x.title_en)}</h2><p class="mute" style="margin-top:8px">${esc(ML()?x.detail_ml||x.detail_en:x.detail_en)}</p>${x.basis?`<p class="small" style="margin-top:10px;color:var(--green)">${esc(x.basis)}</p>`:''}</div>`).join('') + `<p class="small">${esc(fd(tp.at))}</p>` : `<div class="card"><div class="empty">${esc(t('tipsnone'))}</div></div>`;
 };
-R.more = () => { for (const [id,k] of [['s_acres','acres'],['s_wait','wait']]) if (document.activeElement !== $('#'+id)) $('#'+id).value = S.prefs[k] ?? ''; };
+R.more = () => { if (document.activeElement !== $('#s_acres')) $('#s_acres').value = S.prefs.acres ?? ''; };
 const render = () => { if (route==='home' || !R[route]) return; const F = facts(); R[route](F); $('#fieldList').innerHTML = Object.keys(F.fields).map(n=>`<option value="${esc(n)}">`).join(''); };
 
 /* ================= network state + waiting notes ================= */
@@ -1432,7 +1499,7 @@ addEventListener('online', () => { netUI(); renderQueue(); flushOut(); });
 addEventListener('offline', () => { netUI(); renderQueue(); });
 
 /* ================= AI (Claude), dictation, speech ================= */
-let sample = null, dict = null, tts = null, canSearch = false;
+let sample = null, dict = null, tts = null;
 const sJson = async (prompt, opts={}) => {
   if (!sample) throw {code:'none'};
   if (typeof sample.json === 'function') return await sample.json(prompt, opts);
@@ -1440,7 +1507,7 @@ const sJson = async (prompt, opts={}) => {
 };
 const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, moneyIn: F.inn, moneyOut: F.out,
   stock: Object.values(F.stock).map(s=>({item:s.name, qty:+s.qty.toFixed(2), unit:s.unit})),
-  fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p?{field:n, crop:p.crop.k, planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.spray?.date||null, suggestedHarvest:p.when?iso(p.when):null}:{field:n};}),
+  fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p?{field:n, crop:p.crop.k, planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.sprays?.at(-1)?.date||null, harvestHold:!!p.blocked, suggestedHarvest:p.inForecast?iso(p.when):null}:{field:n};}),
   markets: S.prefs.markets, forecast: fc().slice(0,7),
   recent: F.es.slice(0,30).map(e=>({date:e.date,type:e.type,crop:e.crop,field:e.field,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,category:e.category}))});
 const GLOSS = `Kerala dialects from Thiruvananthapuram to Kasaragod, Manglish (Malayalam in English letters), English, and speech-recognition mistakes are all normal; read them generously. Same thing, different places: tapioca = kappa/kolli/maracheeni/poola/cheeni/kuchikizhangu; banana = vazha/kaaya/ethakka/nendran/kula (bunch); arecanut = adakka/kavungu/pakku; coconut = thenga/nalikeram (count in nos); pepper = kurumulaku; urad = uzhunnu; long bean = payar/achinga; okra = vendakka; bitter gourd = pavakka/kaipakka. kitti/കിട്ടി (got) with a crop amount and no money = harvested from the farm ("2 കിലോ ഏത്തപ്പഴം കിട്ടി" = harvested 2 kg banana); with money it is income. Banana also = ഏത്തപ്പഴം/ethapazham/ethakka/nendran/poovan/robusta. Verbs: bought = vaangi/vangichu/medichu; sold = vittu, koduthu (to a trader or society); harvested = koythu (paddy), pizhuthu/eduthu (tapioca, ginger, yam), vetti (banana bunch; rubber tapping), ittu/paricchu (coconut, vegetables); sprayed = thalichu/marunnadichu/adichu; planted = nattu/vithachu/njaru nattu/vechu; applied fertiliser = valam ittu; wages = kooli/pani/panikkar/thozhilurappu; sack = chaakku; yesterday = innale; day before yesterday = minnanu/miniyannu/minjanu. Fields: kandam/vayal/padam (paddy field), parambu/thottam (garden); "onnam kandam" = Field 1, "randam kandam" = Field 2, "vadakke parambu" = North plot (also South/East/West plot).`;
@@ -1502,7 +1569,7 @@ const savePending = async () => {
 const runUnderstand = async (text, extra='') => {
   if (!extra) { const ak = adviceQuery(text); if (ak) { pending = null; await showAdvice(ak, $('#result')); return; } }
   // quick path: a short, complete note is understood on the phone at once, no waiting for the AI
-  if (!extra) { const q = localParse(text); if (q && (q.item || q.crop) && (q.qty != null || q.amount != null) && tokenize(text).length <= 10) { q.offline = false; pending = {text, records:[q], offline:false}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; } }
+  if (!extra) { const q = localParse(text); if (q && (q.item || q.crop) && (((q.qty != null || q.amount != null) && tokenize(text).length <= 10) || (q.type==='sow' && q.field && tokenize(text).length<=14))) { q.offline = false; pending = {text, records:[q], offline:false}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; } }
   thinking(); let failed = false, busyErr = false;
   if (sample && online()) {
     try {
@@ -1584,21 +1651,42 @@ $('#queue').addEventListener('click', async e=>{
   if (c) { const [q] = S.queue.splice(+c.dataset.qcheck,1); lsSet('k1q', S.queue); renderQueue(); fromVoice = false; await runUnderstand(q.text); }
 });
 
-const openManual = (e={}) => {
+let manualEntry = null, editingEntry = false;
+function openManual(e={}, edit=false) {
+  manualEntry = e; editingEntry = edit;
   $('#manual').hidden = false;
   $('#m_date').value = e.date || iso(today()); $('#m_type').value = e.type || 'purchase';
-  $('#m_item').value = e.item ? itemName(e) : ''; $('#m_field').value = e.field || ''; $('#m_qty').value = e.qty ?? ''; $('#m_unit').value = e.unit ?? 'bag';
+  $('#m_item').value = e.item ? (e.type==='spray' ? e.item : itemName(e)) : ''; $('#m_field').value = e.field || ''; $('#m_qty').value = e.qty ?? ''; $('#m_unit').value = e.unit ?? (e.type ? '' : 'bag');
   $('#m_amount').value = e.amount ?? ''; $('#m_cat').value = guessCat(e);
-  $('#manual').dataset.said = e.said || '';
+  $('#m_interval_row').hidden = $('#m_spray_crop_row').hidden = e.type!=='spray';
+  $('#m_spray_crop').value = e.crop || ''; $('#m_interval').value = e.labelInterval ?? '';
   $('#manual').scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'});
-};
+}
 $('#byhand').addEventListener('click', ()=>openManual());
 $('#m_cancel').addEventListener('click', ()=>{ $('#manual').hidden = true; });
-$('#m_save').addEventListener('click', async ()=>{
+$('#m_type').addEventListener('change', e=>{ $('#m_interval_row').hidden = $('#m_spray_crop_row').hidden = e.target.value!=='spray'; });
+$('#m_save').addEventListener('click', async ev=>{
   const name = $('#m_item').value.trim(), c = cropOf(name), i = inputOf(name), type = $('#m_type').value;
-  const e = {date:$('#m_date').value||iso(today()), type, crop: c && !(type==='purchase' && i) ? c.k : null, item: name ? ((i&&!c)?i.en:(c?c.en:name)) : null, item_ml: name ? ((i&&!c)?i.ml:(c?c.ml:name)) : null, field:$('#m_field').value.trim()||null, qty:num($('#m_qty').value), unit:$('#m_unit').value||null, amount:num($('#m_amount').value), category:$('#m_cat').value, note:'', said: $('#manual').dataset.said || ''};
+  const prior = manualEntry || {}, spray = type==='spray';
+  const fieldInput = $('#m_field').value.trim();
+  const field = Object.keys(facts().fields).find(n=>lc(n)===lc(fieldInput)) || fieldInput || null;
+  const crop = spray ? $('#m_spray_crop').value || null : (c && !(type==='purchase' && i) ? c.k : null);
+  const e = {...prior,date:$('#m_date').value||iso(today()), type, crop, item: name ? (spray?name:(i&&!c)?i.en:(c?c.en:name)) : null, item_ml: name ? (spray?name:(i&&!c)?i.ml:(c?c.ml:name)) : null, field, qty:num($('#m_qty').value), unit:$('#m_unit').value||null, amount:num($('#m_amount').value), category:spray?'spray':$('#m_cat').value, labelInterval:spray?num($('#m_interval').value):null, note:prior.note||'', said:prior.said||''};
   if (!e.item && !e.amount && !e.field) { $('#m_item').focus(); return; }
-  await addEntries([e]); $('#manual').hidden = true; ['m_item','m_field','m_qty','m_amount'].forEach(id=>$('#'+id).value=''); toast(t('saved')); burst($('#m_save'));
+  if (spray && !$('#m_interval').reportValidity()) return;
+  if (e.labelInterval!=null && !sprayEnd(e)) { toast(t('sprayunknown')); return; }
+  const b = ev.currentTarget; b.disabled = true;
+  try {
+    if (editingEntry) {
+      const {id, ...data} = e;
+      if (S.out.some(r=>r.id===id)) { S.out = S.out.map(r=>r.id===id?e:r); lsSet('k1out',S.out); await flushOut(); }
+      else if (mode==='cloud') { await db.doc(entryPath(id)).set(clean({...data,en:sentenceEn(e)})); }
+      else { S.entries = S.entries.map(r=>r.id===id?{...e,en:sentenceEn(e)}:r); lsSet('k1e',S.entries); }
+      render();
+    } else await addEntries([e]);
+    $('#manual').hidden = true; toast(t('saved')); burst(b);
+  } catch(e) { toast(errMsg(e)); }
+  finally { b.disabled = false; }
 });
 
 /* mic */
@@ -1606,24 +1694,28 @@ let micState = 'idle';
 const setMic = s => {
   micState = s;
   const live = s==='listening';
+  $('#mic').disabled = s==='starting';
+  if ($('#tabSpeak')) $('#tabSpeak').disabled = s==='starting';
   $('#mic').classList.toggle('live', live);
   $('#tabSpeak .o')?.classList.toggle('live', live);
   $('#mic').setAttribute('aria-label', live ? t('mic_live') : t('n_speak'));
-  $('#miclabel').textContent = t(live ? 'mic_live' : pending ? 'mic_reply' : 'mic_idle');
+  $('#miclabel').textContent = t(s==='starting' ? 'micstarting' : live ? 'mic_live' : pending ? 'mic_reply' : 'mic_idle');
   $('#speakTitle').textContent = t('c_title');
   $('#kbhint').hidden = !!dict;
 };
-const noMic = key => { showResult(`<div class="result"><p>${esc(t(key))}</p></div>`); $('#kbhint').hidden = false; $('#note').focus(); };
+const noMic = key => { $('#partial').textContent = t(key); $('#kbhint').hidden = false; $('#note').focus(); };
 const startMic = () => {
   if (!dict) { noMic('nomic'); return; }
   if (dict.web && !online()) { noMic('micnet'); return; }
+  if (micState==='starting') return;
   if (micState === 'listening') { dict.stop().catch(()=>{}); return; }
   tts?.stop?.();
-  $('#note').value = ''; fromVoice = true;
+  $('#partial').textContent = ''; fromVoice = true; setMic('starting');
   dict.start().catch(err => {
     if (err?.code==='not_granted' && dict?.site) { setMic('idle'); noMic('micdenied'); }
     else if (err?.code==='not_granted') { if (dict?.web) dict = null; else { dict = webSpeech(); if (dict) wireDict(dict); } setMic('idle'); noMic('nomic'); }
     else if (err?.code==='network') { setMic('idle'); noMic('micnet'); }
+    else { setMic('idle'); noMic('micempty'); }
   });
 };
 $('#mic').addEventListener('click', startMic);
@@ -1631,7 +1723,7 @@ $('#harvestBox').addEventListener('click', e=>{ if (e.target.closest('#sayPlan')
 
 const capsInit = () => {
   if (!window.claude?.use) { wireDict(webSpeech()); return; }
-  claude.use('sample').then(s=>{ if (!s) return; sample = s; s.limits?.().then(l=>{ canSearch = !!l?.webSearch; }).catch(()=>{}); renderQueue(); }).catch(()=>{});
+  claude.use('sample').then(s=>{ if (!s) return; sample = s; renderQueue(); }).catch(()=>{});
   claude.use('tts').then(x=>{ if (x) { tts = x; render(); } }).catch(()=>{});
   claude.use('dictation').then(d=>{ wireDict(d || webSpeech()); }).catch(()=>wireDict(webSpeech()));
 };
@@ -1659,9 +1751,13 @@ const wireDict = d => {
     d.onFinal(({text}) => { const n = $('#note'); n.value = (n.value ? n.value.trimEnd() + ' ' : '') + text; $('#partial').textContent = ''; });
     d.onState(({state, reason}) => {
       const was = micState;
+      if (was==='starting' && state==='listening') $('#note').value = '';
       setMic(state==='listening'?'listening':'idle');
       // like Claude: when you stop talking, it is sent
-      if (was==='listening' && state!=='listening' && reason!=='hidden' && reason!=='error' && fromVoice) setTimeout(()=>{ if ($('#note').value.trim()) send(); }, 250);
+      if (was==='listening' && state!=='listening' && reason!=='hidden' && reason!=='error' && fromVoice) {
+        if ($('#note').value.trim()) setTimeout(()=>{ if (fromVoice && micState==='idle' && $('#note').value.trim()) send(); }, 250);
+        else noMic('micempty');
+      }
     });
 };
 
@@ -1680,12 +1776,15 @@ let wxBusy = null;
 const getForecast = async () => {
   if (wxBusy) return wxBusy;
   wxBusy = (async () => {
+    const requested = S.prefs.place;
     let g = S.prefs.placeGeo;
-    if (!g) { const res = await geoSearch(S.prefs.place || 'Thrissur'); if (!res.length) throw {code:'noplace'}; g = res[0]; S.prefs.placeGeo = g; S.prefs.place = `${g.name}, ${g.admin}`; }
+    if (!g) { const res = await geoSearch(requested || 'Thrissur'); if (!res.length) throw {code:'noplace'}; g = res[0]; }
     const r = await fetch(`${OM_FC}?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=16`);
     if (!r.ok) throw {code:'wx'};
     const d = (await r.json()).daily;
-    const days = d.time.map((date,i)=>{ const mm = +(d.precipitation_sum?.[i]||0); const pr = d.precipitation_probability_max?.[i]; return {date, rain: Math.round(pr ?? (mm>=2?70:mm>0?35:5)), mm:+mm.toFixed(1), max:d.temperature_2m_max?.[i], min:d.temperature_2m_min?.[i], sky: mm>=2 ? 'rain' : skyOf(d.weather_code?.[i])}; });
+    const days = d.time.map((date,i)=>{ const mm = num(d.precipitation_sum?.[i]), pr = num(d.precipitation_probability_max?.[i]); return {date, rain:pr==null?null:Math.round(pr), mm:mm==null?null:+mm.toFixed(1), max:d.temperature_2m_max?.[i], min:d.temperature_2m_min?.[i], sky: mm>=2 ? 'rain' : skyOf(d.weather_code?.[i])}; });
+    if (S.prefs.place!==requested) return null;
+    S.prefs.placeGeo = g; S.prefs.place = `${g.name}, ${g.admin}`;
     S.prefs.forecast = {at: iso(today()), ts: Date.now(), place: S.prefs.place, free:true, days, sources:[{url:'https://open-meteo.com/', title:'Open-Meteo'}]};
     savePrefs();
     return S.prefs.forecast;
@@ -1694,6 +1793,12 @@ const getForecast = async () => {
 };
 const wxStale = () => { const f = S.prefs.forecast; return !f || f.sample || !f.free || !f.ts || Date.now() - f.ts > 3*3600e3 || f.place !== S.prefs.place; };
 const ensureForecast = async () => { if (wxStale() && online()) { try { await getForecast(); } catch(e) {} } return fc(); };
+const refreshActiveForecast = () => {
+  if (!document.hidden && ['farm','harvest','weather'].includes(route) && wxStale() && online()) getForecast().catch(()=>{});
+};
+document.addEventListener('visibilitychange',refreshActiveForecast);
+addEventListener('online',refreshActiveForecast);
+setInterval(refreshActiveForecast,15*60*1000);
 
 /* place box: suggestions as you type */
 let sugT = 0, sugList = [];
@@ -1779,25 +1884,33 @@ Search for this season's ${c.en} price trend in Kerala and any planting advice f
 
 /* ---------- official prices: Agmarknet via /api/prices ---------- */
 const PERQ = {quintal:1, kg:0.01};                       // ₹/quintal → your unit
-const official = async ck => { if (!/^https?:/.test(location.protocol)) return null; try { const r = await fetch('/api/prices?crop='+encodeURIComponent(ck)); if (!r.ok) return {err:(await r.json().catch(()=>({}))).error||'source'}; return await r.json(); } catch(e) { return null; } };
-const sameMkt = (a,b) => { a = lc(a).replace(/[^a-z]/g,''); b = lc(b).replace(/[^a-z]/g,''); return a && b && (a.includes(b) || b.includes(a)); };
-const applyOfficial = (c, j) => {
-  const conv = PERQ[c.unit], rows = j.rows; let n = 0;
-  if (conv) S.prefs.markets.forEach(m => { const r = rows.find(x=>sameMkt(x.market, m.n)); if (r) { m.prices[c.k] = Math.round(r.modal*conv); n++; } });
+const official = async ck => { if (!/^https?:/.test(location.protocol)) return null; try { const r = await fetch('/api/prices?crop='+encodeURIComponent(ck),{signal:AbortSignal.timeout(15000)}); if (!r.ok) return null; return await r.json(); } catch(e) { return null; } };
+const marketName = name => { const key=lc(name).replace(/[^a-z\u0d00-\u0d7f]/g,''); return ({trichur:'thrissur',palghat:'palakkad'})[key] || key; };
+const sameMkt = (a,b) => !!marketName(a) && marketName(a)===marketName(b);
+const applyOfficial = (c, j, unit) => {
+  const conv = PERQ[unit], rows = j.rows, key = quoteKey(c,unit); let n = 0;
+  if (conv) S.prefs.markets.forEach(m => {
+    const matches = rows.filter(x=>sameMkt(x.market,m.n));
+    if (matches.length===1) { m.prices[key] = +(matches[0].modal*conv).toFixed(2); n++; }
+  });
   (S.prefs.official ||= {})[c.k] = {at: iso(today()), rows: rows.slice(0,10)};
   S.prefs.priceDay[c.k] = iso(today()); S.prefs.priceSrc[c.k] = [{url:'https://agmarknet.gov.in/', title:'Agmarknet (data.gov.in)'}];
-  S.prefs.priceNote[c.k] = t('offnote') + (rows[0]?.date ? ' · ' + rows[0].date : '');
+  S.prefs.priceNote[c.k] = rows[0]?.date ? t('offnote')+' · '+rows[0].date : t('offnote');
   return n;
 };
-const offHtml = c => {
+const offHtml = (c,unit) => {
   const o = S.prefs.official?.[c.k]; if (!o || !o.rows?.length) return '';
-  const conv = PERQ[c.unit];
-  return `<div class="offp"><h3>${esc(t('offh'))}</h3>${o.rows.map((r,i)=>`<div class="r"><span>${esc(r.market)}<small>${esc([r.district, r.variety, r.date].filter(Boolean).join(' · '))}</small></span><b>${rs(r.modal)}/${esc(uName('quintal'))}${conv&&conv!==1?`<small>${rs(r.modal*conv)}/${esc(uName(c.unit))}</small>`:''}</b>${conv && !S.prefs.markets.some(m=>sameMkt(m.n, r.market))?`<button class="btn soft sm" data-addoff="${i}">${esc(t('offadd'))}</button>`:'<span></span>'}</div>`).join('')}</div>`;
+  const conv = PERQ[unit];
+  return `<div class="offp"><h3>${esc(t('offh'))}</h3>${o.rows.map((r,i)=>`<div class="r"><span>${esc(r.market)}<small>${esc([r.district, r.variety, r.date].filter(Boolean).join(' · '))}</small></span><b>${rs(r.modal)}/${esc(uName('quintal'))}${conv&&conv!==1?`<small>${(r.modal*conv).toLocaleString(loc(),{style:'currency',currency:'INR',maximumFractionDigits:2})}/${esc(uName(unit))}</small>`:''}</b>${conv?`<button class="btn soft sm" data-addoff="${i}">${esc(t('offadd'))}</button>`:'<span></span>'}</div>`).join('')}</div>`;
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-addoff]'); if (!b) return;
   const c = cropOf(S.prefs.mcrop), r = S.prefs.official?.[c.k]?.rows?.[+b.dataset.addoff]; if (!r) return;
-  S.prefs.markets.push({n:r.market, truck:null, prices:{[c.k]: Math.round(r.modal*(PERQ[c.unit]||1))}}); $('#mkt').innerHTML=''; savePrefs();
+  const unit = marketUnit(facts(),c), factor = PERQ[unit]; if (!factor) return;
+  const key = quoteKey(c,unit), existing = S.prefs.markets.find(m=>sameMkt(m.n,r.market));
+  if (existing) existing.prices[key] = +(r.modal*factor).toFixed(2);
+  else S.prefs.markets.push({n:r.market, truck:null, prices:{[key]: +(r.modal*factor).toFixed(2)}});
+  $('#mkt').innerHTML=''; savePrefs();
 });
 
 /* web search: prices, forecast; tips from records */
@@ -1805,85 +1918,86 @@ const busyBtn = (b, on) => { b.disabled = on; if (on) { b.dataset.l = b.textCont
 const srcs = v => (Array.isArray(v) ? v : []).filter(s=>s && /^https:\/\//.test(s.url||'')).slice(0,4).map(s=>({url:String(s.url), title:String(s.title||'').slice(0,80)}));
 $('#getPrices').addEventListener('click', async e => {
   const b = e.currentTarget; if (!online()) { toast(t('nonet')); return; }
-  const c = cropOf(S.prefs.mcrop) || CROPS[0];
+  const c = cropOf(S.prefs.mcrop) || CROPS[0], unit = marketUnit(facts(),c);
   busyBtn(b, true);
-  const off = await official(c.k);
-  if (off && Array.isArray(off.rows)) {
-    if (off.rows.length) { applyOfficial(c, off); $('#mkt').innerHTML = ''; savePrefs(); busyBtn(b, false); return; }
-    toast(t('offnone')); S.prefs.official && delete S.prefs.official[c.k]; $('#offp').innerHTML = ''; busyBtn(b, false); return;
-  }
-  if (!sample || !canSearch) { toast(t('nonet')); busyBtn(b, false); return; }
   try {
-    const names = S.prefs.markets.map(m=>m.n).filter(Boolean);
-    const v = await sJson(`Find the most recent farm-gate or wholesale price of ${c.en} (${c.ml}) in Kerala, India, per ${c.unit}, for these markets: ${JSON.stringify(names)}. If there is a Kerala government procurement or support price for it, give that too. If a market has no published price, use null. Reply with JSON only: {"markets":[{"name":string,"price":number|null}],"procurement":number|null,"note":"one short sentence on how current and reliable these figures are","sources":[{"title":string,"url":string}]}`, {webSearch:true});
-    if (v?._searched === false) { toast(t('nolive')); busyBtn(b, false); return; }
-    let n = 0;
-    (v?.markets||[]).forEach(r=>{ const m = S.prefs.markets.find(x=>lc(x.n)===lc(r?.name)); const p = num(r?.price); if (m && p && p>0 && p<1e6) { m.prices[c.k] = Math.round(p); n++; } });
-    const pc = num(v?.procurement);
-    if (!n && !(pc>0)) { toast(t('noprice')); busyBtn(b, false); return; }   // nothing found: leave the table as it was
-    const note = String(v?.note||'').slice(0,200);
-    S.prefs.priceDay[c.k] = iso(today()); S.prefs.priceSrc[c.k] = srcs(v?.sources);
-    S.prefs.priceNote[c.k] = [pc && pc>0 ? `${ML()?'സർക്കാർ സംഭരണ വില':'Government procurement price'}: ${rs(pc)} / ${uName(c.unit)}.` : '', /null|unavailable|not available|no data/i.test(note) ? '' : note].filter(Boolean).join(' ');
-    $('#mkt').innerHTML = ''; savePrefs();
-    if (!n) toast(t('noprice'));
-  } catch(err) { toast(errMsg(err)); }
-  busyBtn(b, false);
+    const off = await official(c.k);
+    if (!Array.isArray(off?.rows)) {
+      toast(ML()?'ഔദ്യോഗിക വില ലഭ്യമല്ല. അറിയാവുന്ന വില ചേർക്കുക.':'The official price feed is unavailable. Enter any price you can confirm.');
+    } else if (!off.rows.length) toast(t('offnone'));
+    else { applyOfficial(c, off, unit); $('#mkt').innerHTML = ''; savePrefs(); }
+  } finally { busyBtn(b, false); }
 });
 $('#getWx').addEventListener('click', async e => {
   const b = e.currentTarget; if (!online()) { toast(t('nonet')); return; }
   busyBtn(b, true);
-  try { await getForecast(); busyBtn(b, false); return; }
-  catch(err) { if (err?.code === 'noplace') { toast(t('noplace')); busyBtn(b, false); return; } }
-  if (!sample || !canSearch) { toast(t('nonet')); busyBtn(b, false); return; }
-  try {
-    const place = (S.prefs.place || 'Thrissur, Kerala').slice(0,80);
-    const v = await sJson(`Find the daily weather forecast for ${place}, India for the 7 days starting ${iso(today())}. Reply with JSON only: {"days":[{"date":"YYYY-MM-DD","rain":chance of rain 0-100,"max":max temperature in C,"sky":"sun"|"cloud"|"rain"}],"sources":[{"title":string,"url":string}]}`, {webSearch:true});
-    if (v?._searched === false) throw {code:'nolive'};
-    const days = (Array.isArray(v?.days)?v.days:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d?.date)).map(d=>({date:d.date, rain:Math.round(clamp(num(d.rain)||0,0,100)), max:num(d.max), sky:['sun','cloud','rain'].includes(d.sky)?d.sky:'cloud'})).slice(0,10);
-    if (!days.length) throw {code:'empty'};
-    S.prefs.forecast = {at: iso(today()), place, days, sources: srcs(v?.sources)};
-    savePrefs();
-  } catch(err) { toast(errMsg(err)); }
-  busyBtn(b, false);
+  try { await getForecast(); }
+  catch(err) { toast(err?.code==='noplace' ? t('noplace') : (ML()?'കാലാവസ്ഥാ പ്രവചനം ലഭ്യമല്ല. വീണ്ടും ശ്രമിക്കുക.':'The forecast is unavailable. Try again shortly.')); }
+  finally { busyBtn(b,false); }
 });
-$('#getTips').addEventListener('click', async e => {
-  const b = e.currentTarget; if (!sample || !online()) { toast(t('nonet')); return; }
+$('#getTips').addEventListener('click', async () => {
   const F = facts(); if (!F.es.length) { toast(t('tipsnone')); return; }
-  b.disabled = true; $('#tips').innerHTML = `<div class="card"><p class="mute dots">${esc(t('understanding'))}</p></div>`;
-  try {
-    const v = await sJson(`You advise a small farmer in Kerala. Their farm records and facts: ${summary(F)}
-Give 3 or 4 practical, specific suggestions that follow from THESE records only (costs, timing, stock, selling, safety). Use only numbers derivable from the data. Reply with JSON only: {"tips":[{"title_en":"short","detail_en":"1-2 sentences","title_ml":"short, simple Malayalam","detail_ml":"1-2 sentences, simple Malayalam","basis":"which records it comes from, short English"}]}`, {modelTier:'default'});
-    S.prefs.tips = {at: iso(today()), list: (Array.isArray(v?.tips)?v.tips:[]).slice(0,5).map(x=>({title_en:String(x?.title_en||'').slice(0,90), detail_en:String(x?.detail_en||'').slice(0,320), title_ml:String(x?.title_ml||'').slice(0,120), detail_ml:String(x?.detail_ml||'').slice(0,400), basis:String(x?.basis||'').slice(0,120)}))};
-    b.disabled = false; savePrefs();
-  } catch(err) { b.disabled = false; toast(errMsg(err)); render(); }
+  const list = [];
+  const push = (title_en,title_ml,detail_en,detail_ml) => list.push({title_en,title_ml,detail_en,detail_ml});
+  const best = markets(F,S.prefs.mcrop).find(m=>m.net!=null);
+  if (best) push('Compare selling options','വിൽപ്പന താരതമ്യം',
+    `${best.n} gives the highest estimated return for ${best.q} ${UNITS[best.unit][0]} after truck cost: ${rs(best.net)}.`,
+    `${best.q} ${UNITS[best.unit][1]} വിറ്റാൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് ${best.n}: ${rs(best.net)}.`);
+  const rain = fc().slice(0,7).find(wetDay);
+  if (rain) {
+    const when = lang => inLang(lang,()=>fd(rain.date));
+    const rainAmount = rain.mm==null?'':` (${rain.mm} mm)`;
+    push('Prepare for rain','മഴയ്ക്ക് തയ്യാറാകുക',
+      `${when('en')}: ${rain.rain}% chance of rain${rainAmount}. Keep stored produce covered.`,
+      `${when('ml')}: മഴ സാധ്യത ${rain.rain}%${rainAmount}. സൂക്ഷിച്ച വിളവ് മൂടിവയ്ക്കുക.`);
+  }
+  const plans = Object.keys(F.fields).map(n=>plan(F,n)).filter(p=>p && !p.done && !p.perennial);
+  const blocked = plans.find(p=>p.blocked);
+  if (blocked) push('Check spray records','മരുന്ന് രേഖ പരിശോധിക്കുക',`${blocked.field}: ${inLang('en',()=>t('sprayunknown'))}`,`${inLang('ml',()=>fieldName(blocked.field))}: ${inLang('ml',()=>t('sprayunknown'))}`);
+  const largest = Object.entries(F.byCat).sort((a,b)=>b[1]-a[1])[0];
+  if (largest) {
+    const [category, amount] = largest;
+    push('Review your biggest expense','ഏറ്റവും വലിയ ചെലവ് പരിശോധിക്കുക',
+      `${inLang('en',()=>t('ca_'+category))} is your largest recorded expense at ${rs(amount)}.`,
+      `${inLang('ml',()=>t('ca_'+category))}: ${rs(amount)} ആണ് ഏറ്റവും വലിയ ചെലവ്.`);
+  }
+  if (!list.length) push('Complete your farm records','കൃഷി രേഖ പൂർത്തിയാക്കുക','Add the field and planting date for each crop to get a harvest estimate.','വിളവെടുപ്പ് കണക്കാക്കാൻ പറമ്പും നട്ട തീയതിയും ചേർക്കുക.');
+  S.prefs.tips = {at:iso(today()), fromRecords:true, list}; savePrefs();
 });
 
 /* events */
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) return removeEntry(d.dataset.del);
+  const edit = e.target.closest('[data-edit-spray]');
+  if (edit) { const entry = allEntries().find(r=>r.id===edit.dataset.editSpray); if (entry) { location.hash='farm'; openManual(entry,true); } return; }
   const dm = e.target.closest('[data-delmk]'); if (dm) { S.prefs.markets.splice(+dm.dataset.delmk,1); $('#mkt').innerHTML=''; return savePrefs(); }
   const ap = e.target.closest('[data-addp]'); if (ap) { S.prefs.trips[+ap.dataset.addp].people.push({n:'',q:''}); $('#trips').innerHTML=''; return savePrefs(); }
   const dp = e.target.closest('[data-delp]'); if (dp) { const [a,b] = dp.dataset.delp.split('-').map(Number); S.prefs.trips[a].people.splice(b,1); $('#trips').innerHTML=''; return savePrefs(); }
   const dt = e.target.closest('[data-deltrip]'); if (dt) { S.prefs.trips.splice(+dt.dataset.deltrip,1); $('#trips').innerHTML=''; return savePrefs(); }
-  const mc = e.target.closest('[data-mcrop]'); if (mc) { S.prefs.mcrop = mc.dataset.mcrop; $('#mkt').innerHTML=''; savePrefs(false); }
+  const mc = e.target.closest('[data-mcrop]'); if (mc) { S.prefs.mcrop = mc.dataset.mcrop; if (mc.dataset.munit) S.prefs.marketUnits[S.prefs.mcrop] = mc.dataset.munit; $('#mkt').innerHTML=''; savePrefs(false); }
   const lg = e.target.closest('[data-lang]'); if (lg) { S.prefs.lang = lg.dataset.lang; savePrefs(false); applyLang(); $('#mkt').innerHTML=''; $('#trips').innerHTML=''; if (pending) drawPending(); render(); }
 });
 $('#addMkt').addEventListener('click', ()=>{ S.prefs.markets.push({n:'',truck:null,prices:{}}); $('#mkt').innerHTML=''; savePrefs(); $(`[data-mk="${S.prefs.markets.length-1}"][data-k="n"]`)?.focus(); });
-$('#addTrip').addEventListener('click', ()=>{ const F = facts(), ck = S.prefs.mcrop, best = markets(F, ck).find(m=>m.net!=null) || S.prefs.markets[0]; (S.prefs.trips ||= []).push({to: best?.n || '', date: iso(addDays(today(),3)), cost: num(best?.truck) || 900, people:[{n:t('you'), q: F.cropStock(ck) ? +F.cropStock(ck).toFixed(1) : ''},{n:'',q:''}]}); $('#trips').innerHTML=''; savePrefs(); });
+$('#addTrip').addEventListener('click', ()=>{
+  const F = facts(), c = cropOf(S.prefs.mcrop), best = markets(F,c.k).find(m=>m.net!=null) || S.prefs.markets[0];
+  const unit = marketUnit(F,c), qty = F.cropStock(c.k,unit);
+  S.prefs.trips.push({to:best?.n||'', date:iso(addDays(today(),3)), unit, cost:num(best?.truck)??'', people:[{n:t('you'),q:qty?+qty.toFixed(2):''},{n:'',q:''}]});
+  $('#trips').innerHTML=''; savePrefs();
+});
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.dataset.mk != null) { const m = S.prefs.markets[+el.dataset.mk]; if (el.dataset.k==='n') m.n = el.value; else if (el.dataset.k==='p') m.prices[S.prefs.mcrop] = num(el.value); else m.truck = num(el.value); savePrefs(); }
+  if (el.dataset.mk != null) { const m = S.prefs.markets[+el.dataset.mk]; if (el.dataset.k==='n') m.n = el.value; else if (el.dataset.k==='p') { const c = cropOf(S.prefs.mcrop); m.prices[quoteKey(c,marketUnit(facts(),c))] = num(el.value); } else m.truck = num(el.value); savePrefs(); }
   else if (el.dataset.tr != null) { const x = S.prefs.trips[+el.dataset.tr]; if (el.dataset.p != null) x.people[+el.dataset.p][el.dataset.k] = el.value; else x[el.dataset.k] = el.value; savePrefs(); }
-  else if (el.id==='sellq') { S.prefs.sellQty[S.prefs.mcrop] = num(el.value); savePrefs(); }
+  else if (el.id==='sellq') { const c = cropOf(S.prefs.mcrop); S.prefs.sellQty[quoteKey(c,marketUnit(facts(),c))] = num(el.value); savePrefs(); }
   else if (el.id==='place') { S.prefs.place = el.value; savePrefs(false); }
   else if (el.id==='s_acres') { S.prefs.acres = num(el.value); savePrefs(false); }
-  else if (el.id==='s_wait') { S.prefs.wait = num(el.value); savePrefs(false); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.done) { S.prefs.done[el.dataset.done] = el.checked; savePrefs(false); if (el.checked) burst(el); }
   if (el.id==='fieldSel') { S.ui.field = el.value; render(); }
   if (el.id==='mcrop') { S.prefs.mcrop = el.value; $('#mkt').innerHTML=''; savePrefs(); }
+  if (el.id==='marketUnit') { S.prefs.marketUnits[S.prefs.mcrop] = el.value; $('#mkt').innerHTML=''; savePrefs(); }
 });
 let clearArm = 0;
 $('#clearAll').addEventListener('click', async e => {
@@ -2054,6 +2168,7 @@ const apply = r => {
   if (!home) {
     $$('.pg').forEach(p=>p.classList.toggle('on', p.dataset.pg===r));
     markNav(); render();
+    if (['farm','harvest'].includes(r) && wxStale() && online()) getForecast().catch(()=>{});
     document.title = r==='farm' ? 'KrishiOne' : t('n_'+r)+' · KrishiOne';
     if (r==='farm' && !S.prefs.guided && !S.entries.length) setTimeout(openGuide, reduce?0:500);
   } else document.title = 'KrishiOne';
