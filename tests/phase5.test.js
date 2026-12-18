@@ -71,3 +71,24 @@ test('a spray on the crop with no plot named also holds that crop', () => {
   const { T } = app({ now: NOW, entries: es });
   assert.equal(T.plan(T.facts(), 'Field 1').blocked, true);
 });
+
+test('the farmer can say the crop is ready, and the harvest headline is a forecast, not an order', () => {
+  const young = { id: 's', date: '2026-11-20', type: 'sow', crop: 'paddy', item: 'Paddy', field: 'Field 1' };
+  const fcst = wx([day('2026-12-18', 70, 6), day('2026-12-19', 10, 0)]);
+  const { T, doc } = app({ now: NOW, entries: [young], prefs: { place: 'Thrissur, Kerala', forecast: fcst, readyOn: { 'Field 1': '2026-12-18' } } });
+  const p = T.plan(T.facts(), 'Field 1');
+  assert.equal(p.confirmed, true);
+  assert.equal(T.iso(p.when), '2026-12-19');
+  T.R.harvest(T.facts());
+  assert.match(doc.querySelector('#harvestBox h2').textContent, /looks dry .*\(forecast\)/);
+  assert.ok(doc.querySelector('[data-unready]'));
+  assert.ok(doc.querySelector('[data-harv]'));
+});
+
+test('without confirmation a young crop is not ready and no day is picked', () => {
+  const young = { id: 's', date: '2026-11-20', type: 'sow', crop: 'paddy', item: 'Paddy', field: 'Field 1' };
+  const { T } = app({ now: NOW, entries: [young], prefs: { place: 'Thrissur, Kerala', forecast: wx([day('2026-12-19', 10, 0)]) } });
+  const p = T.plan(T.facts(), 'Field 1');
+  assert.equal(p.confirmed, false);
+  assert.equal(p.inForecast, false);
+});

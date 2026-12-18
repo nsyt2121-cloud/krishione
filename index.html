@@ -1184,6 +1184,8 @@ const W = {
   ca_labour:['Labour','പണിക്കൂലി'], ca_fertiliser:['Fertiliser','വളം'], ca_seed:['Seed','വിത്ത്'], ca_spray:['Pesticide','മരുന്ന്'], ca_machinery:['Machinery','യന്ത്രം'], ca_transport:['Transport','വണ്ടിക്കൂലി'], ca_other:['Other','മറ്റുള്ളവ'],
   safe_from:['Label interval ends','ലേബൽ പ്രകാരമുള്ള കാത്തിരിപ്പ് തീരുന്നത്'], safe_now:['Recorded label interval has passed','രേഖപ്പെടുത്തിയ കാത്തിരിപ്പ് സമയം കഴിഞ്ഞു'], sprayed_on:['Sprayed on','തളിച്ചത്'],
   labelinterval:['Pre-harvest interval from the product label (days, optional)','ഉൽപ്പന്നത്തിന്റെ ലേബലിലെ വിളവെടുപ്പിന് മുമ്പുള്ള കാത്തിരിപ്പ് (ദിവസം, വേണമെങ്കിൽ)'],
+  hv_ready:['It is ready now','ഇപ്പോൾ പാകമായി'], hv_unready:['Not ready yet','ഇനിയും പാകമായിട്ടില്ല'], hv_record:['Record harvest','വിളവെടുപ്പ് രേഖപ്പെടുത്തുക'],
+  hv_confirmed:['You said it was ready on {d}. Looking for a dry day from today.','{d}-ന് പാകമായെന്ന് നിങ്ങൾ പറഞ്ഞു. ഇന്നു മുതൽ ഉണങ്ങിയ ദിവസം നോക്കുന്നു.'],
   sprayunknown:['Safety status unknown. Harvest on hold: check the product label for this crop\'s waiting period, or ask your Krishi Bhavan, then record it.','സുരക്ഷാ നില അറിയില്ല. വിളവെടുപ്പ് മാറ്റിവയ്ക്കുക: ഈ വിളയ്ക്കുള്ള കാത്തിരിപ്പ് സമയം മരുന്നിന്റെ ലേബലിൽ നോക്കുക, അല്ലെങ്കിൽ കൃഷിഭവനിൽ ചോദിക്കുക, എന്നിട്ട് രേഖപ്പെടുത്തുക.'],
   sprayfield:['Unassigned spray','പറമ്പ് ചേർക്കാത്ത മരുന്ന് രേഖ'],
   micstarting:['Opening microphone…','മൈക്ക് തുറക്കുന്നു…'], micempty:['No speech heard. Try again or type your note.','ശബ്ദം കേട്ടില്ല. വീണ്ടും പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.'],
@@ -1695,11 +1697,12 @@ const plan = (F, field) => {
   if (!crop.days) return {field, perennial:true, f, crop};
   const sowD = parse(f.sow.date), pp = plotByName(field), hb = pp?.harvestBy ? parse(pp.harvestBy) : null;
   const ready = hb && hb > sowD ? hb : addDays(sowD, crop.days), days = Math.max(1, diff(ready, sowD));
-  const age = diff(today(), sowD), pct = clamp(age/days);
+  const conf = S.prefs.readyOn?.[field], confirmed = !!(conf && conf >= f.sow.date);
+  const age = diff(today(), sowD), pct = confirmed ? 1 : clamp(age/days);
   const sprays = [...(f.sprays||[]), ...F.unassignedSprays.filter(e=>e.date>=f.sow.date)];
   const ends = sprays.map(e=>e.crop===crop.k ? sprayEnd(e) : null), blocked = ends.some(e=>!e);
   const safe = ends.filter(Boolean).sort((a,b)=>b-a)[0] || null;
-  const start = new Date(Math.max(+today(), +addDays(ready,-3), safe ? +safe : 0));
+  const start = new Date(Math.max(+today(), confirmed ? 0 : +addDays(ready,-3), safe ? +safe : 0));
   let day = null, rain = null;
   for (const d of fc()) {
     if (wetDay(d) && !rain) rain = d;
@@ -1709,7 +1712,7 @@ const plan = (F, field) => {
   const when = day ? parse(day.date) : start;
   const ms = markets(F, crop.k);
   const best = ms.find(m=>m.net!=null);
-  return {field, f, crop, age, days, pct, ready, safe, blocked, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0, oldFc: fc().length>0 && wxOld()};
+  return {field, f, crop, age, days, pct, ready, safe, blocked, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0, oldFc: fc().length>0 && wxOld(), confirmed};
 };
 
 /* ================= RENDER ================= */
@@ -1776,7 +1779,7 @@ R.farm = F => {
     const p = plan(F, name); if (!p || p.done || p.perennial || p.unknown) continue;
     const fn = fieldName(name), cn = ML()?p.crop.ml:p.crop.en;
     if (p.blocked || p.safe && p.safe>today()) items.push(['shield', `${esc(fn)} · ${esc(p.blocked?t('sprayunknown'):t('safe_from')+' '+fd(p.safe))}`, 'weather', 'safe-'+name]);
-    if (p.inForecast && diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} ${esc(dayName(p.when))} വിളവെടുക്കുക` : `Harvest ${esc(cn)} in ${esc(fn)} on ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))}`, 'harvest', 'hv-'+name]);
+    if (p.inForecast && diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} വിളവെടുക്കാൻ ${esc(dayName(p.when))} ഉണങ്ങിയ ദിവസമാകാം (പ്രവചനം)` : `${esc(fn)}: ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))} looks dry for harvesting ${esc(cn)} (forecast)`, 'harvest', 'hv-'+name]);
   }
   const anyCrop = Object.keys(F.stock).some(k=>k.startsWith('crop:') && F.stock[k].qty>0);
   const rainSoon = fc().find(d => wetDay(d) && diff(parse(d.date), today()) <= 3);
@@ -1848,10 +1851,10 @@ R.harvest = F => {
     const day = `${dayName(p.when)}, ${fd(p.when,{day:'numeric',month:'short'})}`;
     const sell = p.best ? (ml ? ` ${p.best.n} ചന്തയിൽ വിൽക്കുക.` : ` Sell at ${p.best.n}.`) : '';
     const head = p.blocked ? `${fn} · ${t('sprayunknown')}` : p.inForecast
-      ? (ml ? `${fn}: ${cn} ${day} വിളവെടുക്കുക.${sell}` : `Harvest ${cn} in ${fn} on ${day}.${sell}`)
+      ? (ml ? `${fn}: ${cn} വിളവെടുക്കാൻ ${day} ഉണങ്ങിയ ദിവസമാകാൻ സാധ്യത (പ്രവചനം).${sell}` : `${fn}: ${day} looks dry for harvesting ${cn} (forecast).${sell}`)
       : (ml ? `${fn}: ${cn} വിളവെടുപ്പിന് ${day} മുതൽ കാലാവസ്ഥ പരിശോധിക്കുക.` : `${fn}: check for a dry harvest day for ${cn} from ${day}.`);
     S.ui.say = head;
-    const why = [['ok', ml ? `${cn} ${Math.round(p.pct*100)}% പാകം (${p.age}/${p.days} ദിവസം). ഏകദേശം ${fd(p.ready)} പാകമാകും.` : `${cn} is ${Math.round(p.pct*100)}% ready: day ${p.age} of about ${p.days}. Ready about ${fd(p.ready)} (crop timing varies).`]];
+    const why = [p.confirmed ? ['ok', t('hv_confirmed').replace('{d}', fd(S.prefs.readyOn[sel]))] : ['ok', ml ? `${cn}: ${p.age}-ാം ദിവസം, ഏകദേശം ${p.days} ദിവസത്തെ വിള. ഏകദേശം ${fd(p.ready)} മുതൽ പാകമാകാം; ഇനവും കാലവും അനുസരിച്ച് മാറും.` : `${cn}: day ${p.age} of about ${p.days}. Could be ready from about ${fd(p.ready)}; this varies with variety and season.`]];
     if (!p.blocked && p.safe) why.push([p.safe>today()?'warn':'ok', p.safe>today() ? `${t('safe_from')} ${fd(p.safe)}.` : t('safe_now')]);
     if (p.oldFc) why.push(['warn', t('wx_oldplan')]);
     else if (!p.hasFc) why.push(['warn', ml?'കാലാവസ്ഥ നോക്കിയിട്ടില്ല. കാലാവസ്ഥ പേജിൽ തിരയുക.':'No forecast yet. Get it on the Weather page to pick a dry day.']);
@@ -1861,7 +1864,8 @@ R.harvest = F => {
     if (p.best) why.push(['ok', ml?`${p.best.n}: ${+p.best.q.toFixed(2)} ${uName(p.best.unit)} വിറ്റാൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് ${rs(p.best.net)}.`:`${p.best.n} gives the most for ${+p.best.q.toFixed(2)} ${uName(p.best.unit)}: ${rs(p.best.net)} after truck cost.`]);
     else why.push(['warn', ml?`${cn}: അളവ്, ചന്ത വില, വണ്ടിക്കൂലി എന്നിവ ചേർക്കുക.`:`Enter ${cn} quantity, market prices, and truck costs to compare expected earnings.`]);
     main = `<div class="plan"><span class="k">${esc(ml?'പ്ലാൻ':'The plan')}</span><h2>${esc(head)}</h2><div class="meter"><i style="width:${Math.round(p.pct*100)}%"></i></div>${tts?`<div class="acts"><button class="btn gold sm" id="sayPlan">${I.speak}${esc(t('readaloud'))}</button></div>`:''}</div>
-      <div class="card"><ul class="why">${why.map(([ic,tx])=>`<li class="${ic==='warn'?'warn':''}">${I[ic]}<span>${esc(tx)}</span></li>`).join('')}</ul></div>`;
+      <div class="card"><ul class="why">${why.map(([ic,tx])=>`<li class="${ic==='warn'?'warn':''}">${I[ic]}<span>${esc(tx)}</span></li>`).join('')}</ul>
+      <div class="acts" style="margin-top:14px">${p.confirmed ? `<button class="btn ghost sm" data-unready="${esc(sel)}">${esc(t('hv_unready'))}</button>` : `<button class="btn soft sm" data-ready="${esc(sel)}">${esc(t('hv_ready'))}</button>`}<button class="btn sm" data-harv="${esc(sel)}">${I.harvest||''}${esc(t('hv_record'))}</button></div></div>`;
   }
   $('#harvestBox').innerHTML = (names.length>1 ? `<div><label class="small" style="display:inline-grid;gap:4px">${esc(t('field'))}<select class="fsel" id="fieldSel">${order.map(o=>`<option value="${esc(o.field)}" ${o.field===sel?'selected':''}>${esc(fieldName(o.field))}${o.crop && !o.field.startsWith('@') ? ' · '+esc(ML()?o.crop.ml:o.crop.en) : ''}</option>`).join('')}</select></label></div>` : '') + main;
 };
@@ -2449,7 +2453,13 @@ const startMic = () => {
   });
 };
 $('#mic').addEventListener('click', startMic);
-$('#harvestBox').addEventListener('click', e=>{ if (e.target.closest('#sayPlan')) speak(S.ui.say); });
+$('#harvestBox').addEventListener('click', e=>{
+  if (e.target.closest('#sayPlan')) { speak(S.ui.say); return; }
+  const r = e.target.closest('[data-ready]'); if (r) { S.prefs.readyOn = {...(S.prefs.readyOn||{}), [r.dataset.ready]: iso(today())}; savePrefs(); toast(t('saved')); return; }
+  const u = e.target.closest('[data-unready]'); if (u) { const o = {...(S.prefs.readyOn||{})}; delete o[u.dataset.unready]; S.prefs.readyOn = o; savePrefs(); return; }
+  const h = e.target.closest('[data-harv]'); if (h) { const F = facts(), f = F.fields[h.dataset.harv], c = cropOf(f?.sow?.crop) || cropOf(f?.sow?.item);
+    openManual({type:'harvest', date: iso(today()), field: h.dataset.harv[0]==='@' ? undefined : h.dataset.harv, crop: c?.k, item: c?.en, item_ml: c?.ml, unit: c?.unit}); }
+});
 
 const capsInit = () => {
   if (!window.claude?.use) { wireDict(webSpeech()); return; }
