@@ -495,6 +495,23 @@ button,a,input,select,textarea{touch-action:manipulation}
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .ctabs{margin-top:0}
 .chk{flex-direction:row!important;align-items:center;gap:10px}.chk input{width:22px;height:22px}
+.plotgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.plotc{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line)}
+.plotc:hover{border-color:var(--green)}.plotc:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}.ph b{font-size:19px}
+.pstage{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pstage.st_ready,.pstage.st_near{background:var(--green);color:#fff}.pstage.st_unknown{color:var(--red)}
+.pc{margin-top:6px;color:var(--mute);font-size:15px}
+.pm{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
+.pbar{height:8px;border-radius:99px;background:var(--soft);margin-top:12px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.pfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:12px;margin-top:14px}
+.pfacts div{display:flex;flex-direction:column;gap:2px}.pfacts span{font-size:13px;color:var(--mute)}.pfacts b{font-size:16px}
+.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:44px}.task input{width:22px;height:22px;flex:none}.task span{flex:1}.task.done span{text-decoration:line-through;color:var(--mute)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.hrow div{display:flex;flex-direction:column}.hrow span{font-size:13px;color:var(--mute)}
+.srow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.pchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.pchips span{font-size:14px;font-weight:600}
+.pchips button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pchips button.on{background:var(--green);border-color:var(--green);color:#fff}
 .vbad{display:flex;gap:6px;align-items:flex-start;color:var(--red);font-size:14px;margin-top:4px;line-height:1.4}
 .vbad svg{width:16px;height:16px;flex:none;margin-top:2px}
 .cwarn{display:flex;gap:8px;align-items:flex-start;grid-column:1/-1;background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--red);font-weight:500}
@@ -793,6 +810,11 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
       </section>
 
+      <section class="pg" data-pg="plots">
+        <div class="pt"><h1 data-t="n_plots"></h1><p data-t="p_plots"></p></div>
+        <div class="stk" id="plotBox"></div>
+      </section>
+
       <section class="pg" data-pg="records">
         <div class="pt"><h1 data-t="n_records"></h1><p data-t="p_records"></p></div>
         <div class="stk">
@@ -986,7 +1008,30 @@ const W = {
   cm_now:['just now','ഇപ്പോൾ'], cm_m:['min ago','മിനിറ്റ് മുൻപ്'], cm_h:['h ago','മണിക്കൂർ മുൻപ്'], cm_d:['d ago','ദിവസം മുൻപ്'], cm_you:['You','നിങ്ങൾ'],
   cm_rules:['Be kind. Do not share phone numbers or bank details here.','മാന്യമായി പെരുമാറുക. ഫോൺ നമ്പറോ ബാങ്ക് വിവരങ്ങളോ ഇവിടെ പങ്കുവെക്കരുത്.'],
   ask_fail:['Could not get an answer just now. Please try again.','ഇപ്പോൾ ഉത്തരം കിട്ടിയില്ല. ഒന്നുകൂടി ശ്രമിക്കുക.'],
-  net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'], unpaid:['money not received yet','പൈസ കിട്ടാനുണ്ട്'], receivable:['Still to receive','കിട്ടാനുള്ള പൈസ'], m_unpaid:['Money not received yet','പൈസ ഇതുവരെ കിട്ടിയില്ല'], markpaid:['Mark as received','പൈസ കിട്ടി'], a_note:['Your note','നിങ്ങളുടെ കുറിപ്പ്'], a_send:['Send','അയയ്ക്കുക'], a_done:['Done','ചെയ്തു'], a_inen:['In English','ഇംഗ്ലീഷിൽ'], delete:['Delete','മായ്ക്കുക'],
+  net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'],
+  n_plots:['My Farm','എന്റെ കൃഷി'], p_plots:['Each plot with its crop, progress, money and work.','ഓരോ സ്ഥലവും അതിലെ വിളയും വളർച്ചയും പണവും പണികളും.'],
+  pl_add:['Add a plot','സ്ഥലം ചേർക്കുക'], pl_edit:['Change plot','സ്ഥലം തിരുത്തുക'], pl_all:['All plots','എല്ലാ സ്ഥലങ്ങളും'],
+  pl_name:['Plot name','സ്ഥലത്തിന്റെ പേര്'], pl_name_ph:['e.g. North plot, Field 1','ഉദാ: വടക്കേ പറമ്പ്, ഒന്നാം കണ്ടം'],
+  pl_place:['Location','സ്ഥലം എവിടെ'], pl_place_ph:['Village or landmark','ഗ്രാമം അല്ലെങ്കിൽ അടയാളം'],
+  pl_area:['Area','വിസ്തീർണ്ണം'], au_acre:['acre','ഏക്കർ'], au_cent:['cent','സെന്റ്'], au_hectare:['hectare','ഹെക്ടർ'],
+  pl_variety:['Variety','ഇനം'], pl_variety_ph:['e.g. Nendran, Uma','ഉദാ: നേന്ത്രൻ, ഉമ'], pl_nocrop:['No crop yet','വിള ഇല്ല'],
+  pl_addcrop:['Open to add the crop','വിള ചേർക്കാൻ തുറക്കുക'], pl_plants:['Number of plants','ചെടികളുടെ എണ്ണം'], pl_plants_s:['plants','ചെടികൾ'],
+  pl_planted:['Planting date','നട്ട തീയതി'], pl_harvestby:['Expected harvest (optional)','പ്രതീക്ഷിക്കുന്ന വിളവെടുപ്പ് (വേണമെങ്കിൽ)'],
+  pl_harvestby_note:['Leave empty to use the usual time for this crop.','ഒഴിച്ചിട്ടാൽ ഈ വിളയുടെ സാധാരണ സമയം എടുക്കും.'],
+  pl_notes:['Notes','കുറിപ്പ്'], pl_expected:['Expected harvest','വിളവെടുപ്പ്'], pl_estimate:['estimate from usual crop time','സാധാരണ സമയം വെച്ചുള്ള ഏകദേശം'], pl_estimate_note:['Estimated from the usual growing time of this crop. Change the plot to set your own date.','ഈ വിളയുടെ സാധാരണ വളർച്ചാ സമയം വെച്ചുള്ള ഏകദേശ തീയതി. സ്വന്തം തീയതി വേണമെങ്കിൽ സ്ഥലം തിരുത്തുക.'],
+  pl_harvested:['Harvested','വിളവെടുത്തത്'], pl_days:['day {a} of about {b}','ഏകദേശം {b} ദിവസത്തിൽ {a}-ാം ദിവസം'],
+  pl_perplant:['Spent per plant so far','ഇതുവരെ ഒരു ചെടിക്ക് ചെലവ്'],
+  pl_money_note:['Only records that name this plot are counted here. Purchases for the whole farm are on the Money page.','ഈ സ്ഥലം പറഞ്ഞ രേഖകൾ മാത്രമേ ഇവിടെ കൂട്ടിയിട്ടുള്ളൂ. മുഴുവൻ കൃഷിക്കുമുള്ള വാങ്ങലുകൾ പണം പേജിലുണ്ട്.'],
+  pl_tasks:['Work to do','ചെയ്യാനുള്ള പണികൾ'], pl_tasks_none:['No work added yet.','പണികൾ ഒന്നും ചേർത്തിട്ടില്ല.'], pl_task_ph:['e.g. Weeding on Monday','ഉദാ: തിങ്കളാഴ്ച കള പറിക്കൽ'], pl_task_add:['Add','ചേർക്കുക'], pl_tasks_open:['jobs to do','പണികൾ ബാക്കി'],
+  pl_used:['Used on this plot','ഈ സ്ഥലത്ത് ഉപയോഗിച്ചത്'], pl_history:['History','ചരിത്രം'], pl_history_none:['No records name this plot yet. Say the plot name when you record work.','ഈ സ്ഥലത്തിന്റെ പേരിൽ രേഖകളില്ല. പണി പറയുമ്പോൾ സ്ഥലത്തിന്റെ പേരും പറയുക.'],
+  pl_empty_t:['No plots yet','സ്ഥലങ്ങൾ ഇല്ല'], pl_empty:['Add each plot you farm. Records that name a plot are linked to it.','കൃഷി ചെയ്യുന്ന ഓരോ സ്ഥലവും ചേർക്കുക. സ്ഥലത്തിന്റെ പേരുള്ള രേഖകൾ അതിലേക്ക് ചേരും.'],
+  pl_loose:['Your records already mention these places','നിങ്ങളുടെ രേഖകളിൽ ഈ സ്ഥലങ്ങൾ ഉണ്ട്'], pl_import:['Add them as plots','ഇവ സ്ഥലങ്ങളായി ചേർക്കുക'],
+  pl_unlinked:['{n} planting, fertiliser, spray or harvest records do not say which plot. Use Change on a record to choose one.','നടീൽ, വളം, മരുന്ന്, വിളവെടുപ്പ് എന്നിവയുടെ {n} രേഖകളിൽ സ്ഥലം പറഞ്ഞിട്ടില്ല. രേഖയിലെ തിരുത്തുക അമർത്തി സ്ഥലം ചേർക്കുക.'],
+  pl_which:['Which plot?','ഏത് സ്ഥലത്ത്?'], pl_in:['Plot','സ്ഥലം'], pl_deleted:['Plot removed. Its records are kept.','സ്ഥലം നീക്കി. രേഖകൾ നിലനിൽക്കും.'],
+  pl_v_name:['Give the plot a name (up to 40 letters).','സ്ഥലത്തിന് ഒരു പേര് നൽകുക (40 അക്ഷരം വരെ).'], pl_v_dup:['Another plot already has this name.','ഈ പേരിൽ വേറൊരു സ്ഥലം ഉണ്ട്.'],
+  pl_v_area:['Area must be more than zero.','വിസ്തീർണ്ണം പൂജ്യത്തിൽ കൂടുതലായിരിക്കണം.'], pl_v_plants:['Number of plants must be a whole number, zero or more.','ചെടികളുടെ എണ്ണം പൂർണ്ണ സംഖ്യ ആയിരിക്കണം.'],
+  pl_v_planted:['Planting date cannot be in the future.','നട്ട തീയതി ഭാവിയിൽ ആകരുത്.'], pl_v_harvest:['Expected harvest must be after the planting date.','വിളവെടുപ്പ് തീയതി നട്ട തീയതിക്ക് ശേഷം ആയിരിക്കണം.'],
+  st_empty:['No crop','വിളയില്ല'], st_unknown:['Crop unknown','വിള അറിയില്ല'], st_done:['Harvested','വിളവെടുത്തു'], st_ready:['Ready','പാകമായി'], st_near:['Nearly ready','പാകമാകാറായി'], st_new:['Just planted','പുതുതായി നട്ടത്'], st_growing:['Growing','വളരുന്നു'], unpaid:['money not received yet','പൈസ കിട്ടാനുണ്ട്'], receivable:['Still to receive','കിട്ടാനുള്ള പൈസ'], m_unpaid:['Money not received yet','പൈസ ഇതുവരെ കിട്ടിയില്ല'], markpaid:['Mark as received','പൈസ കിട്ടി'], a_note:['Your note','നിങ്ങളുടെ കുറിപ്പ്'], a_send:['Send','അയയ്ക്കുക'], a_done:['Done','ചെയ്തു'], a_inen:['In English','ഇംഗ്ലീഷിൽ'], delete:['Delete','മായ്ക്കുക'],
   net_note:['Money spent before harvest is not a loss. Profit or loss is known only after you sell the crop.','വിളവെടുപ്പിന് മുൻപുള്ള ചെലവ് നഷ്ടമല്ല. വിള വിറ്റ ശേഷമേ ലാഭമോ നഷ്ടമോ അറിയൂ.'],
   g_items:['items','ഇനങ്ങൾ'], g_item:['item','ഇനം'], g_ready:['ready about','പാകമാകുന്നത് ഏകദേശം'], g_stock_none:['Nothing in stock','സ്റ്റോക്കില്ല'], g_addprice:['Add a price','വില ചേർക്കുക'], g_plant:['Record a planting','നട്ടത് ചേർക്കുക'], g_checkwx:['Check weather','കാലാവസ്ഥ നോക്കുക'],
   nofield:['plot not named','സ്ഥലം പറഞ്ഞിട്ടില്ല'], cropunknown:['Crop not known. Edit the planting record and choose the crop.','വിള ഏതെന്ന് അറിയില്ല. നട്ട രേഖ തിരുത്തി വിള തിരഞ്ഞെടുക്കുക.'],
@@ -1159,7 +1204,7 @@ const lc = s => String(s||'').toLowerCase();
 const findBest = (list, text) => { const s = lc(text); let best = null, bl = 0; for (const c of list) for (const w of c.syn) if (w.length > bl && s.includes(w)) { best = c; bl = w.length; } return best; };
 const cropOf = s => s ? (CROPS.find(c=>c.k===s) || findBest(CROPS, s)) : null;
 const inputOf = s => s ? (INPUTS.find(c=>c.k===s) || findBest(INPUTS, s)) : null;
-const fieldName = f => { if (f && f[0]==='@') { const c = cropOf(f.slice(1)); return c ? `${ML()?c.ml:c.en} (${t('nofield')})` : t('nofield'); } if (!f || !ML()) return f||''; let m = /^Field (\d+)$/.exec(f); if (m && ORDML[+m[1]]) return ORDML[+m[1]]+' കണ്ടം'; m = /^(North|South|East|West) plot$/.exec(f); if (m) return DIRML[m[1]]+' പറമ്പ്'; return f; };
+const fieldName = f => { const pp = f && f[0]!=='@' && typeof plotByName==='function' ? plotByName(f) : null; if (pp) return pp.name; if (f && f[0]==='@') { const c = cropOf(f.slice(1)); return c ? `${ML()?c.ml:c.en} (${t('nofield')})` : t('nofield'); } if (!f || !ML()) return f||''; let m = /^Field (\d+)$/.exec(f); if (m && ORDML[+m[1]]) return ORDML[+m[1]]+' കണ്ടം'; m = /^(North|South|East|West) plot$/.exec(f); if (m) return DIRML[m[1]]+' പറമ്പ്'; return f; };
 const bananaName = text => /ചെറുപഴം/.test(text || '') ? ['Small banana', 'ചെറുപഴം'] : null;
 const itemName = e => {
   const variety = e.crop === 'banana' && bananaName(e.said || e.item_ml);
@@ -1282,6 +1327,8 @@ const I = {
   more: sv('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
   mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',2),
   back: sv('<path d="M11 6l-6 6 6 6M5 12h14"/>'),
+  plot: sv('<path d="M3 20l3.5-12h11L21 20z"/><path d="M10 8l-1.2 12M14 8l1.2 12M4.6 14h14.8"/><path d="M12 8V4M12 5c1.5-1.5 3-1.5 4-1"/>'),
+  plus: sv('<path d="M12 5v14M5 12h14"/>'),
   fwd: sv('<path d="M13 6l6 6-6 6M19 12H5"/>'),
   x: sv('<path d="M6 6l12 12M18 6L6 18"/>',2),
   ok: sv('<path d="M5 12l5 5 9-10"/>',2.2),
@@ -1305,7 +1352,7 @@ const defaults = () => ({lang:'ml', acres:1.5, place:'Thrissur, Kerala', mcrop:'
   priceDay:{}, priceSrc:{}, priceNote:{}, forecast:null, trips:[], tips:null, done:{}, guided:false});
 const lsGet = (k,d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
 const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
-const fixPrefs = p => { p = {...defaults(), ...p}; p.markets = (p.markets||[]).map(m => ({n:m.n||'', truck:m.truck??null, prices: m.prices || (m.p!=null ? {paddy:m.p} : {})})); for (const k of ['sellQty','marketUnits','priceDay','priceSrc','priceNote']) if (typeof p[k] !== 'object' || p[k]===null) p[k] = {}; return p; };
+const fixPrefs = p => { p = {...defaults(), ...p}; p.markets = (p.markets||[]).map(m => ({n:m.n||'', truck:m.truck??null, prices: m.prices || (m.p!=null ? {paddy:m.p} : {})})); if (!Array.isArray(p.plots)) p.plots = []; for (const k of ['sellQty','marketUnits','priceDay','priceSrc','priceNote']) if (typeof p[k] !== 'object' || p[k]===null) p[k] = {}; return p; };
 const S = { entries: lsGet('k1e', []), out: lsGet('k1out', []), queue: lsGet('k1q', []), prefs: fixPrefs(lsGet('k1p', {})), ui:{field:null, say:'', ans:''} };
 let mode = 'local', db = null, uid = null, prefsReady = true, syncState = 'local';
 const uidGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -1389,6 +1436,55 @@ const stockName = (key, e) => { const [kind,k] = key.split(':'); if (kind==='cro
 // "running low" means something different for bags, kilos and litres; unknown units never alarm
 const LOW = {bag:1, kg:5, litre:1, quintal:0.5};
 const lowStock = s => !s.key.startsWith('crop:') && LOW[s.unit] != null && s.qty > 0 && s.qty <= LOW[s.unit];
+/* ================= MY FARM: PLOTS ================= */
+// Plots live in the farmer's settings (S.prefs.plots), so they sync with the account like every other setting.
+// A record belongs to a plot when its field name is the plot's name or one of its old names: records are never rewritten.
+const plots = () => Array.isArray(S.prefs.plots) ? S.prefs.plots : [];
+const plotByName = n => { if (!n) return null; const l = lc(String(n).trim()); return plots().find(p => lc(p.name)===l || (p.aliases||[]).some(a => lc(a)===l)) || null; };
+const plotById = id => plots().find(p => p.id===id) || null;
+const AREA_ACRE = {acre:1, cent:0.01, hectare:2.47105};
+const plotAcres = p => num(p.area)!=null && AREA_ACRE[p.areaUnit] ? num(p.area) * AREA_ACRE[p.areaUnit] : null;
+const areaText = p => {
+  const a = num(p.area); if (a==null || !AREA_ACRE[p.areaUnit]) return '';
+  const ac = plotAcres(p), r = x => +x.toFixed(x<10?2:1);
+  const main = `${r(a)} ${t('au_'+p.areaUnit)}`;
+  const other = p.areaUnit==='cent' ? `${r(ac)} ${t('au_acre')}` : `${r(ac*100)} ${t('au_cent')}`;
+  return `${main} (${other})`;
+};
+const PLOT_TYPES = ['sow','use','spray','harvest'];
+// which plot a new record belongs to, when the farmer did not say: only when there is exactly one sensible answer
+const autoPlot = r => {
+  if (!r) return r;
+  if (r.field) { const p = plotByName(r.field); if (p) r.field = p.name; return r; }
+  if (!PLOT_TYPES.includes(r.type)) return r;
+  const ps = plots(); if (!ps.length) return r;
+  if (ps.length===1) { r.field = ps[0].name; return r; }
+  const c = cropOf(r.crop) || (r.type==='sow' ? cropOf(r.item) : null);
+  const same = c ? ps.filter(p => p.crop===c.k) : [];
+  if (same.length===1 && r.type!=='sow') r.field = same[0].name;
+  return r;
+};
+const plotCheck = (d, others) => {
+  const name = String(d.name||'').trim();
+  if (!name) return 'pl_v_name';
+  if (name.startsWith('@') || name.length>40) return 'pl_v_name';
+  if (others.some(p => lc(p.name)===lc(name) || (p.aliases||[]).some(a=>lc(a)===lc(name)))) return 'pl_v_dup';
+  const a = d.area===''||d.area==null ? null : +d.area;
+  if (a!=null && (!isFinite(a) || a<=0 || a>100000)) return 'pl_v_area';
+  const pl = d.plants===''||d.plants==null ? null : +d.plants;
+  if (pl!=null && (!Number.isInteger(pl) || pl<0 || pl>10000000)) return 'pl_v_plants';
+  if (d.planted && (isNaN(parse(d.planted)) || diff(parse(d.planted), today())>0)) return 'pl_v_planted';
+  if (d.harvestBy && (isNaN(parse(d.harvestBy)) || (d.planted && d.harvestBy<=d.planted))) return 'pl_v_harvest';
+  return null;
+};
+const stageOf = pl => !pl ? 'st_empty' : pl.unknown ? 'st_unknown' : pl.done ? 'st_done' : pl.perennial ? 'st_growing' : pl.pct>=1 ? 'st_ready' : pl.pct>=0.8 ? 'st_near' : pl.pct<0.1 ? 'st_new' : 'st_growing';
+const plotChips = (e,i) => {
+  const ps = plots(); if (!ps.length || !PLOT_TYPES.includes(e.type)) return '';
+  const cur = plotByName(e.field);
+  return `<div class="pchips"><span>${esc(t(cur?'pl_in':'pl_which'))}</span>${ps.map(p=>`<button type="button" class="${cur?.id===p.id?'on':''}" data-pplot="${i}" data-pid="${esc(p.id)}" aria-pressed="${cur?.id===p.id}">${esc(p.name)}</button>`).join('')}</div>`;
+};
+const savePlots = list => { S.prefs.plots = list; savePrefs(); };
+
 const GENERIC_SPRAY = /^(pesticide|spray|insecticide|fungicide|chemical|medicine|മരുന്ന്|കീടനാശിനി|വിഷം)$/i;
 const validateRecord = e => {
   const p = [];
@@ -1422,13 +1518,23 @@ const facts = () => {
       }
     }
     const ec = cropOf(e.crop) || (e.type==='sow' ? cropOf(e.item) : null);
-    const fk = e.field || (ec && (e.type==='sow' || (e.type==='harvest' && fields['@'+ec.k])) ? '@'+ec.k : null);
+    const fk = (e.field ? (plotByName(e.field)?.name || e.field) : null) || (ec && (e.type==='sow' || (e.type==='harvest' && fields['@'+ec.k])) ? '@'+ec.k : null);
     if (fk) {
       const f = fields[fk] ||= {name:fk};
+      f.n = (f.n||0) + 1; f.last = e.date;
+      if (e.type==='sale' && e.unpaid) {} else if (e.type==='sale' || e.type==='income') f.inn = (f.inn||0) + amt; else if (amt && e.type!=='note') f.out = (f.out||0) + amt;
       if (e.type==='sow') { f.sow = e; f.sprays = (f.sprays||[]).filter(s=>s.date>=e.date); f.harvest = null; }
       if (e.type==='spray') (f.sprays ||= []).push(e);
       if (e.type==='harvest') f.harvest = e;
     } else if (e.type==='spray') unassignedSprays.push(e);
+  }
+  for (const p of plots()) {
+    const f = fields[p.name] ||= {name:p.name};
+    if (p.crop && p.planted && (!f.sow || p.planted >= f.sow.date)) {
+      f.sow = {type:'sow', date:p.planted, crop:p.crop, item:cropOf(p.crop)?.en||null, qty: p.plants ?? (f.sow && f.sow.date===p.planted ? f.sow.qty : null), field:p.name, fromPlot:true};
+      if (f.harvest && f.harvest.date < p.planted) f.harvest = null;
+      f.sprays = (f.sprays||[]).filter(x=>x.date>=p.planted);
+    } else if (f.sow && p.plants!=null) f.sow = {...f.sow, qty:p.plants};
   }
   const cropStock = (k, unit) => Math.max(0, Object.values(stock).filter(s=>s.key==='crop:'+k).reduce((sum,s)=>sum+(convertQty(s.qty, s.unit, unit) ?? 0), 0));
   return {es, inn, out, due, dueN, byCat, stock, months, fields, cropStock, unassignedSprays};
@@ -1467,8 +1573,9 @@ const plan = (F, field) => {
   if (!crop) return {field, f, unknown:true, crop:null};
   if (f.harvest) return {field, done:true, f, crop};
   if (!crop.days) return {field, perennial:true, f, crop};
-  const sowD = parse(f.sow.date), days = crop.days;
-  const age = diff(today(), sowD), ready = addDays(sowD, days), pct = clamp(age/days);
+  const sowD = parse(f.sow.date), pp = plotByName(field), hb = pp?.harvestBy ? parse(pp.harvestBy) : null;
+  const ready = hb && hb > sowD ? hb : addDays(sowD, crop.days), days = Math.max(1, diff(ready, sowD));
+  const age = diff(today(), sowD), pct = clamp(age/days);
   const sprays = [...(f.sprays||[]), ...F.unassignedSprays.filter(e=>e.date>=f.sow.date)];
   const ends = sprays.map(e=>e.crop===crop.k ? sprayEnd(e) : null), blocked = ends.some(e=>!e);
   const safe = ends.filter(Boolean).sort((a,b)=>b-a)[0] || null;
@@ -1486,14 +1593,14 @@ const plan = (F, field) => {
 };
 
 /* ================= RENDER ================= */
-const pages = ['farm','records','ask','community','money','market','harvest','weather','calc','tips','more'];
-const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',ask:'chat',community:'people',tips:'tips',more:'more'};
+const pages = ['farm','plots','records','ask','community','money','market','harvest','weather','calc','tips','more'];
+const pIcon = {farm:'home',plots:'plot',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',ask:'chat',community:'people',tips:'tips',more:'more'};
 const renderNav = () => {
   $('#rail').innerHTML = `<a class="logo" href="#farm">${LOGO}KrishiOne</a>` + pages.filter(p=>p!=='more').map(p=>`<a href="#${p}" data-r="${p}">${I[pIcon[p]]}<span>${esc(t('n_'+p))}</span></a>`).join('')
     + `<a href="#more" data-r="more">${I.more}<span>${esc(t('settings'))}</span></a><div class="grow2"></div><div class="sync" id="sync"><i></i><span></span></div><a href="#home">${I.back}<span>${esc(t('n_site'))}</span></a>`;
-  $('#tabbar').innerHTML = `<a href="#farm" data-r="farm">${I.home}<span>${esc(t('n_farm'))}</span></a><a href="#records" data-r="records">${I.rec}<span>${esc(t('n_records'))}</span></a><button class="spk" id="tabSpeak"><span class="o">${I.mic}</span><span>${esc(t('n_speak'))}</span></button><a href="#harvest" data-r="harvest">${I.harvest}<span>${esc(t('n_harvest'))}</span></a><a href="#more" data-r="more">${I.more}<span>${esc(t('n_more'))}</span></a>`;
+  $('#tabbar').innerHTML = `<a href="#farm" data-r="farm">${I.home}<span>${esc(t('n_farm'))}</span></a><a href="#records" data-r="records">${I.rec}<span>${esc(t('n_records'))}</span></a><button class="spk" id="tabSpeak"><span class="o">${I.mic}</span><span>${esc(t('n_speak'))}</span></button><a href="#plots" data-r="plots">${I.plot}<span>${esc(t('n_plots'))}</span></a><a href="#more" data-r="more">${I.more}<span>${esc(t('n_more'))}</span></a>`;
   $('#tabSpeak').addEventListener('click', ()=>{ startMic(); if (route!=='farm') location.hash='farm'; });
-  $('#moreLinks').innerHTML = ['ask','community','money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
+  $('#moreLinks').innerHTML = ['harvest','ask','community','money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
   setSync(syncState); markNav();
 };
 const markNav = () => $$('[data-r]').forEach(a=>a.classList.toggle('on', a.dataset.r===route));
@@ -1971,7 +2078,7 @@ const sJson = async (prompt, opts={}) => {
     catch (e) { const retry = e instanceof SyntaxError || ['api','failed','server'].includes(e?.code); if (!retry || i >= 2 || !online()) throw e; await new Promise(r=>setTimeout(r, 2000*(i+1))); }
   }
 };
-const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, moneyIn: F.inn, moneyOut: F.out, moneyStillToReceive: F.due, unpaidSales: F.dueN,
+const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, plots: plots().map(p=>({name:p.name, crop:p.crop, variety:p.variety||null, acres:plotAcres(p), plants:p.plants, planted:p.planted, expectedHarvest:p.harvestBy})), moneyIn: F.inn, moneyOut: F.out, moneyStillToReceive: F.due, unpaidSales: F.dueN,
   stock: Object.values(F.stock).map(s=>({item:s.name, qty:+s.qty.toFixed(2), unit:s.unit})),
   fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p&&p.crop?{field:n.startsWith('@')?null:n, crop:p.crop.k, plants:num(p.f.sow?.qty), planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.sprays?.at(-1)?.date||null, harvestHold:!!p.blocked, suggestedHarvest:p.inForecast?iso(p.when):null}:{field:n};}),
   markets: S.prefs.markets, forecast: fc().slice(0,7),
@@ -1983,7 +2090,7 @@ const understand = async (text, extra='') => {
 ${GLOSS}
 The farmer said:
 """${text}"""${extra?`\n${extra}`:''}
-Today is ${iso(today())} (${today().toLocaleDateString('en-IN',{weekday:'long'})}). Known fields: ${JSON.stringify(Object.keys(F.fields).filter(n=>!n.startsWith('@')))}. Crop keys: ${CROPS.map(c=>c.k).join(', ')}.
+Today is ${iso(today())} (${today().toLocaleDateString('en-IN',{weekday:'long'})}). Known plots: ${JSON.stringify([...plots().map(p=>({name:p.name, crop:p.crop})), ...Object.keys(F.fields).filter(n=>!n.startsWith('@') && !plotByName(n)).map(n=>({name:n}))])}. Put a plot name in "field" only when the farmer names that plot or clearly means it; if several plots grow that crop and none is named, leave field null. Crop keys: ${CROPS.map(c=>c.k).join(', ')}.
 Farm data: ${summary(F)}
 
 Reply with JSON only:
@@ -2020,15 +2127,17 @@ const showResult = html => { $('#result').innerHTML = html; };
 const thinking = () => showResult(`<div class="result"><p class="mute dots">${esc(t('understanding'))}</p></div>`);
 const confirmText = () => pending.records.map(sentence).join('. ');
 const speak = (txt, mine=true) => { if (!tts || !txt) return; tts.speak(txt, mine ? {language: ML()?'ml':'en'} : {}).catch(()=>{}); };
+const apDone = new WeakSet();
 const drawPending = () => {
   if (!pending || !pending.records.length) { pending = null; showResult(''); setMic(micState); return; }
+  for (const r of pending.records) if (!apDone.has(r)) { autoPlot(r); apDone.add(r); }
   const bad = pending.records.flatMap(validateRecord);
   const P = pending, a = P.ask, askQ = ML() ? (a?.ml||a?.en) : (a?.en||a?.ml), opts = (ML() ? (a?.oml?.length?a.oml:a?.oen) : (a?.oen?.length?a.oen:a?.oml)) || [];
   showResult(`<div class="result">
     ${P.offline?`<span class="badge">${I.clock.replace('<svg','<svg width="14" height="14"')}${esc(t('offlineGuess'))}</span>`:''}
     <p class="heard">${esc(t('youSaid'))}: <q>${esc(P.heard || P.text)}</q>${P.saidEn?`<br><span class="en">${esc(t('a_inen'))}: ${esc(P.saidEn)}</span>`:''}</p>
     <h3>${esc(t('isright'))}</h3>${P.offline!==undefined && !P.ask?.ml ? sugHtml(P.text, 'didYouMean', P.records[0]) : ''}
-    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentenceMl(e))}</b><span class="en">${esc(t('savedAs'))}: ${esc(sentenceEn(e))}</span><span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span>${validateRecord(e).map(k=>`<span class="vbad">${I.warn}${esc(t('vr_'+k))}</span>`).join('')}</div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`).join('')}</div>
+    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentenceMl(e))}</b><span class="en">${esc(t('savedAs'))}: ${esc(sentenceEn(e))}</span>${plotChips(e,i)}<span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span>${validateRecord(e).map(k=>`<span class="vbad">${I.warn}${esc(t('vr_'+k))}</span>`).join('')}</div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`).join('')}</div>
     ${askQ?`<div class="ask"><b>${esc(askQ)}</b><div class="opts">${opts.map(o=>`<button class="btn soft sm" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`:''}
     ${bad.length ? `<p class="vbad" role="alert">${I.warn}${esc(t('vr_fix'))}</p>` : ''}
     <div class="acts"><button class="btn" id="okSave" ${bad.length?'disabled':''}>${I.ok}${esc(t('yessave'))}</button><button class="btn ghost" id="dropAll">${esc(t('cancel'))}</button>${tts?`<button class="btn ghost" id="sayConf" aria-label="${esc(t('readaloud'))}">${I.speak}</button>`:''}</div>
@@ -2160,6 +2269,7 @@ $('#m_save').addEventListener('click', async ev=>{
   const crop = spray ? $('#m_spray_crop').value || null : (c && !(type==='purchase' && i) ? c.k : null);
   const e = {...prior,date:$('#m_date').value||iso(today()), type, crop, item: name ? (spray?name:(i&&!c)?i.en:(c?c.en:name)) : null, item_ml: name ? (spray?name:(i&&!c)?i.ml:(c?c.ml:name)) : null, field, qty:num($('#m_qty').value), unit:$('#m_unit').value||null, amount:num($('#m_amount').value), category:spray?'spray':$('#m_cat').value, labelInterval:spray?num($('#m_interval').value):null, note:prior.note||'', said:prior.said||''};
   if (type==='sale' && $('#m_unpaid').checked) e.unpaid = true; else delete e.unpaid;
+  if (e.field) autoPlot(e);
   if (!e.item && !e.amount && !e.field) { $('#m_item').focus(); return; }
   const bad = validateRecord(e);
   if (bad.length) { toast(t('vr_'+bad[0])); ({sprayItem:$('#m_item'), item:$('#m_item'), sowCrop:$('#m_item'), sprayCrop:$('#m_spray_crop'), date:$('#m_date')})[bad[0]]?.focus(); return; }
@@ -2457,6 +2567,156 @@ $('#getTips').addEventListener('click', async () => {
   }
   if (!list.length) push('Complete your farm records','കൃഷി രേഖ പൂർത്തിയാക്കുക','Add the field and planting date for each crop to get a harvest estimate.','വിളവെടുപ്പ് കണക്കാക്കാൻ പറമ്പും നട്ട തീയതിയും ചേർക്കുക.');
   S.prefs.tips = {at:iso(today()), fromRecords:true, list}; savePrefs();
+});
+
+const plotForm = p => {
+  const v = p || {areaUnit:'cent'}, today_ = iso(today());
+  const cropOpts = `<option value="">${esc(t('pl_nocrop'))}</option>` + CROPS.map(c=>`<option value="${c.k}" ${v.crop===c.k?'selected':''}>${esc(ML()?c.ml:c.en)}</option>`).join('');
+  return `<form class="card" id="plotForm" data-id="${esc(v.id||'')}" novalidate>
+    <h2>${esc(t(p?'pl_edit':'pl_add'))}</h2>
+    <div class="form" style="margin-top:16px">
+      <label><span>${esc(t('pl_name'))} *</span><input name="name" maxlength="40" required value="${esc(v.name||'')}" placeholder="${esc(t('pl_name_ph'))}"></label>
+      <label><span>${esc(t('pl_place'))}</span><input name="place" maxlength="60" value="${esc(v.place||'')}" placeholder="${esc(t('pl_place_ph'))}"></label>
+      <label><span>${esc(t('pl_area'))}</span><input name="area" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.area??'')}"></label>
+      <label><span>${esc(t('f_unit'))}</span><select name="areaUnit">${Object.keys(AREA_ACRE).map(u=>`<option value="${u}" ${v.areaUnit===u?'selected':''}>${esc(t('au_'+u))}</option>`).join('')}</select></label>
+      <label><span>${esc(t('crop'))}</span><select name="crop">${cropOpts}</select></label>
+      <label><span>${esc(t('pl_variety'))}</span><input name="variety" maxlength="40" value="${esc(v.variety||'')}" placeholder="${esc(t('pl_variety_ph'))}"></label>
+      <label><span>${esc(t('pl_plants'))}</span><input name="plants" type="number" inputmode="numeric" min="0" step="1" value="${esc(v.plants??'')}"></label>
+      <label><span>${esc(t('pl_planted'))}</span><input name="planted" type="date" max="${today_}" value="${esc(v.planted||'')}"></label>
+      <label><span>${esc(t('pl_harvestby'))}</span><input name="harvestBy" type="date" value="${esc(v.harvestBy||'')}"><small class="mute">${esc(t('pl_harvestby_note'))}</small></label>
+      <label style="grid-column:1/-1"><span>${esc(t('pl_notes'))}</span><textarea name="notes" rows="2" maxlength="500">${esc(v.notes||'')}</textarea></label>
+    </div>
+    <p class="vbad" id="plotErr" role="alert" hidden></p>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" type="submit">${esc(t('save'))}</button><button class="btn ghost" type="button" data-plot-cancel>${esc(t('cancel'))}</button></div>
+  </form>`;
+};
+
+const plotSummary = (F, p) => {
+  const f = F.fields[p.name] || {};
+  const pl = plan(F, p.name);
+  return {f, pl, stage: stageOf(pl), inn: f.inn||0, out: f.out||0, n: f.n||0, last: f.last||null, openTasks: (p.tasks||[]).filter(x=>!x.done).length};
+};
+const progressHtml = pl => pl && pl.pct!=null && !pl.done ? `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pl.pct*100)}"><i style="width:${Math.round(Math.min(1,pl.pct)*100)}%"></i></div>` : '';
+
+const plotCard = (F, p) => {
+  const s = plotSummary(F, p), c = cropOf(p.crop) || s.pl?.crop;
+  const cropTxt = c ? (ML()?c.ml:c.en) + (p.variety ? ' · '+p.variety : '') : t('pl_addcrop');
+  const bits = [areaText(p), num(s.f.sow?.qty) ? `${num(s.f.sow.qty)} ${t('pl_plants_s')}` : ''].filter(Boolean).join(' · ');
+  const when = s.pl?.ready && !s.pl.done ? `${t('g_ready')} ${fd(s.pl.ready,{day:'numeric',month:'short',year:'numeric'})}` : '';
+  return `<button class="card plotc" data-plot-open="${esc(p.id)}">
+    <div class="ph"><b>${esc(p.name)}</b><span class="pstage ${s.stage}">${esc(t(s.stage))}</span></div>
+    <div class="pc">${esc(cropTxt)}${bits?` · ${esc(bits)}`:''}</div>
+    ${progressHtml(s.pl)}
+    <div class="pm">${when?`<span>${esc(when)}</span>`:''}<span>${esc(t('out'))} ${rs(s.out)}</span>${s.inn?`<span>${esc(t('in'))} ${rs(s.inn)}</span>`:''}${s.openTasks?`<span>${s.openTasks} ${esc(t('pl_tasks_open'))}</span>`:''}</div>
+  </button>`;
+};
+
+const plotDetail = (F, p) => {
+  const s = plotSummary(F, p), pl = s.pl, c = cropOf(p.crop) || pl?.crop;
+  const recs = F.es.filter(e => plotByName(e.field)?.id===p.id);
+  const uses = {};
+  for (const e of recs) if (e.type==='use' && num(e.qty)) { const k = itemName(e)+'|'+(e.unit||''); uses[k] = (uses[k]||0) + num(e.qty); }
+  const plants = num(s.f.sow?.qty), net = s.inn - s.out;
+  const row = (k,v) => v ? `<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>` : '';
+  const facts_ = [
+    row('crop', c ? (ML()?c.ml:c.en) : t('pl_nocrop')), row('pl_variety', p.variety), row('pl_area', areaText(p)), row('pl_place', p.place),
+    row('pl_plants', plants!=null ? String(plants) : ''), row('pl_planted', s.f.sow?.date ? fd(s.f.sow.date) : ''),
+    row('pl_expected', pl?.ready && !pl.done ? `${p.harvestBy?'':'≈ '}${fd(pl.ready,{day:'numeric',month:'short',year:'numeric'})}` : ''),
+    row('pl_harvested', pl?.done ? fd(pl.f.harvest.date) : ''),
+  ].join('');
+  const tasks = (p.tasks||[]);
+  return `<div class="card">
+      <div class="ph"><button class="btn ghost sm" data-plot-back>${I.back}${esc(t('pl_all'))}</button><span class="pstage ${s.stage}">${esc(t(s.stage))}</span></div>
+      <h2 style="margin-top:12px">${esc(p.name)}</h2>
+      ${progressHtml(pl)}${pl?.pct!=null && !pl.done ? `<p class="small">${Math.round(Math.min(1,pl.pct)*100)}% · ${esc(t('pl_days').replace('{a}',pl.age).replace('{b}',pl.days))}</p>` : ''}
+      ${pl?.unknown ? `<p class="small">${esc(t('cropunknown'))}</p>` : ''}
+      <div class="pfacts">${facts_}</div>${pl?.ready && !pl.done && !p.harvestBy ? `<p class="small mute" style="margin-top:8px">≈ ${esc(t('pl_estimate_note'))}</p>` : ''}
+      ${p.notes ? `<p class="small" style="margin-top:10px">${esc(p.notes)}</p>` : ''}
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn soft sm" data-plot-edit="${esc(p.id)}">${esc(t('edit'))}</button><button class="btn ghost sm" data-plot-del="${esc(p.id)}">${esc(t('delete'))}</button></div>
+    </div>
+    <div class="card"><h2>${esc(t('n_money'))}</h2>
+      <div class="kpi" style="margin-top:10px"><div><span>${esc(t('out'))}</span><div class="num">${rs(s.out)}</div></div><div><span>${esc(t('in'))}</span><div class="num pos">${rs(s.inn)}</div></div><div><span>${esc(t('net'))}</span><div class="num ${net>=0?'pos':''}">${net<0?'−':''}${rs(Math.abs(net))}</div></div></div>
+      ${plants && s.out ? `<p class="small" style="margin-top:8px">${esc(t('pl_perplant'))}: ${rs(s.out/plants)}</p>` : ''}
+      ${net<0 && !pl?.done ? `<p class="small" style="margin-top:4px">${esc(t('net_note'))}</p>` : ''}
+      <p class="small mute" style="margin-top:4px">${esc(t('pl_money_note'))}</p>
+    </div>
+    <div class="card"><h2>${esc(t('pl_tasks'))}</h2>
+      <div style="margin-top:8px">${tasks.length ? tasks.map(x=>`<label class="task ${x.done?'done':''}"><input type="checkbox" data-task="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.text)}</span><button type="button" class="x" data-task-del="${esc(x.id)}" aria-label="${esc(t('delete'))}">${I.x}</button></label>`).join('') : `<p class="small">${esc(t('pl_tasks_none'))}</p>`}</div>
+      <form id="taskForm" class="chatin" style="margin-top:10px"><input name="text" maxlength="120" placeholder="${esc(t('pl_task_ph'))}" aria-label="${esc(t('pl_task_ph'))}"><button class="btn sm" type="submit">${esc(t('pl_task_add'))}</button></form>
+    </div>
+    ${Object.keys(uses).length ? `<div class="card"><h2>${esc(t('pl_used'))}</h2><div style="margin-top:8px">${Object.entries(uses).map(([k,q])=>{const [n,u]=k.split('|');return `<div class="srow"><span>${esc(n)}</span><b>${+q.toFixed(2)} ${esc(uName(u))}</b></div>`;}).join('')}</div></div>` : ''}
+    <div class="card"><h2>${esc(t('pl_history'))}</h2>
+      <div style="margin-top:8px">${recs.length ? recs.map(e=>`<div class="hrow"><div><b>${esc(sentence(e))}</b><span>${esc(fd(e.date))}</span></div><button class="btn soft sm" data-edit="${esc(e.id)}">${esc(t('edit'))}</button></div>`).join('') : `<p class="small">${esc(t('pl_history_none'))}</p>`}</div>
+    </div>`;
+};
+
+R.plots = F => {
+  const box = $('#plotBox'); if (!box) return;
+  const ps = plots();
+  if (S.ui.plotForm !== undefined) { box.innerHTML = plotForm(S.ui.plotForm ? plotById(S.ui.plotForm) : null); return; }
+  const open = S.ui.plot && plotById(S.ui.plot);
+  if (open) { box.innerHTML = plotDetail(F, open); return; }
+  S.ui.plot = null;
+  const known = new Set(ps.flatMap(p=>[lc(p.name), ...(p.aliases||[]).map(lc)]));
+  const loose = [...new Set(F.es.map(e=>e.field).filter(n=>n && !n.startsWith('@') && !known.has(lc(n))))];
+  const unlinked = ps.length ? F.es.filter(e=>PLOT_TYPES.includes(e.type) && !plotByName(e.field)).length : 0;
+  box.innerHTML = (ps.length ? `<div class="plotgrid">${ps.map(p=>plotCard(F,p)).join('')}</div>`
+      : `<div class="card"><div class="empty"><b>${esc(t('pl_empty_t'))}</b><span>${esc(t('pl_empty'))}</span></div></div>`)
+    + (loose.length ? `<div class="card"><p>${esc(t('pl_loose'))}: <b>${loose.map(esc).join(', ')}</b></p><button class="btn soft sm" style="margin-top:10px" data-plot-import>${esc(t('pl_import'))}</button></div>` : '')
+    + (unlinked ? `<div class="card"><p class="small">${esc(t('pl_unlinked').replace('{n}', unlinked))}</p><a class="btn ghost sm" style="margin-top:8px" href="#records">${esc(t('n_records'))}</a></div>` : '')
+    + `<div><button class="btn" data-plot-new>${I.plus||''}${esc(t('pl_add'))}</button></div>`;
+};
+
+const readPlotForm = form => { const d = Object.fromEntries(new FormData(form)); for (const k in d) d[k] = String(d[k]).trim(); return d; };
+document.addEventListener('submit', e => {
+  if (e.target.id==='plotForm') {
+    e.preventDefault();
+    const form = e.target, id = form.dataset.id, d = readPlotForm(form), old = id ? plotById(id) : null;
+    const err = plotCheck(d, plots().filter(p=>p.id!==id));
+    if (err) { const el = $('#plotErr'); el.hidden = false; el.innerHTML = `${I.warn}${esc(t(err))}`; form.querySelector(`[name=${({pl_v_name:'name',pl_v_dup:'name',pl_v_area:'area',pl_v_plants:'plants',pl_v_planted:'planted',pl_v_harvest:'harvestBy'})[err]}]`)?.focus(); return; }
+    const p = {...(old||{id:uidGen(), tasks:[], at:Date.now()}), name:d.name, place:d.place||'', area:d.area===''?null:+d.area, areaUnit:d.areaUnit, crop:cropOf(d.crop)?.k||null, variety:d.variety||'', plants:d.plants===''?null:+d.plants, planted:d.planted||null, harvestBy:d.harvestBy||null, notes:d.notes||''};
+    if (old && lc(old.name)!==lc(p.name)) p.aliases = [...new Set([...(old.aliases||[]), old.name])].filter(a=>lc(a)!==lc(p.name));
+    savePlots(old ? plots().map(x=>x.id===id?p:x) : [...plots(), p]);
+    S.ui.plotForm = undefined; S.ui.plot = p.id; render(); toast(t('saved'));
+  }
+  if (e.target.id==='taskForm') {
+    e.preventDefault();
+    const text = e.target.elements.text.value.trim(), p = plotById(S.ui.plot); if (!text || !p) return;
+    savePlots(plots().map(x=>x.id===p.id?{...x, tasks:[...(x.tasks||[]), {id:uidGen(), text:text.slice(0,120), done:false}]}:x));
+    setTimeout(()=>$('#taskForm input')?.focus(), 0);
+  }
+});
+document.addEventListener('change', e => {
+  const tk = e.target.closest('[data-task]'); if (!tk) return;
+  const p = plotById(S.ui.plot); if (!p) return;
+  savePlots(plots().map(x=>x.id===p.id?{...x, tasks:(x.tasks||[]).map(y=>y.id===tk.dataset.task?{...y, done:tk.checked}:y)}:x));
+});
+document.addEventListener('click', e => {
+  const t_ = s => e.target.closest(s);
+  let el;
+  if ((el = t_('[data-pplot]'))) {
+    const r = pending?.records?.[+el.dataset.pplot], p = plotById(el.dataset.pid); if (!r || !p) return;
+    r.field = plotByName(r.field)?.id===p.id ? null : p.name; drawPending(); return;
+  }
+  if ((el = t_('[data-plot-open]'))) { S.ui.plot = el.dataset.plotOpen; render(); scrollTo(0,0); return; }
+  if (t_('[data-plot-back]')) { S.ui.plot = null; render(); return; }
+  if (t_('[data-plot-new]')) { S.ui.plotForm = null; render(); setTimeout(()=>$('#plotForm [name=name]')?.focus(), 0); return; }
+  if ((el = t_('[data-plot-edit]'))) { S.ui.plotForm = el.dataset.plotEdit; render(); return; }
+  if (t_('[data-plot-cancel]')) { S.ui.plotForm = undefined; render(); return; }
+  if ((el = t_('[data-plot-del]'))) {
+    const p = plotById(el.dataset.plotDel); if (!p) return;
+    const before = plots();
+    savePlots(before.filter(x=>x.id!==p.id)); S.ui.plot = null; render();
+    toast(t('pl_deleted'), t('undo'), () => { savePlots(before); S.ui.plot = p.id; render(); });
+    return;
+  }
+  if ((el = t_('[data-task-del]'))) { e.preventDefault(); const p = plotById(S.ui.plot); if (p) savePlots(plots().map(x=>x.id===p.id?{...x, tasks:(x.tasks||[]).filter(y=>y.id!==el.dataset.taskDel)}:x)); return; }
+  if (t_('[data-plot-import]')) {
+    const F = facts(), known = new Set(plots().flatMap(p=>[lc(p.name), ...(p.aliases||[]).map(lc)]));
+    const names = [...new Set(F.es.map(e=>e.field).filter(n=>n && !n.startsWith('@') && !known.has(lc(n))))];
+    savePlots([...plots(), ...names.map(n=>({id:uidGen(), name:n.slice(0,40), place:'', area:null, areaUnit:'cent', crop:null, variety:'', plants:null, planted:null, harvestBy:null, notes:'', tasks:[], at:Date.now()}))]);
+    toast(`${t('saved')} · ${names.length}`); return;
+  }
 });
 
 /* events */
