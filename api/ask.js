@@ -43,6 +43,28 @@ async function askGemini(prompt, webSearch) {
   return { status: 200, body: { text, sources, ai: "gemini" } };
 }
 
+/* ---------- voice -> text (Gemini hears audio) ---------- */
+async function transcribeGemini(audio) {
+  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const body = {
+    contents: [{ role: "user", parts: [
+      { inline_data: { mime_type: audio.mime, data: audio.data } },
+      { text: "A farmer in Kerala is speaking, in Malayalam (any dialect), Manglish or English. Write down exactly what they said, in the same language: Malayalam words in Malayalam script, English words as spoken, numbers as digits. Reply with only the words said. If nothing is said, reply with nothing." },
+    ] }],
+    generationConfig: { temperature: 0, maxOutputTokens: 1024 },
+  };
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify(body),
+  });
+  if (r.status === 429) return { status: 429, body: { error: "rate_limited" } };
+  if (!r.ok) return { status: 502, body: { error: "api", status: r.status } };
+  const data = await r.json();
+  const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+  return { status: 200, body: { text } };
+}
+
 /* ---------- Claude (optional, paid API) ---------- */
 async function askClaude(prompt, webSearch) {
   const client = new Anthropic();
@@ -87,6 +109,15 @@ export default async function handler(req, res) {
   if (code && req.headers["x-access-code"] !== code) return json(res, 401, { error: "access_code" });
 
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+
+  // a voice recording to write down
+  if (body.audio) {
+    const audio = { data: String(body.audio.data || ""), mime: String(body.audio.mime || "audio/webm") };
+    if (!audio.data || audio.data.length > 3_500_000 || !/^audio\/[a-z0-9.+-]+$/.test(audio.mime)) return json(res, 400, { error: "audio" });
+    if (!process.env.GEMINI_API_KEY) return json(res, 503, { error: "no_key" });
+    try { const out = await transcribeGemini(audio); return json(res, out.status, out.body); }
+    catch (e) { return json(res, 500, { error: "server" }); }
+  }
   const prompt = String(body.prompt || "");
   const webSearch = body.webSearch === true;
   if (!prompt || prompt.length > MAX_PROMPT) return json(res, 400, { error: "prompt" });

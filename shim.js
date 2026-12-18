@@ -1,7 +1,7 @@
 /* KrishiOne outside Claude: gives the page the same claude.use(...) surface it has inside a Claude artifact.
    sample   -> our /api/ask server function (Claude API, with web search)
    tts      -> the browser's own speech synthesis
-   dictation-> null, so the page uses the browser's Malayalam speech recognition
+   dictation-> browser speech recognition, or a recording the AI writes down
    db, user -> null, so records are kept on this device */
 (function () {
   if (window.claude && window.claude.use) return;
@@ -9,11 +9,11 @@
   const getCode = () => { try { return localStorage.getItem('k1code') || ''; } catch (e) { return ''; } };
   const setCode = c => { try { localStorage.setItem('k1code', c); } catch (e) {} };
 
-  async function ask(prompt, opts) {
+  async function ask(prompt, opts, audio) {
     for (let attempt = 0; attempt < 2; attempt++) {
       let r;
       try {
-        r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': getCode() }, body: JSON.stringify({ prompt, webSearch: !!(opts && opts.webSearch) }) });
+        r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': getCode() }, body: JSON.stringify(audio ? { audio } : { prompt, webSearch: !!(opts && opts.webSearch) }) });
       } catch (e) { throw { code: 'offline' }; }
       if (r.status === 401) {
         const c = window.prompt('KrishiOne access code / ആക്സസ് കോഡ്');
@@ -58,7 +58,80 @@
   } : null;
   if (synth) synth.getVoices(); // starts loading the voice list
 
-  const caps = { sample, tts };
+  /* ---- mic that works in every browser ----
+     1) the browser's own speech recognition (instant, live text), in Malayalam;
+     2) if that is missing or fails (Brave, Firefox, iPhone, "network" errors),
+        record the voice and let the AI write it down. */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const getFlag = () => { try { return localStorage.getItem('k1rec') === '1'; } catch (e) { return false; } };
+  const setFlag = () => { try { localStorage.setItem('k1rec', '1'); } catch (e) {} };
+  const ml = () => document.documentElement.lang !== 'en';
+  const toB64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
+
+  function makeDictation() {
+    const cb = { p() {}, f() {}, s() {} };
+    let useRec = !SR || getFlag(), rec = null, mr = null, stream = null, chunks = [], timer = 0, srFail = false;
+
+    async function startRecorder() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) throw { code: 'not_granted' };
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (e) { throw { code: 'not_granted' }; }
+      const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+      mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined); chunks = [];
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = async () => {
+        clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
+        const mime = (mr.mimeType || type || 'audio/webm').split(';')[0];
+        const blob = new Blob(chunks, { type: mime });
+        if (blob.size < 1200) { cb.s({ state: 'idle', reason: 'stopped' }); return; }
+        cb.p({ text: ml() ? 'എഴുതുന്നു…' : 'Writing it down…' });
+        try {
+          const d = await ask('', {}, { data: await toB64(blob), mime });
+          cb.p({ text: '' });
+          const text = (d.text || '').trim();
+          if (text) cb.f({ text });
+          cb.s({ state: 'idle', reason: 'stopped' });
+        } catch (e) {
+          cb.p({ text: e && e.code === 'rate_limited' ? (ml() ? 'ഇന്നത്തെ സൗജന്യ പരിധി കഴിഞ്ഞു. ടൈപ്പ് ചെയ്യുക.' : 'Free limit reached for now. Please type.') : (ml() ? 'കേൾക്കാനായില്ല. വീണ്ടും പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.' : 'Could not catch that. Say it again or type.') });
+          cb.s({ state: 'idle', reason: 'error' });
+        }
+      };
+      mr.start(1000);
+      timer = setTimeout(() => { if (mr && mr.state === 'recording') mr.stop(); }, 60000);
+      cb.s({ state: 'listening' });
+    }
+
+    function startSR() {
+      return new Promise((res, rej) => {
+        rec = new SR(); rec.lang = ml() ? 'ml-IN' : 'en-IN'; rec.interimResults = true; rec.continuous = true;
+        let started = false, err = null; srFail = false;
+        rec.onstart = () => { started = true; cb.s({ state: 'listening' }); res(); };
+        rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) cb.f({ text: r[0].transcript.trim() }); else interim += r[0].transcript; } cb.p({ text: interim }); };
+        rec.onerror = e => {
+          if (e.error === 'not-allowed') err = 'not_granted';
+          else if (e.error === 'no-speech' || e.error === 'aborted') err = null;
+          else { srFail = true; } // network, service-not-allowed, language-not-supported, audio-capture...
+          if (!started) { if (srFail) { useRec = true; setFlag(); startRecorder().then(res, rej); } else if (err) rej({ code: err }); }
+        };
+        rec.onend = () => {
+          cb.p({ text: '' });
+          if (started && srFail) { useRec = true; setFlag(); startRecorder().then(() => cb.p({ text: ml() ? 'ദയവായി ഒന്നുകൂടി പറയൂ…' : 'Please say it once more…' }), () => cb.s({ state: 'idle', reason: 'error' })); return; }
+          if (started) cb.s({ state: 'idle', reason: 'stopped' });
+        };
+        try { rec.start(); } catch (e) { useRec = true; setFlag(); startRecorder().then(res, rej); }
+      });
+    }
+
+    return {
+      web: true, site: true,
+      start() { return useRec ? startRecorder() : startSR(); },
+      stop() { try { if (mr && mr.state === 'recording') mr.stop(); else if (rec) rec.stop(); } catch (e) {} return Promise.resolve(); },
+      onPartial(f) { cb.p = f; }, onFinal(f) { cb.f = f; }, onState(f) { cb.s = f; }
+    };
+  }
+  const canMic = !!(SR || (navigator.mediaDevices && window.MediaRecorder));
+
+  const caps = { sample, tts, dictation: canMic ? makeDictation() : null };
   window.claude = { use: name => new Promise(r => setTimeout(() => r(caps[name] || null), 0)) };
 
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

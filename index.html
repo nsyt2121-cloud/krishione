@@ -818,6 +818,7 @@ const W = {
   mic_reply:['Say “yes” to save, “no” to cancel, or say what to change','“ശരി” എന്നാൽ സേവ്, “വേണ്ട” എന്നാൽ റദ്ദ്, അല്ലെങ്കിൽ തിരുത്ത് പറയുക'],
   kbhint:['Mic not working here? Open this page’s link in Chrome, or use the mic on your phone keyboard (Gboard, Malayalam; works even without internet), then tap Send.','മൈക്ക് പ്രവർത്തിക്കുന്നില്ലെങ്കിൽ ഈ ലിങ്ക് Chrome-ൽ തുറക്കുക, അല്ലെങ്കിൽ ഫോൺ കീബോർഡിലെ മൈക്ക് ഉപയോഗിക്കുക (Gboard, മലയാളം; ഇന്റർനെറ്റ് ഇല്ലാതെയും). എന്നിട്ട് “അയക്കുക” തൊടുക.'],
   nomic:['The mic cannot open inside this app. Open this page’s link in Chrome (Android phone or computer) and the mic will work right here. Until then you can type, or use your keyboard mic.','ഈ ആപ്പിനുള്ളിൽ മൈക്ക് തുറക്കാനാവില്ല. ഈ പേജിന്റെ ലിങ്ക് Chrome-ൽ (ആൻഡ്രോയിഡ് ഫോണിലോ കമ്പ്യൂട്ടറിലോ) തുറന്നാൽ ഇവിടെ തന്നെ മൈക്ക് പ്രവർത്തിക്കും. അതുവരെ ടൈപ്പ് ചെയ്യാം, അല്ലെങ്കിൽ കീബോർഡ് മൈക്ക് ഉപയോഗിക്കാം.'],
+  micdenied:['The microphone is blocked. Tap the lock or settings icon next to the address, set Microphone to Allow, then tap the mic again.','മൈക്രോഫോൺ തടഞ്ഞിരിക്കുന്നു. വിലാസത്തിന് അടുത്തുള്ള പൂട്ട് / സെറ്റിങ്സ് ഐക്കൺ തൊട്ട് Microphone “Allow” ആക്കുക, എന്നിട്ട് വീണ്ടും മൈക്ക് തൊടുക.'],
   micnet:['Speaking needs internet. Type it, and it will be understood on the phone or kept until you are online.','സംസാരിക്കാൻ ഇന്റർനെറ്റ് വേണം. ടൈപ്പ് ചെയ്യുക; ഫോണിൽ തന്നെ മനസ്സിലാക്കും, അല്ലെങ്കിൽ ഇന്റർനെറ്റ് വരും വരെ സൂക്ഷിക്കും.'],
   ex:['Try:','ഉദാഹരണം:'],
   m_title:['Add a record','രേഖ ചേർക്കുക'], f_date:['Date','തീയതി'], f_type:['What happened','എന്തു ചെയ്തു'], f_item:['Item or crop','സാധനം / വിള'], f_field:['Field','കണ്ടം / പറമ്പ്'], f_qty:['Quantity','അളവ്'], f_unit:['Unit','യൂണിറ്റ്'], f_amount:['Money (₹)','തുക (₹)'], f_cat:['Money type','ചെലവിന്റെ തരം'],
@@ -1558,7 +1559,8 @@ const startMic = () => {
   tts?.stop?.();
   $('#note').value = ''; fromVoice = true;
   dict.start().catch(err => {
-    if (err?.code==='not_granted') { if (dict?.web) dict = null; else { dict = webSpeech(); if (dict) wireDict(dict); } setMic('idle'); noMic('nomic'); }
+    if (err?.code==='not_granted' && dict?.site) { setMic('idle'); noMic('micdenied'); }
+    else if (err?.code==='not_granted') { if (dict?.web) dict = null; else { dict = webSpeech(); if (dict) wireDict(dict); } setMic('idle'); noMic('nomic'); }
     else if (err?.code==='network') { setMic('idle'); noMic('micnet'); }
   });
 };
