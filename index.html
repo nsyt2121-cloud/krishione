@@ -338,6 +338,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .days div.wet svg{color:#3f7fae}
 .days div.go{box-shadow:inset 0 0 0 2px var(--gold)}
 @media(max-width:600px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.days div i{font-style:normal;font-size:11.5px;color:var(--mute)}
+.psw{position:relative}
+.psug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px -14px rgba(0,0,0,.35);overflow:hidden}
+.psug:empty{display:none}
+.psug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 14px;font:inherit;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}
+.psug button:first-child{border-top:0}.psug button:hover,.psug button:focus{background:var(--soft)}
+.psug small{color:var(--mute);margin-left:6px}
+.verdict{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px;font-weight:600;margin:12px 0 6px}
+.verdict.good{background:color-mix(in srgb,var(--leaf) 28%,var(--card));color:var(--green)}
+.verdict.care{background:color-mix(in srgb,var(--gold) 30%,var(--card))}
+.verdict.wait{background:color-mix(in srgb,#d0603f 22%,var(--card))}
+.why2{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.why2 li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.why2 li b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--soft)}
+.why2 li.bad b{background:color-mix(in srgb,#d0603f 22%,var(--card))}
+.advai{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);line-height:1.55}
 .plan{background:var(--green);color:#f3f8ec;border-radius:20px;padding:clamp(20px,3vw,30px)}
 .plan .k{font-size:14px;color:#cfe3c2}
 .plan h2{color:#fff;font-size:clamp(22px,2.6vw,28px);margin-top:6px;line-height:1.3}
@@ -733,12 +749,15 @@ button,a,input,select,textarea{touch-action:manipulation}
         <div class="stk">
           <div class="card">
             <div class="mhead">
-              <label class="small"><span data-t="place"></span><input id="place" class="fsel"></label>
+              <label class="small psw"><span data-t="place"></span><input id="place" class="fsel" autocomplete="off" data-tp="place_ph"><div id="placeSug" class="psug" role="listbox"></div></label>
               <button class="btn" id="getWx" data-t="getwx"></button>
             </div>
             <div class="days" id="days"></div>
             <div class="src" id="wsrc"></div>
           </div>
+          <div class="card" id="plantCard"><h2 data-t="plant_h"></h2><p data-t="plant_p"></p>
+            <div class="mhead"><label class="small"><span data-t="crop"></span><select id="plantCrop" class="fsel"></select></label><button class="btn" id="plantGo" data-t="plant_go"></button></div>
+            <div id="plantOut"></div></div>
           <div class="card"><h2 data-t="safety"></h2><p data-t="safety_p"></p><div id="safe" style="margin-top:8px"></div></div>
         </div>
       </section>
@@ -849,7 +868,11 @@ const W = {
   offlineGuess:['Understood on this phone (no internet). Please check.','ഇന്റർനെറ്റ് ഇല്ലാതെ ഈ ഫോണിൽ മനസ്സിലാക്കിയത്. ഒന്ന് നോക്കുക.'],
   readaloud:['Read aloud','ഉറക്കെ വായിക്കുക'], answer:['Answer','മറുപടി'],
   aifail:['Could not understand that. Say it again a little differently, or fill the form.','മനസ്സിലായില്ല. കുറച്ചു മാറ്റി വീണ്ടും പറയുക, അല്ലെങ്കിൽ ഫോം വഴി ചേർക്കുക.'],
-  busy:['Too many requests. Wait a minute and try again.','വളരെയധികം അഭ്യർത്ഥനകൾ. ഒരു മിനിറ്റ് കഴിഞ്ഞ് ശ്രമിക്കുക.'],
+  busy:['The free AI is busy right now. Your notes still save; try this search again in a minute.','സൗജന്യ AI ഇപ്പോൾ തിരക്കിലാണ്. കുറിപ്പുകൾ സാധാരണ പോലെ സേവ് ചെയ്യാം; ഈ തിരയൽ ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും നോക്കൂ.'],
+  place_ph:['Type a place: Kollam, Thrissur…','സ്ഥലം ടൈപ്പ് ചെയ്യൂ: കൊല്ലം, തൃശ്ശൂർ…'], noplace:['Place not found. Try the town or district name.','സ്ഥലം കണ്ടില്ല. പട്ടണത്തിന്റെയോ ജില്ലയുടെയോ പേര് നോക്കൂ.'],
+  wxfree:['Forecast from Open-Meteo (free, updated hourly)','Open-Meteo-ൽ നിന്നുള്ള പ്രവചനം (സൗജന്യം, മണിക്കൂർ തോറും പുതുക്കുന്നു)'],
+  plant_h:['Is now a good time to plant?','ഇപ്പോൾ നടാൻ പറ്റിയ സമയമാണോ?'], plant_p:['Checks the season, the next 16 days of weather at your place, and market prices.','കൃഷിക്കാലം, നിങ്ങളുടെ സ്ഥലത്തെ അടുത്ത 16 ദിവസത്തെ കാലാവസ്ഥ, ചന്ത വില എന്നിവ നോക്കി പറയും.'],
+  plant_go:['Check','നോക്കൂ'], plant_ai:['Ask the AI for more detail','AI-യോട് വിശദമായി ചോദിക്കൂ'],
   queued:['No internet. Your note is kept safely and will be understood when the internet is back.','ഇന്റർനെറ്റ് ഇല്ല. കുറിപ്പ് സൂക്ഷിച്ചിട്ടുണ്ട്; ഇന്റർനെറ്റ് വരുമ്പോൾ മനസ്സിലാക്കും.'],
   q_title:['Notes waiting for internet','ഇന്റർനെറ്റിനായി കാത്തിരിക്കുന്ന കുറിപ്പുകൾ'], q_text:['These were said without internet. Check each one when you are online.','ഇന്റർനെറ്റ് ഇല്ലാത്തപ്പോൾ പറഞ്ഞവ. ഓൺലൈൻ ആകുമ്പോൾ ഓരോന്നും നോക്കുക.'], check:['Check','നോക്കുക'],
   offline:['Offline · notes are kept','ഓഫ്‌ലൈൻ · കുറിപ്പുകൾ സൂക്ഷിക്കും'], pendingSync:['waiting to upload','അപ്‌ലോഡ് കാത്തിരിക്കുന്നു'],
@@ -1356,11 +1379,13 @@ R.harvest = F => {
 };
 R.weather = F => {
   const pl = $('#place'); if (document.activeElement !== pl) pl.value = S.prefs.place || '';
+  if (wxStale() && online() && !wxBusy) getForecast().catch(()=>{});
+  const pc = $('#plantCrop'); if (!pc.options.length || pc.dataset.lang !== S.prefs.lang) { const cur = pc.value || 'tapioca'; pc.innerHTML = CROPS.map(c=>`<option value="${c.k}">${esc(ML()?c.ml:c.en)}</option>`).join(''); pc.value = cur; pc.dataset.lang = S.prefs.lang; }
   const ds = fc(), good = new Set();
   for (const n in F.fields) { const p = plan(F,n); if (p && p.inForecast) good.add(iso(p.when)); }
-  $('#days').innerHTML = ds.length ? ds.slice(0,7).map(d=>{const r=num(d.rain)||0, ic = r>=60?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${r>=60?'wet':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${esc(r)}%</span></div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('none'))}</div>`;
+  $('#days').innerHTML = ds.length ? ds.slice(0,14).map(d=>{const r=num(d.rain)||0, ic = (d.sky==='rain'||r>=60)?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${(d.sky==='rain'||r>=60)?'wet':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${esc(r)}%</span>${d.mm!=null?`<i>${esc(d.mm)} mm</i>`:''}</div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('none'))}</div>`;
   const f = S.prefs.forecast, src = f?.sources || [];
-  $('#wsrc').innerHTML = f ? `${f.sample?esc(t('samplenote')):esc(fd(f.at))} · ${esc(f.place||'')}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}` : '';
+  $('#wsrc').innerHTML = f ? `${f.sample?esc(t('samplenote')):f.free?esc(t('wxfree')):esc(fd(f.at))} · ${esc(f.place||'')}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}` : '';
   const rows = Object.values(F.fields).filter(f=>f.spray && !f.harvest).map(f=>{const sd = addDays(parse(f.spray.date), num(S.prefs.wait) ?? 10), ok = sd<=today(); return row('shield', esc(fieldName(f.name)), `${esc(t('sprayed_on'))} ${esc(fd(f.spray.date))}`, `<span class="pill ${ok?'':'gold'}">${esc(ok?t('safe_now'):t('safe_from')+' '+fd(sd,{day:'numeric',month:'short'}))}</span>`);});
   $('#safe').innerHTML = rows.length ? rows.join('') : `<div class="empty">${esc(t('none'))}</div>`;
 };
@@ -1466,6 +1491,7 @@ const savePending = async () => {
   toast(`${t('saved')} · ${n}`); burst($('#send')); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
 };
 const runUnderstand = async (text, extra='') => {
+  if (!extra) { const ak = adviceQuery(text); if (ak) { pending = null; await showAdvice(ak, $('#result')); return; } }
   // quick path: a short, complete note is understood on the phone at once, no waiting for the AI
   if (!extra) { const q = localParse(text); if (q && (q.item || q.crop) && (q.qty != null || q.amount != null) && tokenize(text).length <= 10) { q.offline = false; pending = {text, records:[q], offline:false}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; } }
   thinking(); let failed = false, busyErr = false;
@@ -1630,6 +1656,118 @@ const wireDict = d => {
     });
 };
 
+/* ---------- free weather: Open-Meteo (no key, no AI limit) ---------- */
+const OM_GEO = 'https://geocoding-api.open-meteo.com/v1/search', OM_FC = 'https://api.open-meteo.com/v1/forecast';
+const PLACE_ML = {'തിരുവനന്തപുരം':'Thiruvananthapuram','കൊല്ലം':'Kollam','പത്തനംതിട്ട':'Pathanamthitta','ആലപ്പുഴ':'Alappuzha','കോട്ടയം':'Kottayam','ഇടുക്കി':'Idukki','എറണാകുളം':'Ernakulam','കൊച്ചി':'Kochi','തൃശ്ശൂർ':'Thrissur','തൃശൂർ':'Thrissur','പാലക്കാട്':'Palakkad','മലപ്പുറം':'Malappuram','കോഴിക്കോട്':'Kozhikode','വയനാട്':'Kalpetta','കല്പറ്റ':'Kalpetta','കണ്ണൂർ':'Kannur','കാസർഗോഡ്':'Kasaragod','കാസർകോട്':'Kasaragod','കുന്നംകുളം':'Kunnamkulam','ചങ്ങനാശ്ശേരി':'Changanassery','കായംകുളം':'Kayamkulam','കരുനാഗപ്പള്ളി':'Karunagappalli','കൊട്ടാരക്കര':'Kottarakkara','പുനലൂർ':'Punalur','അടൂർ':'Adoor','തിരുവല്ല':'Thiruvalla','പാല':'Pala','തൊടുപുഴ':'Thodupuzha','മൂവാറ്റുപുഴ':'Muvattupuzha','ആലുവ':'Aluva','പെരുമ്പാവൂർ':'Perumbavoor','ചാലക്കുടി':'Chalakudy','ഇരിങ്ങാലക്കുട':'Irinjalakuda','ഗുരുവായൂർ':'Guruvayur','ഒറ്റപ്പാലം':'Ottappalam','മണ്ണാർക്കാട്':'Mannarkkad','പെരിന്തൽമണ്ണ':'Perinthalmanna','തിരൂർ':'Tirur','മഞ്ചേരി':'Manjeri','വടകര':'Vatakara','തലശ്ശേരി':'Thalassery','പയ്യന്നൂർ':'Payyanur','കാഞ്ഞങ്ങാട്':'Kanhangad','നെയ്യാറ്റിൻകര':'Neyyattinkara','ആറ്റിങ്ങൽ':'Attingal','വർക്കല':'Varkala','ചേർത്തല':'Cherthala','കുട്ടനാട്':'Kuttanad','മാവേലിക്കര':'Mavelikkara','ഹരിപ്പാട്':'Haripad','സുൽത്താൻ ബത്തേരി':'Sultan Bathery','മാനന്തവാടി':'Mananthavady','നിലമ്പൂർ':'Nilambur','കട്ടപ്പന':'Kattappana','മൂന്നാർ':'Munnar','കുമളി':'Kumily'};
+const placeQ = q => { q = String(q||'').split(',')[0].trim(); for (const k in PLACE_ML) if (q.startsWith(k) || k.startsWith(q) && q.length >= 2) return PLACE_ML[k]; return q; };
+const geoSearch = async q => {
+  const name = placeQ(q); if (name.length < 2) return [];
+  const r = await fetch(`${OM_GEO}?name=${encodeURIComponent(name)}&count=10&language=en&format=json&countryCode=IN`); if (!r.ok) throw {code:'geo'};
+  const j = await r.json();
+  return (j.results||[]).map(x=>({name:x.name, admin:x.admin1||'', dist:x.admin2||'', lat:x.latitude, lon:x.longitude})).sort((a,b)=>(b.admin==='Kerala')-(a.admin==='Kerala')).slice(0,6);
+};
+const skyOf = c => c==null ? 'cloud' : c<=1 ? 'sun' : c<=48 ? 'cloud' : 'rain';
+let wxBusy = null;
+const getForecast = async () => {
+  if (wxBusy) return wxBusy;
+  wxBusy = (async () => {
+    let g = S.prefs.placeGeo;
+    if (!g) { const res = await geoSearch(S.prefs.place || 'Thrissur'); if (!res.length) throw {code:'noplace'}; g = res[0]; S.prefs.placeGeo = g; S.prefs.place = `${g.name}, ${g.admin}`; }
+    const r = await fetch(`${OM_FC}?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=16`);
+    if (!r.ok) throw {code:'wx'};
+    const d = (await r.json()).daily;
+    const days = d.time.map((date,i)=>{ const mm = +(d.precipitation_sum?.[i]||0); const pr = d.precipitation_probability_max?.[i]; return {date, rain: Math.round(pr ?? (mm>=2?70:mm>0?35:5)), mm:+mm.toFixed(1), max:d.temperature_2m_max?.[i], min:d.temperature_2m_min?.[i], sky: mm>=2 ? 'rain' : skyOf(d.weather_code?.[i])}; });
+    S.prefs.forecast = {at: iso(today()), ts: Date.now(), place: S.prefs.place, free:true, days, sources:[{url:'https://open-meteo.com/', title:'Open-Meteo'}]};
+    savePrefs();
+    return S.prefs.forecast;
+  })();
+  try { return await wxBusy; } finally { wxBusy = null; }
+};
+const wxStale = () => { const f = S.prefs.forecast; return !f || f.sample || !f.free || !f.ts || Date.now() - f.ts > 3*3600e3 || f.place !== S.prefs.place; };
+const ensureForecast = async () => { if (wxStale() && online()) { try { await getForecast(); } catch(e) {} } return fc(); };
+
+/* place box: suggestions as you type */
+let sugT = 0, sugList = [];
+$('#place').addEventListener('input', e => {
+  S.prefs.placeGeo = null; clearTimeout(sugT); const q = e.target.value;
+  sugT = setTimeout(async () => {
+    try { sugList = await geoSearch(q); } catch(err) { sugList = []; }
+    $('#placeSug').innerHTML = sugList.map((g,i)=>`<button type="button" data-geo="${i}">${esc(g.name)}<small>${esc([g.dist,g.admin].filter(Boolean).join(', '))}</small></button>`).join('');
+  }, 280);
+});
+$('#place').addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); const b = $('#placeSug [data-geo]'); if (b) b.click(); else $('#getWx').click(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-geo]');
+  if (b) { const g = sugList[+b.dataset.geo]; S.prefs.placeGeo = g; S.prefs.place = `${g.name}, ${g.admin}`; $('#place').value = S.prefs.place; $('#placeSug').innerHTML = ''; savePrefs(false); $('#getWx').click(); return; }
+  if (!e.target.closest('.psw')) $('#placeSug').innerHTML = '';
+});
+
+/* ---------- planting advice: season + forecast + prices ---------- */
+const SEASON = { // good planting months in Kerala (1-12), rainfed unless noted; general guidance
+  tapioca:[4,5,9,10], banana:[8,9,12,1], paddy:[4,5,9,10,12,1], ginger:[4,5], turmeric:[4,5], yam:[2,3,4], colocasia:[4,5,6],
+  urad:[9,10,12,1,2], cowpea:[9,10,11,12,1,2,3], okra:[9,10,11,1,2,3], bittergourd:[9,10,11,1,2], snakegourd:[9,10,11,1,2],
+  amaranth:[9,10,11,12,1,2,3], chilli:[5,6,9,10], cucumber:[9,10,11,12,1,2], pumpkin:[9,10,11,12,1], ashgourd:[9,10,11,12,1],
+  coconut:[5,6,9], arecanut:[5,6], pepper:[6,7], rubber:[6,7], cashew:[6,7]
+};
+const WETLOVER = new Set(['paddy']);                       // standing water is fine
+const CUTTING = new Set(['tapioca','banana','yam','colocasia','ginger','turmeric']); // rot in waterlogged soil
+const monthName = m => new Date(2026, m-1, 1).toLocaleDateString(loc(), {month:'long'});
+const monthsText = ms => ms.map(monthName).join(', ');
+const plantAdvice = (ck, days) => {
+  const c = cropOf(ck), ml = ML(), reasons = []; let score = 0;
+  const m = today().getMonth()+1, nm = m%12+1, win = SEASON[c.k] || [];
+  if (win.includes(m)) { score += 2; reasons.push(['ok', ml?`${c.ml}: ${monthName(m)} നടാൻ പറ്റിയ മാസമാണ് (നല്ല മാസങ്ങൾ: ${monthsText(win)}).`:`${monthName(m)} is a usual planting month for ${c.en} in Kerala (good months: ${monthsText(win)}).`]); }
+  else if (win.includes(nm)) { score += 1; reasons.push(['warn', ml?`നല്ല സമയം അടുത്ത മാസം (${monthName(nm)}) തുടങ്ങും. ഇപ്പോൾ നടുന്നെങ്കിൽ നനയ്ക്കണം.`:`The usual window starts next month (${monthName(nm)}). Planting now needs watering.`]); }
+  else if (win.length) { score -= 1; reasons.push(['bad', ml?`${c.ml}: ഇപ്പോൾ സാധാരണ നടീൽ സമയമല്ല. നല്ല മാസങ്ങൾ: ${monthsText(win)}.`:`This is not the usual planting time for ${c.en}. Good months: ${monthsText(win)}.`]); }
+  const d14 = days.slice(0,14), tot = d14.reduce((a,d)=>a+(num(d.mm)||0),0), heavy = d14.filter(d=>(num(d.mm)||0)>=25).length, wet = d14.filter(d=>(num(d.mm)||0)>=2).length, hot = d14.filter(d=>num(d.max)>=35).length;
+  if (d14.length) {
+    const wsum = ml?`അടുത്ത ${d14.length} ദിവസം: ആകെ ${Math.round(tot)} mm മഴ, ${wet} മഴദിവസം${heavy?`, ${heavy} കനത്ത മഴ`:''}.`:`Next ${d14.length} days: about ${Math.round(tot)} mm rain, ${wet} rainy days${heavy?`, ${heavy} heavy`:''}.`;
+    if (heavy >= 3 && !WETLOVER.has(c.k)) { score -= 1; reasons.push(['bad', wsum + (ml?` വെള്ളം കെട്ടിയാൽ ${CUTTING.has(c.k)?'കമ്പ്/കന്ന് ചീയാം':'തൈ നശിക്കാം'}. മഴ കുറയുന്നതുവരെ കാത്തിരിക്കുക, അല്ലെങ്കിൽ ഉയർന്ന വാരം/കൂന എടുത്ത് നടുക.`:` Waterlogging can rot ${CUTTING.has(c.k)?'cuttings and suckers':'young plants'}. Wait for a drier spell or plant on raised mounds.`)]); }
+    else if (tot < 10 && !WETLOVER.has(c.k)) { reasons.push(['warn', wsum + (ml?' മഴ കുറവാണ്: നട്ടശേഷം ആദ്യ 2–3 ആഴ്ച പതിവായി നനയ്ക്കണം.':' Little rain: water regularly for the first 2–3 weeks after planting.')]); }
+    else if (tot < 10 && WETLOVER.has(c.k)) { score -= 1; reasons.push(['bad', wsum + (ml?' നെല്ലിന് വെള്ളം വേണം; ജലസേചനം ഉറപ്പാക്കുക.':' Paddy needs water; make sure of irrigation.')]); }
+    else { score += 1; reasons.push(['ok', wsum + (ml?' മണ്ണിൽ ഈർപ്പം ഉണ്ടാകും, നടാൻ നല്ലത്.':' Soil will stay moist, good for planting.')]); }
+    if (hot >= 5) reasons.push(['warn', ml?`${hot} ദിവസം 35°C-ന് മുകളിൽ ചൂട്. പുതയിടുക, വൈകുന്നേരം നടുക.`:`${hot} days above 35°C. Mulch and plant in the evening.`]);
+  } else reasons.push(['warn', ml?'കാലാവസ്ഥാ പ്രവചനം കിട്ടിയില്ല; സ്ഥലം കൊടുത്ത് വീണ്ടും നോക്കൂ.':'No forecast yet; set your place and check again.']);
+  if (c.days) { const h = addDays(today(), c.days); reasons.push(['info', ml?`ഇന്ന് നട്ടാൽ വിളവെടുപ്പ് ഏകദേശം ${fd(h,{month:'long',year:'numeric'})}.`:`Planted today, harvest is around ${fd(h,{month:'long',year:'numeric'})}.`]); }
+  const ps = S.prefs.markets.map(x=>({n:x.n, p:num(x.prices?.[c.k])})).filter(x=>x.p);
+  if (ps.length) { const b = ps.sort((a,b)=>b.p-a.p)[0]; reasons.push(['info', ml?`ഇന്നത്തെ മികച്ച വില: ${b.n} ${rs(b.p)} / ${uName(c.unit)}. വിളവെടുക്കുമ്പോഴത്തെ വില മാറാം.`:`Best price today: ${b.n} ${rs(b.p)} per ${uName(c.unit)}. The price at harvest can differ.`]); }
+  else reasons.push(['info', ml?`${c.ml}: ചന്ത വില ഇതുവരെ ചേർത്തിട്ടില്ല. ചന്ത വില പേജിൽ "ഇന്നത്തെ വില തിരയുക" തൊടുക.`:`No ${c.en} market price yet. Use "Get today's prices" on the Market page.`]);
+  const v = score >= 3 ? 'good' : score >= 1 ? 'care' : 'wait';
+  return {c, v, reasons, tot, heavy, wet};
+};
+const VLABEL = {good:['Good time to plant','നടാൻ നല്ല സമയം'], care:['Possible, with care','നടാം, ശ്രദ്ധിച്ചാൽ'], wait:['Better to wait','കാത്തിരിക്കുന്നതാണ് നല്ലത്']};
+const adviceHtml = A => `<span class="verdict ${A.v}">${esc(VLABEL[A.v][ML()?1:0])} · ${esc(ML()?A.c.ml:A.c.en)}</span>
+  <ul class="why2">${A.reasons.map(([k,txt])=>`<li class="${k}"><b>${k==='ok'?'✓':k==='bad'?'!':k==='warn'?'~':'i'}</b><span>${esc(txt)}</span></li>`).join('')}</ul>
+  <p class="src">${esc(S.prefs.forecast?.place||'')} · ${esc(t('wxfree'))}</p>
+  ${sample?`<div class="acts"><button class="btn soft sm" data-advai="${A.c.k}">${esc(t('plant_ai'))}</button></div><div class="advai" hidden></div>`:''}`;
+const showAdvice = async (ck, target) => {
+  const box = target || $('#plantOut'); box.innerHTML = `<p class="mute dots">${esc(t('understanding'))}</p>`;
+  const days = await ensureForecast();
+  const A = plantAdvice(ck, days); box.innerHTML = adviceHtml(A);
+  if (box.id === 'result') box.innerHTML = `<div class="result">${adviceHtml(A)}</div>`;
+  if (fromVoice) speak(`${VLABEL[A.v][ML()?1:0]}. ${A.reasons.slice(0,2).map(r=>r[1]).join(' ')}`);
+  return A;
+};
+// "ഇപ്പോൾ കപ്പ നടുന്നത് നല്ലതാണോ?" → planting advice
+const PLANTQ = /(നട|നടു|നടാ|നടണ|നടട്ട|നട്ടാൽ|വിതയ്ക്ക|വിതക്ക|കൃഷി ചെയ്യ|കൃഷിയിറക്ക|plant|sow|nada|nadan|nattal|krishi)/i;
+const ASKQ = /(\?|ആണോ|ാമോ|ോ$|മോ |പറ്റുമോ|നല്ലത്|നല്ല സമയ|സമയമാണോ|should|good time|can i|is it|when to|എപ്പോൾ|എന്ന്|ശരിയാണോ|ലാഭമാണോ)/i;
+const adviceQuery = text => { const s = lc(text); if (!PLANTQ.test(s) || !ASKQ.test(s)) return null; const c = findBest(CROPS, s); return c ? c.k : null; };
+$('#plantGo').addEventListener('click', () => showAdvice($('#plantCrop').value));
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-advai]'); if (!b) return;
+  const out = b.closest('.acts').nextElementSibling, c = cropOf(b.dataset.advai), A = plantAdvice(c.k, fc());
+  b.disabled = true; out.hidden = false; out.innerHTML = `<span class="dots">${esc(t('searching'))}</span>`;
+  try {
+    const v = await sJson(`A small farmer in ${S.prefs.place || 'Kerala'} asks: should I plant ${c.en} (${c.ml}) now? Today is ${iso(today())}.
+Facts already worked out: ${A.reasons.map(r=>r[1]).join(' | ')}
+16-day forecast (date: mm rain): ${fc().map(d=>d.date.slice(5)+':'+d.mm).join(', ')}.
+Search for this season's ${c.en} price trend in Kerala and any planting advice from Kerala Agricultural University. Then give a short, practical answer: plant now or wait, why, and 2-3 things to do. Reply with JSON only: {"answer_ml":"4-6 short sentences in simple Malayalam","answer_en":"the same in English","sources":[{"title":string,"url":string}]}`, {webSearch:true});
+    const ans = ML() ? (v?.answer_ml || v?.answer_en) : (v?.answer_en || v?.answer_ml);
+    out.innerHTML = `${esc(ans||t('aifail'))}${srcs(v?.sources).map(x=>` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}`;
+  } catch(err) { out.textContent = errMsg(err); }
+  b.disabled = false;
+});
+
 /* web search: prices, forecast; tips from records */
 const busyBtn = (b, on) => { b.disabled = on; if (on) { b.dataset.l = b.textContent; b.innerHTML = `<span class="dots">${esc(t('searching'))}</span>`; } else b.textContent = b.dataset.l || b.textContent; };
 const srcs = v => (Array.isArray(v) ? v : []).filter(s=>s && /^https:\/\//.test(s.url||'')).slice(0,4).map(s=>({url:String(s.url), title:String(s.title||'').slice(0,80)}));
@@ -1651,8 +1789,11 @@ $('#getPrices').addEventListener('click', async e => {
   busyBtn(b, false);
 });
 $('#getWx').addEventListener('click', async e => {
-  const b = e.currentTarget; if (!sample || !canSearch || !online()) { toast(t('nonet')); return; }
+  const b = e.currentTarget; if (!online()) { toast(t('nonet')); return; }
   busyBtn(b, true);
+  try { await getForecast(); busyBtn(b, false); return; }
+  catch(err) { if (err?.code === 'noplace') { toast(t('noplace')); busyBtn(b, false); return; } }
+  if (!sample || !canSearch) { toast(t('nonet')); busyBtn(b, false); return; }
   try {
     const place = (S.prefs.place || 'Thrissur, Kerala').slice(0,80);
     const v = await sJson(`Find the daily weather forecast for ${place}, India for the 7 days starting ${iso(today())}. Reply with JSON only: {"days":[{"date":"YYYY-MM-DD","rain":chance of rain 0-100,"max":max temperature in C,"sky":"sun"|"cloud"|"rain"}],"sources":[{"title":string,"url":string}]}`, {webSearch:true});

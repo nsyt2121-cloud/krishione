@@ -9,7 +9,8 @@ An AI-powered, Malayalam-first farm book for small farmers in Kerala. The farmer
 | Speech to text | Browser speech recognition in Malayalam (`ml-IN`) | `index.html` (`webSpeech`) |
 | Understanding a note in any Kerala dialect or Manglish into structured records, corrections, clarifying questions and answers about the farm | Gemini (free tier) or Claude | `api/ask.js`, `understand()` in `index.html` |
 | Today's market price for each crop and market | Gemini with Google Search, or Claude with web search | `#getPrices` handler |
-| 7-day weather forecast | Gemini with Google Search, or Claude with web search | `#getWx` handler |
+| 16-day weather forecast and place search | Open-Meteo (free, no key, no AI limit); AI web search only as a fallback | `getForecast()`, `geoSearch()` |
+| Planting advice ("is now a good time to plant kappa?") | Season calendar + forecast + market prices on the phone; AI with web search for more detail | `plantAdvice()`, `#plantGo` |
 | Personal tips from the farmer's own records | Gemini or Claude | `#getTips` handler |
 | Reading confirmations and plans aloud | Browser speech synthesis | `shim.js` |
 
