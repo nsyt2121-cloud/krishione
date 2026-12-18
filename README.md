@@ -44,7 +44,7 @@ Every AI-understood record is confirmed by the farmer before it is saved. The bu
 1. At console.firebase.google.com create a project, then **Add app → Web**. Copy the `firebaseConfig` values into `firebase-config.json` (`apiKey`, `authDomain`, `projectId`, `appId`). This config is public by design; the rules below protect the data.
 2. **Authentication → Sign-in method**: turn on **Google** and **Phone**. Under **Settings → Authorized domains** add your Vercel domain.
 3. **Firestore Database → Create database**, then paste `firestore.rules` into **Rules** and publish. Each farmer can read and write only `users/{their uid}`.
-4. Phone OTP sends real SMS; Firebase may ask for a billing account on the project for it. Google sign-in and Firestore stay on the free plan.
+4. Phone OTP sends real SMS; Firebase may ask for a billing account on the project for it. Until Phone is switched on, keep `"phoneSignIn": false` in `firebase-config.json` so the sign-in screen shows Google only. Google sign-in and Firestore stay on the free plan.
 
 ## Run locally
 

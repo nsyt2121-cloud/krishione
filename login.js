@@ -175,16 +175,17 @@ function unmount() {
 
 const head = () => `<div class="top"><span class="brand">${LOGO}KrishiOne</span><div class="lng" role="group" aria-label="Language"><button data-l="ml" class="${lang === 'ml' ? 'on' : ''}">മലയാളം</button><button data-l="en" class="${lang === 'en' ? 'on' : ''}">English</button></div></div>`;
 
+let phoneOn = true;
 function draw(focus = true) {
   if (!card) return;
   const prof = window.K1auth?.user || {};
   let h = head();
   if (step === 'start') {
     h += `<div class="step"><h1>${t('hello')}</h1><p class="sub">${t('sub')}</p>
-      <label class="f" for="k1ph">${t('phone')}</label>
+      ${phoneOn ? `<label class="f" for="k1ph">${t('phone')}</label>
       <div class="ph"><b>+91</b><input id="k1ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="98765 43210" value="${esc(phone)}"></div>
       <button class="go" id="k1send">${t('send')}</button>
-      <div class="orl">${t('or')}</div>
+      <div class="orl">${t('or')}</div>` : ''}
       <button class="go gg" id="k1g">${G_ICON}${t('google')}</button>
       <p class="err" id="k1err" role="alert"></p>
       <p class="note">${LOCK}${t('private')}</p></div>`;
@@ -236,10 +237,11 @@ function wire(focus) {
   const q = s => card.querySelector(s);
   if (step === 'start') {
     const ph = q('#k1ph');
+    q('#k1g').onclick = google;
+    if (!ph) return;
     ph.oninput = () => { phone = ph.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '').slice(0, 10); setErr(''); };
     ph.onkeydown = e => { if (e.key === 'Enter') sendOtp(); };
     q('#k1send').onclick = sendOtp;
-    q('#k1g').onclick = google;
     if (focus && matchMedia('(pointer:fine)').matches) ph.focus();
   } else if (step === 'otp') {
     const boxes = [...card.querySelectorAll('#k1otp input')];
@@ -402,6 +404,7 @@ async function onUser(u) {
   let cfg = null;
   try { const r = await fetch('/firebase-config.json', { cache: 'no-cache' }); if (r.ok) cfg = await r.json(); } catch (e) {}
   if (!cfg || !cfg.apiKey) { window.K1cloudSet?.(null); return; } // sign-in not set up: app works on the device only
+  phoneOn = cfg.phoneSignIn !== false; delete cfg.phoneSignIn; // "phoneSignIn": false hides the phone OTP option
   const signedBefore = !!ls.get('k1uid');
   if (!signedBefore) mount(); // show the welcome straight away for new visitors
   try {
