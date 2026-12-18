@@ -436,6 +436,9 @@ button,a,input,select,textarea{touch-action:manipulation}
 .chips .lbl{flex:none;font-size:13px;color:var(--mute);align-self:center;padding-right:2px}
 .result{border-radius:20px;background:var(--card);box-shadow:0 0 0 1.5px var(--leaf),0 18px 40px -28px rgba(20,60,30,.5);padding:clamp(18px,2.6vw,26px);animation:enter .5s var(--ease)}
 .result .heard{font-size:14px;color:var(--mute);margin-bottom:12px}
+.result .en{display:block;font-size:12.5px;color:var(--mute);font-style:normal;margin-top:2px}
+@media (max-width:420px){.prec{gap:10px}.prec .ic{width:34px;height:34px}.prec .x{width:30px}}
+.sug{margin:6px 0 10px}.sug .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .result .heard q{color:var(--ink);quotes:"“" "”"}
 .result h3{font-size:19px;margin-bottom:8px;line-height:1.35}
 .result .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -842,7 +845,7 @@ const W = {
   g2:['Check what it understood','മനസ്സിലാക്കിയത് ശരിയാണോ നോക്കുക'], g2s:['It reads it back. Say “yes” or tap Save. Say “no”, or say the correction.','അത് തിരികെ വായിക്കും. “ശരി” പറയുക അല്ലെങ്കിൽ സേവ് തൊടുക. തെറ്റാണെങ്കിൽ തിരുത്ത് പറയുക.'],
   g3:['Follow “Today”','“ഇന്ന് ചെയ്യാനുള്ളത്” നോക്കുക'], g3s:['It tells you when to harvest, when to cover grain, what is low, and where to sell.','എപ്പോൾ വിളവെടുക്കണം, എപ്പോൾ മൂടണം, എന്ത് തീരാറായി, എവിടെ വിൽക്കണം എന്ന് പറയും.'], gok:['Start','തുടങ്ങാം'],
   understanding:['Understanding','മനസ്സിലാക്കുന്നു'], isright:['Is this what you meant?','ഇതാണോ ഉദ്ദേശിച്ചത്?'], yessave:['Yes, save','ശരി, സേവ് ചെയ്യൂ'], edit:['Change','തിരുത്തുക'], saved:['Saved','സേവ് ചെയ്തു'], deleted:['Removed','നീക്കി'], undo:['Undo','തിരികെ'],
-  youSaid:['You said','നിങ്ങൾ പറഞ്ഞത്'], replyHint:['You can also tap the mic and say “yes”, “no”, or the correction.','മൈക്ക് തൊട്ട് “ശരി”, “വേണ്ട”, അല്ലെങ്കിൽ തിരുത്ത് പറയാം.'],
+  youSaid:['You said','നിങ്ങൾ പറഞ്ഞത്'], savedAs:['Saved in English as','ഇംഗ്ലീഷിൽ സേവ് ആകുന്നത്'], didYouMean:['Did you mean?','ഇതാണോ പറഞ്ഞത്?'], notCaught:['Could not catch that. Did you mean one of these?','ശരിക്ക് പിടികിട്ടിയില്ല. ഇതിൽ ഏതെങ്കിലുമാണോ?'], replyHint:['You can also tap the mic and say “yes”, “no”, or the correction.','മൈക്ക് തൊട്ട് “ശരി”, “വേണ്ട”, അല്ലെങ്കിൽ തിരുത്ത് പറയാം.'],
   offlineGuess:['Understood on this phone (no internet). Please check.','ഇന്റർനെറ്റ് ഇല്ലാതെ ഈ ഫോണിൽ മനസ്സിലാക്കിയത്. ഒന്ന് നോക്കുക.'],
   readaloud:['Read aloud','ഉറക്കെ വായിക്കുക'], answer:['Answer','മറുപടി'],
   aifail:['Could not understand that. Say it again a little differently, or fill the form.','മനസ്സിലായില്ല. കുറച്ചു മാറ്റി വീണ്ടും പറയുക, അല്ലെങ്കിൽ ഫോം വഴി ചേർക്കുക.'],
@@ -1028,6 +1031,20 @@ const typeAndFill = (raw, s, crop, input, qty, unit, amount, rest) => {
   if (!unit && qty != null) unit = c && ['harvest','sale'].includes(type) ? c.unit : (inp?.cat==='fertiliser' ? 'bag' : null);
   return {date, type, crop: cropK, item, item_ml, field, qty, unit, amount, category, market:null, note:'', said: raw.slice(0,200), offline:true};
 };
+/* close-word suggestions for a misheard note ("ഇതാണോ?") */
+const lev = (a, b) => { a=[...a]; b=[...b]; const m=a.length, n=b.length; if (!m) return n; if (!n) return m; let p=Array.from({length:n+1},(_,j)=>j); for (let i=1;i<=m;i++){ const c=[i]; for (let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; };
+const VOCAB = (() => { const v = new Set(); [...CROPS, ...INPUTS].forEach(c => c.syn.forEach(w => v.add(w))); Object.values(VERBS).forEach(l => l.forEach(w => v.add(w))); UNITW.forEach(([,ws]) => ws.forEach(w => v.add(w))); MONEYW.forEach(w => v.add(w)); Object.keys(NUMW).forEach(w => v.add(w)); return [...v].filter(w => w.length >= 2 && !/\s/.test(w)); })();
+const STOPW = ['ഞാൻ','ഞങ്ങൾ','ഇന്ന്','ഇന്നു','ഇന്നലെ','എന്ന്','ഉണ്ട്','ആണ്','പിന്നെ','കൂടി','എന്റെ','ഒക്കെ','ഇല്ല'];
+const closeWord = tok => { const t = lc(tok); if (t.length < 3 || STOPW.includes(t) || /^\d/.test(t) || VOCAB.includes(t) || VOCAB.some(w => w.length >= 3 && t.startsWith(lc(w)))) return null; let best = null, bd = 99; for (const w of VOCAB) { if (Math.abs(w.length - t.length) > 3) continue; const d = lev(t, lc(w)); if (d < bd) { bd = d; best = w; } } return best && bd > 0 && bd <= Math.max(1, Math.round([...t].length * 0.34)) ? best : null; };
+const suggestFor = text => {
+  const toks = String(text).split(/\s+/).filter(Boolean), out = [], seen = new Set();
+  const fixes = toks.map(closeWord);
+  const tryText = tx => { if (seen.has(tx) || tx === text) return; seen.add(tx); const r = localParse(tx); if (r && (r.item || r.crop)) out.push({tx, r}); };
+  if (fixes.some(Boolean)) tryText(toks.map((w,i) => fixes[i] || w).join(' '));
+  fixes.forEach((fx,i) => { if (fx) tryText(toks.map((w,j) => j===i ? fx : w).join(' ')); });
+  return out.slice(0,3);
+};
+const sugHtml = (text, lead='notCaught', cur=null) => { const sg = suggestFor(text).filter(x => !cur || sentenceEn(x.r) !== sentenceEn(cur)); if (!sg.length) return ''; return `<div class="sug"><b>${esc(t(lead))}</b><div class="opts">${sg.map(x=>`<button class="btn soft sm" data-sug="${esc(x.tx)}">${esc(x.tx)}<span class="en">${esc(sentenceEn(x.r))}</span></button>`).join('')}</div></div>`; };
 const replyKind = text => { const s = lc(text).replace(/[.!,?]/g,'').trim(); const w = s.split(/\s+/); if (w.length > 4) return null; const hasNum = tokenize(s).some(x=>numOf(x)!=null); if (!hasNum && w.length <= 2 && (/ല്ല|വേണ്ട|ഇല്ല|റദ്ദ്/.test(s)) || !hasNum && w.length <= 2 && w.some(x=>['no','not','venda','alla','illa','cancel','wrong'].includes(x))) return 'no'; if (YES.some(x=>s.startsWith(lc(x)))) return 'yes'; return null; };
 
 const sv = (p, w=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -1083,7 +1100,7 @@ const flushOut = async () => {
   flushing = false; render(); netUI();
 };
 const addEntries = async list => {
-  const rows = list.map(e => { const {offline, ...r} = e; return {...r, id: r.id || uidGen(), at: r.at || Date.now()}; });
+  const rows = list.map(e => { const {offline, ...r} = e; return {...r, en: r.en || sentenceEn(r), said_en: r.said_en || '', id: r.id || uidGen(), at: r.at || Date.now()}; });
   if (mode === 'cloud') { S.out.push(...rows); lsSet('k1out', S.out); render(); await flushOut(); }
   else { S.entries.push(...rows); lsSet('k1e', S.entries); render(); }
   return rows;
@@ -1226,6 +1243,9 @@ const applyLang = () => {
   renderNav(); setMic(micState); netUI();
 };
 const row = (icon, title, sub, right='', extra='') => `<div class="row"><span class="ic">${I[icon]||''}</span><div class="t"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div>${right}${extra}</div>`;
+const inLang = (lang, fn) => { const o = S.prefs.lang; S.prefs.lang = lang; try { return fn(); } finally { S.prefs.lang = o; } };
+const sentenceEn = e => inLang('en', () => sentence(e));
+const sentenceMl = e => inLang('ml', () => sentence(e));
 const sentence = e => {
   const q = num(e.qty)!=null ? `${+(+e.qty).toFixed(2)} ${uName(e.unit)}`.trim() : '';
   const it = itemName(e), fld = e.field ? fieldName(e.field) : '', amt = num(e.amount)!=null ? rs(e.amount) : '';
@@ -1401,7 +1421,8 @@ Farm data: ${summary(F)}
 
 Reply with JSON only:
 {"kind":"records"|"question"|"unclear",
- "heard_ml":"what the farmer said, cleaned up, in simple Malayalam script",
+ "heard_ml":"what the farmer said, cleaned up, in simple Malayalam script (fix words the speech recogniser got wrong)",
+ "said_en":"faithful English translation of what the farmer said",
  "records":[{"date":"YYYY-MM-DD","type":"purchase|use|spray|sow|harvest|sale|expense|income|note","crop":crop key or null,"item":"standard English name","item_ml":"standard Malayalam name","field":string|null,"qty":number|null,"unit":"bag|kg|quintal|litre|bunch|nut"|null,"amount":number|null,"category":"labour|fertiliser|seed|spray|machinery|transport|other"|null,"market":string|null,"said_as":"the farmer's own word for the item"}],
  "ask_ml":"","ask_en":"","options_ml":[],"options_en":[],
  "answer_en":"","answer_ml":""}
@@ -1409,9 +1430,9 @@ Rules: purchase = bought (adds stock; amount = money paid). use = applied fertil
 If one essential thing is truly ambiguous (for example "koduthu" could mean sold or given; a number could be money or quantity), still give your best records AND put one short question in ask_ml / ask_en with 2-3 short options.
 For a question, leave records empty and answer in 1-3 short sentences from the farm data, in English (answer_en) and simple Malayalam (answer_ml). If you cannot tell what was meant, use kind "unclear".`;
   const v = await sJson(prompt, {modelTier:'default'});
-  const recs = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type)).map(r=>({date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:iso(today()), type:r.type, crop:cropOf(r.crop)?.k||null, item:r.item?String(r.item).slice(0,60):null, item_ml:r.item_ml?String(r.item_ml).slice(0,60):null, field:r.field?String(r.field).slice(0,40):null, qty:num(r.qty), unit:UNITS[r.unit]?r.unit:null, amount:num(r.amount), category:cats.includes(r.category)?r.category:null, market:r.market?String(r.market).slice(0,40):null, note:'', said:String(text).slice(0,200)}));
+  const recs = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type)).map(r=>({date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:iso(today()), type:r.type, crop:cropOf(r.crop)?.k||null, item:r.item?String(r.item).slice(0,60):null, item_ml:r.item_ml?String(r.item_ml).slice(0,60):null, field:r.field?String(r.field).slice(0,40):null, qty:num(r.qty), unit:UNITS[r.unit]?r.unit:null, amount:num(r.amount), category:cats.includes(r.category)?r.category:null, market:r.market?String(r.market).slice(0,40):null, note:'', said:String(text).slice(0,200), said_en:String(v?.said_en||'').slice(0,240)}));
   const arr = x => (Array.isArray(x)?x:[]).slice(0,3).map(s=>String(s).slice(0,40));
-  return {kind: ['question','unclear'].includes(v?.kind)?v.kind:'records', records: recs, heard: String(v?.heard_ml||'').slice(0,240),
+  return {kind: ['question','unclear'].includes(v?.kind)?v.kind:'records', records: recs, heard: String(v?.heard_ml||'').slice(0,240), saidEn: String(v?.said_en||'').slice(0,240),
     ask: {ml:String(v?.ask_ml||'').slice(0,160), en:String(v?.ask_en||'').slice(0,160), oml:arr(v?.options_ml), oen:arr(v?.options_en)},
     answer_en:String(v?.answer_en||''), answer_ml:String(v?.answer_ml||'')};
 };
@@ -1429,9 +1450,9 @@ const drawPending = () => {
   const P = pending, a = P.ask, askQ = ML() ? (a?.ml||a?.en) : (a?.en||a?.ml), opts = (ML() ? (a?.oml?.length?a.oml:a?.oen) : (a?.oen?.length?a.oen:a?.oml)) || [];
   showResult(`<div class="result">
     ${P.offline?`<span class="badge">${I.clock.replace('<svg','<svg width="14" height="14"')}${esc(t('offlineGuess'))}</span>`:''}
-    <p class="heard">${esc(t('youSaid'))}: <q>${esc(P.heard || P.text)}</q></p>
-    <h3>${esc(t('isright'))}</h3>
-    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentence(e))}</b><span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span></div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="Remove">${I.x}</button></div>`).join('')}</div>
+    <p class="heard">${esc(t('youSaid'))}: <q>${esc(P.heard || P.text)}</q>${P.saidEn?`<br><span class="en">English: ${esc(P.saidEn)}</span>`:''}</p>
+    <h3>${esc(t('isright'))}</h3>${P.offline!==undefined && !P.ask?.ml ? sugHtml(P.text, 'didYouMean', P.records[0]) : ''}
+    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentenceMl(e))}</b><span class="en">${esc(t('savedAs'))}: ${esc(sentenceEn(e))}</span><span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span></div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="Remove">${I.x}</button></div>`).join('')}</div>
     ${askQ?`<div class="ask"><b>${esc(askQ)}</b><div class="opts">${opts.map(o=>`<button class="btn soft sm" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`:''}
     <div class="acts"><button class="btn" id="okSave">${I.ok}${esc(t('yessave'))}</button><button class="btn ghost" id="dropAll">${esc(t('cancel'))}</button>${tts?`<button class="btn ghost" id="sayConf" aria-label="${esc(t('readaloud'))}">${I.speak}</button>`:''}</div>
     ${dict?`<p class="hint">${esc(t('replyHint'))}</p>`:''}
@@ -1458,10 +1479,10 @@ const runUnderstand = async (text, extra='') => {
         $('#ans').textContent = ans; if (fromVoice) speak(ans, false);
         return;
       }
-      if (r.records.length) { pending = {text, heard: r.heard, records: r.records, offline:false, ask: r.ask}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; }
+      if (r.records.length) { pending = {text, heard: r.heard, saidEn: r.saidEn, records: r.records, offline:false, ask: r.ask}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; }
       const local = localParse(text);
       if (local) { pending = {text, records:[local], offline:true}; drawPending(); return; }
-      showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><p>${esc(t('aifail'))}</p></div>`); if (fromVoice) speak(t('aifail'));
+      { const sh = sugHtml(text); showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p>${sh || `<p>${esc(t('aifail'))}</p>`}</div>`); if (fromVoice) speak(sh ? t('didYouMean') : t('aifail')); }
       return;
     } catch(e) {
       if (e?.code === 'rate_limited') busyErr = true;
@@ -1471,8 +1492,9 @@ const runUnderstand = async (text, extra='') => {
   const local = localParse(text);
   if (local) { pending = {text, records:[local], offline:true}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; }
   if (busyErr) { showResult(`<div class="result"><p>${esc(t('busy'))}</p></div>`); return; }
+  { const sh = sugHtml(text); if (sh) { showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p>${sh}</div>`); if (fromVoice) speak(t('didYouMean')); return; } }
   if (!online() || failed) { enqueue(text); showResult(`<div class="result"><p>${esc(t('queued'))}</p></div>`); return; }
-  showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><p>${esc(t('aifail'))}</p><div class="acts"><button class="btn ghost sm" id="toForm">${esc(t('byhand'))}</button></div></div>`);
+  showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p>${sugHtml(text) || `<p>${esc(t('aifail'))}</p>`}<div class="acts"><button class="btn ghost sm" id="toForm">${esc(t('byhand'))}</button></div></div>`);
 };
 const send = async () => {
   if (micState==='listening') { try { await dict.stop(); } catch(e){} }
@@ -1515,6 +1537,7 @@ $('#result').addEventListener('click', async e => {
   else if (b.id==='toForm') { showResult(''); openManual(); }
   else if (b.dataset.pedit) { const i = +b.dataset.pedit, r = pending.records[i]; pending.records.splice(i,1); drawPending(); openManual(r); }
   else if (b.dataset.dp) { pending.records.splice(+b.dataset.dp,1); drawPending(); }
+  else if (b.dataset.sug) { const tx = b.dataset.sug; pending = null; await runUnderstand(tx); }
   else if (b.dataset.opt) { const P = pending; const q = ML()?P.ask.ml:P.ask.en; await runUnderstand(P.text, `You asked "${q}" and the farmer answered "${b.dataset.opt}".`); }
 });
 $('#send').addEventListener('click', () => { fromVoice = false; send(); });
@@ -1583,7 +1606,7 @@ const webSpeech = () => {
   let rec = null; const cb = {p:()=>{}, f:()=>{}, s:()=>{}, err:null};
   return { web:true,
     start(){ return new Promise((res, rej) => { try {
-      rec = new SR(); rec.lang = ML() ? 'ml-IN' : 'en-IN'; rec.interimResults = true; rec.continuous = true;
+      rec = new SR(); rec.lang = 'ml-IN'; rec.maxAlternatives = 3; rec.interimResults = true; rec.continuous = true;
       let started = false;
       rec.onstart = () => { started = true; cb.s({state:'listening'}); res(); };
       rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) cb.f({text: r[0].transcript.trim()}); else interim += r[0].transcript; } cb.p({text: interim}); };

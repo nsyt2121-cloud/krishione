@@ -118,7 +118,7 @@
 
     function startSR() {
       return new Promise((res, rej) => {
-        rec = new SR(); rec.lang = ml() ? 'ml-IN' : 'en-IN'; rec.interimResults = true; rec.continuous = true;
+        rec = new SR(); rec.lang = 'ml-IN'; rec.interimResults = true; rec.continuous = true;
         let started = false, err = null; srFail = false;
         rec.onstart = () => { started = true; cb.s({ state: 'listening' }); res(); };
         rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) cb.f({ text: r[0].transcript.trim() }); else interim += r[0].transcript; } cb.p({ text: interim }); };
