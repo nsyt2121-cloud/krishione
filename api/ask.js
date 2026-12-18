@@ -13,6 +13,23 @@ Follow the output format the request asks for exactly: reply with only the JSON 
 const json = (res, status, body) => { res.status(status).setHeader("content-type", "application/json"); res.send(JSON.stringify(body)); };
 
 /* ---------- Gemini (free tier) ---------- */
+// The free tier is sometimes briefly busy (500/503): wait and retry, then try a lighter model.
+async function gemini(body, model) {
+  const models = [model, process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest"];
+  let r;
+  for (let i = 0; i < 3; i++) {
+    const m = models[i < 2 ? 0 : 1];
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify(body),
+    });
+    if (r.status !== 500 && r.status !== 503) return r;
+    await new Promise((res) => setTimeout(res, 700 * (i + 1)));
+  }
+  return r;
+}
+
 async function askGemini(prompt, webSearch) {
   const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
   const body = {
@@ -24,11 +41,7 @@ async function askGemini(prompt, webSearch) {
   if (webSearch) body.tools = [{ google_search: {} }];
   else body.generationConfig.responseMimeType = "application/json";
 
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    body: JSON.stringify(body),
-  });
+  const r = await gemini(body, model);
   if (r.status === 429) return { status: 429, body: { error: "rate_limited" } };
   if (r.status === 400 || r.status === 401 || r.status === 403) return { status: 503, body: { error: "bad_key" } };
   if (!r.ok) return { status: 502, body: { error: "api", status: r.status } };
@@ -53,11 +66,7 @@ async function transcribeGemini(audio) {
     ] }],
     generationConfig: { temperature: 0, maxOutputTokens: 1024 },
   };
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    body: JSON.stringify(body),
-  });
+  const r = await gemini(body, model);
   if (r.status === 429) return { status: 429, body: { error: "rate_limited" } };
   if (!r.ok) return { status: 502, body: { error: "api", status: r.status } };
   const data = await r.json();
