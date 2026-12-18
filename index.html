@@ -494,6 +494,24 @@ button,a,input,select,textarea{touch-action:manipulation}
 .ask .opts{display:flex;flex-wrap:wrap;gap:8px}
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .ctabs{margin-top:0}
+.chat{display:flex;flex-direction:column;gap:14px}
+.chatlog{display:flex;flex-direction:column;gap:12px;max-height:min(60svh,560px);min-height:220px;overflow-y:auto;padding:2px 2px 6px;scroll-behavior:smooth}
+.msg{display:flex;flex-direction:column;align-items:flex-start;max-width:min(86%,620px)}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.bub{padding:11px 15px;border-radius:18px 18px 18px 6px;background:var(--soft);line-height:1.6;overflow-wrap:anywhere}
+.msg.me .bub{border-radius:18px 18px 6px 18px;background:var(--green);color:var(--bg1)}
+.msg.err .bub{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.bub ul{margin:6px 0;padding-left:20px}.bub li{margin:3px 0}.bub p+p{margin-top:8px}
+.msg .say{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 6px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.msg .say svg{width:15px;height:15px}
+.bub .dots::after{content:'';animation:dotz 1.2s steps(4) infinite}
+@keyframes dotz{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.chatin{display:flex;gap:10px;align-items:flex-end}
+.chatin textarea{flex:1;min-height:50px;max-height:160px;resize:none;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:13px 14px;font-size:16px;line-height:1.45;color:var(--ink)}
+.chatin textarea:focus-visible{outline:2px solid var(--green);outline-offset:0}
+.chatin .btn{min-height:50px;width:54px;padding:0}
+.chatfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.lnk{border:0;background:none;color:var(--green);font:inherit;font-weight:500;cursor:pointer;padding:0}
 .ctabs button.on{background:var(--green);color:var(--bg1);box-shadow:none}
 .cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
 .cform label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
@@ -805,6 +823,16 @@ button,a,input,select,textarea{touch-action:manipulation}
         <div class="stk"><div class="chips ctabs" id="calcTabs" role="tablist"></div><div class="card" id="calcBox"></div></div>
       </section>
 
+      <section class="pg" data-pg="ask">
+        <div class="pt"><h1 data-t="n_ask"></h1><p data-t="p_ask"></p></div>
+        <div class="card chat">
+          <div class="chatlog" id="chatLog" aria-live="polite"></div>
+          <div class="chips" id="chatSugg"></div>
+          <form class="chatin" id="chatForm"><textarea id="chatText" rows="1" maxlength="1500" data-tp="ask_ph" aria-label="Message"></textarea><button class="btn" type="submit" id="chatSend" aria-label="Send"></button></form>
+          <div class="chatfoot"><span data-t="ask_note"></span><button type="button" class="lnk" id="chatClear" data-t="ask_clear"></button></div>
+        </div>
+      </section>
+
       <section class="pg" data-pg="tips">
         <div class="pt"><h1 data-t="n_tips"></h1><p data-t="p_tips"></p></div>
         <div class="stk"><div><button class="btn" id="getTips" data-t="gettips"></button></div><div id="tips" class="stk"></div></div>
@@ -888,7 +916,7 @@ const W = {
   m_title:['Add a record','രേഖ ചേർക്കുക'], f_date:['Date','തീയതി'], f_type:['What happened','എന്തു ചെയ്തു'], f_item:['Item or crop','സാധനം / വിള'], f_field:['Field','കണ്ടം / പറമ്പ്'], f_qty:['Quantity','അളവ്'], f_unit:['Unit','യൂണിറ്റ്'], f_amount:['Money (₹)','തുക (₹)'], f_cat:['Money type','ചെലവിന്റെ തരം'],
   e_title:['Your farm book is empty','കൃഷി പുസ്തകം ഇപ്പോൾ ശൂന്യമാണ്'], e_text:['Say your first note above, or load a sample season to see how it works.','മുകളിൽ ആദ്യ കുറിപ്പ് പറയുക, അല്ലെങ്കിൽ മാതൃകാ സീസൺ തുറന്നു നോക്കുക.'],
   sample:['Load a sample season','മാതൃകാ സീസൺ തുറക്കുക'], t_title:['Today','ഇന്ന് ചെയ്യാനുള്ളത്'], nothing:['Nothing urgent today.','ഇന്ന് അടിയന്തിരമായി ഒന്നുമില്ല.'], open:['Open','തുറക്കുക'],
-  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_calc:['Agri calculator','കൃഷി കാൽക്കുലേറ്റർ'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
+  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_calc:['Agri calculator','കൃഷി കാൽക്കുലേറ്റർ'], n_ask:['Ask AI','AI-യോട് ചോദിക്കാം'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
   p_records:['Everything you said, and the stock it adds up to. Tap × to remove a mistake.','നിങ്ങൾ പറഞ്ഞതെല്ലാം, അതിൽ നിന്നുള്ള സ്റ്റോക്കും. തെറ്റ് മായ്ക്കാൻ × തൊടുക.'],
   stock:['Stock in store','കയ്യിലുള്ള സ്റ്റോക്ക്'], stock_p:['From what you bought, harvested, used and sold.','വാങ്ങിയതും വിളവെടുത്തതും ഉപയോഗിച്ചതും വിറ്റതും കണക്കാക്കി.'], diary:['Diary','ഡയറി'],
   p_money:['Money in and out, from your records.','നിങ്ങളുടെ രേഖകളിൽ നിന്നുള്ള വരവും ചെലവും.'],
@@ -899,6 +927,13 @@ const W = {
   p_weather:['Gold boxes are good harvest days. Blue means rain.','മഞ്ഞ കള്ളി: വിളവെടുക്കാൻ നല്ല ദിവസം. നീല: മഴ.'], place:['Place','സ്ഥലം'], getwx:['Get the forecast','കാലാവസ്ഥ തിരയുക'],
   safety:['Spray safety','മരുന്ന് സുരക്ഷ'], safety_p:['Do not harvest a field until its waiting time is over. Wear gloves and a mask when spraying.','കാത്തിരിപ്പ് സമയം കഴിയും വരെ വിളവെടുക്കരുത്. തളിക്കുമ്പോൾ കയ്യുറയും മാസ്കും ധരിക്കുക.'],
   p_truck:['Plan a trip with neighbours. The truck cost is split by how much each person sends.','അയൽക്കാരോടൊപ്പം യാത്ര പ്ലാൻ ചെയ്യുക. ഓരോരുത്തരും അയക്കുന്ന അളവ് അനുസരിച്ച് വണ്ടിക്കൂലി പങ്കിടും.'],
+  p_ask:['Ask anything about your crops: pests, disease, fertilizer, water or prices. It knows your farm records.','വിള, കീടം, രോഗം, വളം, വെള്ളം, വില: എന്തും ചോദിക്കാം. നിങ്ങളുടെ കൃഷി രേഖകൾ അറിയാം.'],
+  ask_ph:['Type your question…','ചോദ്യം ഇവിടെ എഴുതുക…'], ask_hi:['Hello! I am the KrishiOne farm assistant. Ask me about your crops in Malayalam or English.','നമസ്കാരം! ഞാൻ KrishiOne കൃഷി സഹായി. വിളകളെക്കുറിച്ച് മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കാം.'],
+  ask_note:['AI answers can be wrong. For sprays, follow the label and your Krishi Bhavan.','AI ഉത്തരങ്ങൾ തെറ്റാകാം. മരുന്നിന് ലേബലും കൃഷിഭവനും പാലിക്കുക.'],
+  ask_clear:['Clear chat','ചാറ്റ് മായ്ക്കുക'], ask_clear_q:['Clear this chat?','ഈ ചാറ്റ് മായ്ക്കണോ?'], ask_think:['Thinking','ആലോചിക്കുന്നു'],
+  ask_off:['I can only help with farming questions. Ask me about crops, pests, fertilizer, weather or prices.','കൃഷിയെക്കുറിച്ചുള്ള ചോദ്യങ്ങൾക്ക് മാത്രമേ സഹായിക്കാനാകൂ. വിള, കീടം, വളം, കാലാവസ്ഥ, വില എന്നിവ ചോദിക്കാം.'],
+  ask_read:['Read aloud','കേൾക്കുക'],
+  ask_fail:['Could not get an answer just now. Please try again.','ഇപ്പോൾ ഉത്തരം കിട്ടിയില്ല. ഒന്നുകൂടി ശ്രമിക്കുക.'],
   p_calc:['Work out the right amount before you buy or spray.','വാങ്ങുന്നതിനും തളിക്കുന്നതിനും മുൻപ് ശരിയായ അളവ് കണക്കാക്കുക.'],
   c_fert:['Fertilizer','വളം'], c_spray:['Spray mix','മരുന്ന് കലക്കൽ'], c_plants:['Plant count','ചെടികളുടെ എണ്ണം'], c_seed:['Seed','വിത്ത്'], c_land:['Land units','സ്ഥല അളവ്'],
   c_area:['Land area','സ്ഥലം'], c_preset:['Crop','വിള'], c_own:['Type my own','സ്വയം നൽകുക'], c_basis:['Dose given per','അളവ് ഏതിന്'],
@@ -1159,6 +1194,8 @@ const I = {
   harvest: sv('<path d="M12 21V9"/><path d="M12 9c-1-3 0-5 2-6 0 2 0 4-2 6zM12 13c-3-1-4-3-4-6 2 1 4 2 4 6zM12 13c3-1 4-3 4-6-2 1-4 2-4 6zM12 17c-3-1-4-3-4-6 2 1 4 2 4 6zM12 17c3-1 4-3 4-6-2 1-4 2-4 6z"/>'),
   weather: sv('<path d="M7 15a4.5 4.5 0 0 1 .8-9 6 6 0 0 1 11.2 2.3A3.8 3.8 0 0 1 18 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
   truck: sv('<path d="M2 7h11v10H2zM13 10h5l4 4v3h-9"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>'),
+  chat: sv('<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>'),
+  send: sv('<path d="M4 12l16-8-6 16-3-7z"/>',2),
   calc: sv('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 15v2"/>'),
   tips: sv('<path d="M12 21v-9"/><path d="M12 14c-4 0-6-3-6-7 4 0 6 3 6 7zM12 12c0-3.5 2-6 6-6 0 3.5-2 6-6 6z"/>'),
   more: sv('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
@@ -1346,14 +1383,14 @@ const plan = (F, field) => {
 };
 
 /* ================= RENDER ================= */
-const pages = ['farm','records','money','market','harvest','weather','calc','tips','more'];
-const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',tips:'tips',more:'more'};
+const pages = ['farm','records','ask','money','market','harvest','weather','calc','tips','more'];
+const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',calc:'calc',ask:'chat',tips:'tips',more:'more'};
 const renderNav = () => {
   $('#rail').innerHTML = `<a class="logo" href="#farm">${LOGO}KrishiOne</a>` + pages.filter(p=>p!=='more').map(p=>`<a href="#${p}" data-r="${p}">${I[pIcon[p]]}<span>${esc(t('n_'+p))}</span></a>`).join('')
     + `<a href="#more" data-r="more">${I.more}<span>${esc(t('settings'))}</span></a><div class="grow2"></div><div class="sync" id="sync"><i></i><span></span></div><a href="#home">${I.back}<span>${esc(t('n_site'))}</span></a>`;
   $('#tabbar').innerHTML = `<a href="#farm" data-r="farm">${I.home}<span>${esc(t('n_farm'))}</span></a><a href="#records" data-r="records">${I.rec}<span>${esc(t('n_records'))}</span></a><button class="spk" id="tabSpeak"><span class="o">${I.mic}</span><span>${esc(t('n_speak'))}</span></button><a href="#harvest" data-r="harvest">${I.harvest}<span>${esc(t('n_harvest'))}</span></a><a href="#more" data-r="more">${I.more}<span>${esc(t('n_more'))}</span></a>`;
   $('#tabSpeak').addEventListener('click', ()=>{ startMic(); if (route!=='farm') location.hash='farm'; });
-  $('#moreLinks').innerHTML = ['money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
+  $('#moreLinks').innerHTML = ['ask','money','market','weather','calc','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
   setSync(syncState); markNav();
 };
 const markNav = () => $$('[data-r]').forEach(a=>a.classList.toggle('on', a.dataset.r===route));
@@ -1607,6 +1644,68 @@ R.calc = () => {
   if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = calcForm(c); }
   $('#calcOut').innerHTML = calcOut(c);
 };
+
+/* AI chat */
+const CHAT_KEY = 'k1chat';
+let chat = (() => { try { return JSON.parse(localStorage.getItem(CHAT_KEY)) || []; } catch (e) { return []; } })();
+let chatBusy = false;
+const saveChat = () => { chat = chat.slice(-40); try { localStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch (e) {} };
+const SUGG = [['Yellow leaves on my banana. What should I check?','വാഴയുടെ ഇല മഞ്ഞളിക്കുന്നു. എന്ത് ചെയ്യണം?'],
+  ['Is this a good time to plant tapioca?','ഇപ്പോൾ കപ്പ നടാൻ പറ്റിയ സമയമാണോ?'],
+  ['How do I control rhinoceros beetle in coconut?','തെങ്ങിലെ കൊമ്പൻ ചെല്ലിയെ എങ്ങനെ നിയന്ത്രിക്കാം?'],
+  ['Which organic manure is good for vegetables?','പച്ചക്കറിക്ക് ഏത് ജൈവവളമാണ് നല്ലത്?']];
+const rich = txt => {
+  const fl = l => esc(l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'), bul = /^\s*([-*•]|\d+[.)])\s+/;
+  let out = '', ul = [], para = [];
+  const flush = () => { if (para.length) out += '<p>' + para.map(fl).join('<br>') + '</p>'; if (ul.length) out += '<ul>' + ul.map(l=>'<li>'+fl(l)+'</li>').join('') + '</ul>'; para = []; ul = []; };
+  String(txt||'').trim().split('\n').forEach(l => {
+    if (!l.trim()) return flush();
+    if (bul.test(l)) { if (para.length) { out += '<p>' + para.map(fl).join('<br>') + '</p>'; para = []; } ul.push(l.replace(bul,'')); }
+    else { if (ul.length) flush(); para.push(l); }
+  });
+  flush(); return out;
+};
+R.ask = () => {
+  const log = $('#chatLog');
+  const items = chat.length ? chat : [{r:'ai', t:t('ask_hi')}];
+  log.innerHTML = items.map((m,i)=>`<div class="msg ${m.r==='me'?'me':'ai'}${m.err?' err':''}"><div class="bub">${m.r==='me'?esc(m.t).replace(/\n/g,'<br>'):rich(m.t)}</div>${m.r==='ai' && tts && !m.err ? `<button type="button" class="say" data-say="${chat.length?i:-1}">${I.speak}${esc(t('ask_read'))}</button>` : ''}</div>`).join('')
+    + (chatBusy ? `<div class="msg ai"><div class="bub"><span class="dots">${esc(t('ask_think'))}</span></div></div>` : '');
+  $('#chatSugg').innerHTML = chat.length ? '' : SUGG.map(x=>`<button type="button" data-sugg="${esc(x[ML()?1:0])}">${esc(x[ML()?1:0])}</button>`).join('');
+  $('#chatSend').innerHTML = I.send; $('#chatSend').disabled = chatBusy;
+  $('#chatClear').hidden = !chat.length;
+  log.scrollTop = log.scrollHeight;
+};
+const chatPrompt = text => {
+  const F = facts(), sum = summary(F);
+  const hist = chat.filter(m=>!m.err).slice(-7, -1).map(m=>`${m.r==='me'?'Farmer':'KrishiOne AI'}: ${String(m.t).slice(0,700)}`).join('\n');
+  return `You are KrishiOne AI, a friendly and practical farming assistant for small farmers in Kerala, India.
+${GLOSS}
+Answer the farmer's latest message. Use simple words. Keep it short: a few sentences or up to 6 short bullet points ("- " at line start), at most about 180 words. Use **bold** only for key words.
+Reply in the language of the farmer's latest message: Malayalam script if they wrote in Malayalam or Manglish, otherwise English. (App language: ${ML()?'Malayalam':'English'}.)
+Follow Kerala Agricultural University (KAU) and Krishi Bhavan practice. Prefer safe and organic options first. For a pesticide, say to follow the label dose and the waiting time before harvest; never guess a dose you are not sure of. If a photo or field visit is needed, or you are not sure, say so and suggest the local Krishi Bhavan. Do not invent prices or weather: use the farm data below when it helps, and say when you do not know.
+Today: ${iso(today())}. Farmer's place: ${S.prefs.place||'Kerala'}.
+Farm data: ${sum.length>3500 ? sum.slice(0,3500)+'…' : sum}
+${hist ? 'Conversation so far:\n'+hist+'\n' : ''}Farmer's latest message: """${text}"""
+
+Reply with JSON only: {"reply":"your answer"}`;
+};
+const sendChat = async text => {
+  text = String(text||'').trim().slice(0,1500); if (!text || chatBusy) return;
+  if (!online()) { toast(t('nonet')); return; }
+  chat.push({r:'me', t:text, at:Date.now()}); chatBusy = true; saveChat(); R.ask();
+  try {
+    const res = await sJson(chatPrompt(text));
+    const reply = typeof res?.reply === 'string' && res.reply.trim() ? res.reply.trim() : (res?.kind==='unclear' ? t('ask_off') : null);
+    chat.push(reply ? {r:'ai', t:reply, at:Date.now()} : {r:'ai', t:t('ask_fail'), err:true});
+  } catch (e) { const m = errMsg(e); chat.push({r:'ai', t: m===t('aifail') ? t('ask_fail') : m, err:true}); }
+  chatBusy = false; saveChat(); if (route==='ask') R.ask();
+};
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); const ta = $('#chatText'), v = ta.value; ta.value = ''; ta.style.height = ''; sendChat(v); });
+$('#chatText').addEventListener('keydown', e => { if (e.key==='Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#chatForm').requestSubmit(); } });
+$('#chatText').addEventListener('input', e => { const ta = e.target; ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; });
+$('#chatClear').addEventListener('click', () => { if (!confirm(t('ask_clear_q'))) return; chat = []; saveChat(); R.ask(); });
+$('#chatSugg').addEventListener('click', e => { const b = e.target.closest('[data-sugg]'); if (b) sendChat(b.dataset.sugg); });
+$('#chatLog').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; const i = +b.dataset.say; speak(i<0 ? t('ask_hi') : chat[i]?.t?.replace(/\*\*|^[-*•]\s+/gm,''), true); });
 
 R.tips = () => {
   const tp = S.prefs.tips?.fromRecords ? S.prefs.tips : null;
