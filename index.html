@@ -632,6 +632,8 @@ button,a,input,select,textarea{touch-action:manipulation}
 .crow:first-child{border-top:0}.crow span{display:grid;gap:2px;min-width:0}.crow small{font-size:13.5px;color:var(--mute)}
 .crow .pbar{grid-column:1/-1;grid-row:2;display:block;margin:0;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.crow .pbar i{display:block;height:100%;background:var(--green);border-radius:99px}
 .crow em{grid-column:2;grid-row:1;font-style:normal;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.cmpriv{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13.5px;color:var(--mute);line-height:1.45}.cmpriv svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--green)}
+.cmsearch{display:grid;gap:10px}.cmsearch .rsel select[hidden]{display:none}
 .mcost{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13.5px}
 .mcost label{display:flex;align-items:center;gap:6px;color:var(--mute)}.mcost input{width:84px;min-height:36px}
 .psrc{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
@@ -1088,6 +1090,9 @@ const W = {
   cm_signin:['Sign in to join the community','കൂട്ടായ്മയിൽ ചേരാൻ സൈൻ ഇൻ ചെയ്യുക'], cm_signin2:['The farmer community works on the KrishiOne website after you sign in with Google.','Google ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്താൽ KrishiOne വെബ്സൈറ്റിൽ കൂട്ടായ്മ ഉപയോഗിക്കാം.'],
   cm_loading:['Loading posts','പോസ്റ്റുകൾ വരുന്നു'], cm_err:['Could not load the community. Check the internet.','കൂട്ടായ്മ തുറക്കാനായില്ല. ഇന്റർനെറ്റ് നോക്കുക.'],
   cm_now:['just now','ഇപ്പോൾ'], cm_m:['min ago','മിനിറ്റ് മുൻപ്'], cm_h:['h ago','മണിക്കൂർ മുൻപ്'], cm_d:['d ago','ദിവസം മുൻപ്'], cm_you:['You','നിങ്ങൾ'],
+  cm_search:['Search posts','പോസ്റ്റുകളിൽ തിരയുക'], cm_allcrops:['All crops','എല്ലാ വിളകളും'], cm_alldist:['All districts','എല്ലാ ജില്ലകളും'], cm_dist:['District','ജില്ല'],
+  cm_found:['{n} of the latest {m} posts','പുതിയ {m} പോസ്റ്റുകളിൽ {n} എണ്ണം'], cm_nomatch:['No posts match. Try other words or clear the filters.','ഒത്തുവരുന്ന പോസ്റ്റില്ല. മറ്റു വാക്കുകൾ നോക്കുക, അല്ലെങ്കിൽ ഫിൽട്ടർ മാറ്റുക.'],
+  cm_private:['Other farmers see only your name, district and what you post here. Your farm records, money, plots and email are never shown.','മറ്റു കർഷകർ നിങ്ങളുടെ പേരും ജില്ലയും ഇവിടെ എഴുതുന്നതും മാത്രമേ കാണൂ. നിങ്ങളുടെ കൃഷി രേഖകളും പണവും സ്ഥലങ്ങളും ഇമെയിലും ഒരിക്കലും കാണിക്കില്ല.'],
   cm_rules:['Be kind. Do not share phone numbers or bank details here.','മാന്യമായി പെരുമാറുക. ഫോൺ നമ്പറോ ബാങ്ക് വിവരങ്ങളോ ഇവിടെ പങ്കുവെക്കരുത്.'],
   ask_fail:['Could not get an answer just now. Please try again.','ഇപ്പോൾ ഉത്തരം കിട്ടിയില്ല. ഒന്നുകൂടി ശ്രമിക്കുക.'],
   net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'],
@@ -2186,7 +2191,7 @@ $('#chatSugg').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#chatLog').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; const i = +b.dataset.say; speak(i<0 ? t('ask_hi') : chat[i]?.t?.replace(/\*\*|^[-*•]\s+/gm,''), true); });
 
 /* Farmer community */
-const CM = {sort:'latest', type:'', posts:null, err:false, unsub:null, sortOn:null, open:{}, cmts:{}, counts:{}, draft:'', dtype:'question', dcrop:'', hidden:new Set(JSON.parse(localStorage.getItem('k1hide')||'[]'))};
+const CM = {q:'', fcrop:'', fdist:'', sort:'latest', type:'', posts:null, err:false, unsub:null, sortOn:null, open:{}, cmts:{}, counts:{}, draft:'', dtype:'question', dcrop:'', hidden:new Set(JSON.parse(localStorage.getItem('k1hide')||'[]'))};
 const ago = ms => { const m = Math.max(0, (Date.now()-ms)/60000); return m<1 ? t('cm_now') : m<60 ? `${Math.floor(m)} ${t('cm_m')}` : m<1440 ? `${Math.floor(m/60)} ${t('cm_h')}` : m<10080 ? `${Math.floor(m/1440)} ${t('cm_d')}` : fd(new Date(ms),{day:'numeric',month:'short'}); };
 const avColor = s => `hsl(${[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 40%)`;
 const cmWatch = () => {
@@ -2220,9 +2225,15 @@ const drawFeed = () => {
   const box = $('#commFeed'); if (!box) return;
   if (CM.err && !CM.posts) { box.innerHTML = `<div class="card empty"><b>${esc(t('cm_err'))}</b></div>`; return; }
   if (!CM.posts) { box.innerHTML = `<div class="card empty"><span class="dots">${esc(t('cm_loading'))}</span></div>`; return; }
-  const list = CM.posts.filter(p => !CM.hidden.has(p.id) && (!CM.type || p.type===CM.type));
+  const words = lc(CM.q).trim().split(/\s+/).filter(Boolean);
+  const list = CM.posts.filter(p => !CM.hidden.has(p.id) && (!CM.type || p.type===CM.type) && (!CM.fcrop || p.crop===CM.fcrop) && (!CM.fdist || p.district===CM.fdist)
+    && (!words.length || words.every(w => lc([p.text, p.name, p.district, cropOf(p.crop)?.en, cropOf(p.crop)?.ml].filter(Boolean).join(' ')).includes(w))));
+  const dists = [...new Set(CM.posts.map(p => p.district).filter(Boolean))].sort(), ds = $('#cmDist');
+  if (ds && ds.dataset.sig !== dists.join('|')) { ds.dataset.sig = dists.join('|'); ds.innerHTML = `<option value="">${esc(t('cm_alldist'))}</option>` + dists.map(d => `<option value="${esc(d)}" ${d===CM.fdist?'selected':''}>${esc(d)}</option>`).join(''); ds.hidden = !dists.length; }
+  const on = !!(words.length || CM.fcrop || CM.fdist), cnt = $('#cmCount');
+  if (cnt) cnt.textContent = on ? t('cm_found').replace('{n}', list.length).replace('{m}', CM.posts.length) : '';
   const focus = document.activeElement?.closest?.('[data-cform]')?.dataset.cform, val = focus ? document.activeElement.value : '';
-  box.innerHTML = list.length ? list.map(postHtml).join('') : `<div class="card empty"><b>${esc(t('cm_empty'))}</b>${esc(t('cm_empty2'))}</div>`;
+  box.innerHTML = list.length ? list.map(postHtml).join('') : on ? `<div class="card empty"><b>${esc(t('cm_nomatch'))}</b><button class="btn ghost sm" type="button" id="cmClear" style="margin-top:10px">${esc(t('rf_clear'))}</button></div>` : `<div class="card empty"><b>${esc(t('cm_empty'))}</b>${esc(t('cm_empty2'))}</div>`;
   if (focus) { const i = $(`[data-cform="${focus}"] input`); if (i) { i.value = val; i.focus(); } }
 };
 R.community = () => {
@@ -2238,9 +2249,13 @@ R.community = () => {
         <textarea id="cmText" maxlength="2000" style="margin-top:12px" placeholder="${esc(t('cm_ph'))}" aria-label="${esc(t('cm_ph'))}">${esc(CM.draft)}</textarea>
         <div class="bar"><select id="cmCrop" aria-label="${esc(t('cm_crop'))}"><option value="">${esc(t('cm_crop'))}</option>${CROPS.filter(c=>c.cat!=='other').map(c=>`<option value="${c.k}" ${CM.dcrop===c.k?'selected':''}>${esc(ML()?c.ml:c.en)}</option>`).join('')}</select>
           <button class="btn" type="submit" id="cmPost">${esc(t('cm_post'))}</button></div>
-        <p class="small" style="margin-top:10px">${esc(t('cm_rules'))}</p></form>
+        <p class="small" style="margin-top:10px">${esc(t('cm_rules'))}</p>
+        <p class="cmpriv">${I.shield||''}<span>${esc(t('cm_private'))}</span></p></form>
       <div class="cfilter">${seg('csort', CM.sort, [['latest',t('cm_latest')],['popular',t('cm_popular')]])}
         <div class="chips" style="margin:0">${[['',t('cm_all')],['question',t('cm_question')],['tip',t('cm_tip')],['experience',t('cm_experience')]].map(([v,l])=>`<button type="button" class="${CM.type===v?'on':''}" data-ctype="${v}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="cmsearch"><label class="rsearch"><span class="sr">${esc(t('cm_search'))}</span>${I.search||''}<input type="search" id="cmQ" value="${esc(CM.q)}" placeholder="${esc(t('cm_search'))}" aria-label="${esc(t('cm_search'))}"></label>
+        <div class="rsel"><select id="cmFCrop" aria-label="${esc(t('cm_crop'))}"><option value="">${esc(t('cm_allcrops'))}</option>${CROPS.filter(c=>c.cat!=='other').map(c=>`<option value="${c.k}" ${CM.fcrop===c.k?'selected':''}>${esc(ML()?c.ml:c.en)}</option>`).join('')}</select>
+        <select id="cmDist" aria-label="${esc(t('cm_dist'))}" hidden></select></div><p class="small mute" id="cmCount" aria-live="polite"></p></div>
       <div class="stk" id="commFeed"></div>`;
   }
   cmWatch(); drawFeed();
@@ -2276,7 +2291,9 @@ document.addEventListener('click', async e => {
   if ((v = q('cdel'))) { if (!confirm(t('cm_delc_q'))) return; const [pid,cid] = v.split('|'); K.uncomment(pid,cid).then(()=>{ CM.counts[pid] = Math.max(0,(CM.counts[pid]||1)-1); }).catch(err=>{ console.warn(err); toast(t('cm_failed')); }); return; }
   if ((v = q('prep'))) { const why = prompt(t('cm_report_q')); if (why==null) return; K.report(v, why).catch(()=>{}); CM.hidden.add(v); try { localStorage.setItem('k1hide', JSON.stringify([...CM.hidden].slice(-300))); } catch (err) {} toast(t('cm_reported')); drawFeed(); }
 });
-document.addEventListener('change', e => { if (e.target.id==='cmCrop') CM.dcrop = e.target.value; });
+document.addEventListener('change', e => { if (e.target.id==='cmCrop') CM.dcrop = e.target.value; else if (e.target.id==='cmFCrop') { CM.fcrop = e.target.value; drawFeed(); } else if (e.target.id==='cmDist') { CM.fdist = e.target.value; drawFeed(); } });
+document.addEventListener('input', e => { if (e.target.id==='cmQ') { CM.q = e.target.value; drawFeed(); } });
+document.addEventListener('click', e => { if (e.target.closest('#cmClear')) { CM.q = ''; CM.fcrop = ''; CM.fdist = ''; ['cmQ','cmFCrop','cmDist'].forEach(id => { const el = $('#'+id); if (el) el.value = ''; }); drawFeed(); } });
 document.addEventListener('input', e => { if (e.target.id==='cmText') CM.draft = e.target.value; });
 setInterval(() => { if (route==='community' && CM.posts && !document.activeElement?.closest?.('#commFeed')) drawFeed(); }, 60000);
 

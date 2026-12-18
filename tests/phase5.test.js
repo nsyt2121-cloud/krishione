@@ -172,3 +172,21 @@ test('Ask AI gets worked-out facts: this month by crop, yesterday, crops near ha
   assert.match(pr, /answer only from FARM FACTS/);
   assert.doesNotMatch(pr, /Farm data: /);
 });
+
+test('community search and crop/district filters work on the loaded posts, and the privacy note is shown', () => {
+  const { T, win, doc } = app({ now: NOW });
+  win.K1community = { watch: () => () => {}, uid: 'me' };
+  T.R.community();
+  assert.match(doc.querySelector('.cmpriv').textContent, /records, money, plots and email are never shown/);
+  T.CM.posts = [
+    { id: 'a', type: 'question', crop: 'banana', district: 'Thrissur', name: 'Ravi', text: 'Banana leaves turning yellow', likes: 0, at: Date.now() },
+    { id: 'b', type: 'tip', crop: 'paddy', district: 'Palakkad', name: 'Sita', text: 'Drain the field before harvest', likes: 2, at: Date.now() },
+  ];
+  T.CM.q = 'yellow'; T.drawFeed();
+  assert.equal(doc.querySelectorAll('#commFeed [data-like]').length, 1);
+  T.CM.q = ''; T.CM.fdist = 'Palakkad'; T.drawFeed();
+  assert.match(doc.querySelector('#commFeed').textContent, /Drain the field/);
+  assert.match(doc.querySelector('#cmCount').textContent, /1 of the latest 2 posts/);
+  T.CM.fdist = ''; T.CM.fcrop = 'cowpea'; T.drawFeed();
+  assert.match(doc.querySelector('#commFeed').textContent, /No posts match/);
+});
