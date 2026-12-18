@@ -11,20 +11,26 @@ An AI-powered, Malayalam-first farm book for small farmers in Kerala. The farmer
 | 16-day weather forecast and place search | Open-Meteo (free, no key, no AI limit) | `getForecast()`, `geoSearch()` |
 | Planting advice ("is now a good time to plant kappa?") | Season calendar + forecast + market prices on the phone; AI with web search for more detail | `plantAdvice()`, `#plantGo` |
 | Personal tips from the farmer's own records | Calculated from the ledger, market comparison and forecast | `#getTips` handler |
+| Ask AI: a farm chatbot that answers crop, pest, fertilizer and market questions in Malayalam or English, using the farmer's own records | Gemini (free tier) or Claude | `R.ask`, `chatPrompt()` |
+| AI answer on a community question | Same chatbot, started from the post | `data-aians` handler |
 | Reading confirmations and plans aloud | Browser speech synthesis | `shim.js` |
 
 The harvest-to-sale plan uses crop age, forecast data and the net market earnings for the selected unit and quantity. Kilograms and quintals convert by weight. Bunches, bags and counts stay separate. A blank truck cost is unknown, and a local sale with no transport cost can be entered as zero.
 
+**Agri calculator** (works offline, no AI): fertilizer bags from an N-P-K dose (phosphorus source first, then urea for the rest of the nitrogen, then potash), spray mix per tank, plant count from spacing, seed needed, and land units (cent, acre, hectare, are, m², ft²). Crop presets are general KAU Package of Practices values; a soil test or Krishi Bhavan advice comes first.
+
+**Farmer community**: signed-in farmers post questions, tips and experiences, like and reply, report a post, and ask the AI to answer a question. Posts show the farmer's name and district only.
+
 An unverified or incomplete spray record puts the affected harvest plan on hold. Use the record editor to enter the product, crop, field and pre-harvest interval from the applicable product label. KrishiOne calculates dates from those entries. It does not verify product labels or choose an interval.
 
-Every AI-understood record is confirmed by the farmer before it is saved. The built-in dialect parser handles common notes offline, and unrecognized notes wait in a queue. On Vercel, records and trips are stored on the current device. Rain alerts refresh in the app while it is open. Shared-trip suggestions use trips and neighbours already entered in the planner.
+Every AI-understood record is confirmed by the farmer before it is saved. The built-in dialect parser handles common notes offline, and unrecognized notes wait in a queue. Without sign-in, records are stored on the current device. Rain alerts refresh in the app while it is open.
 
 ## Files
 
 - `index.html` – the whole app (UI, dialect parser, ledger, decision engine).
 - `shim.js` – connects the page to the AI endpoint and browser speech features.
 - `api/ask.js` – Vercel serverless function that calls the AI model (Gemini free tier by default, Claude optional). Keys stay on the server.
-- `login.js`, `firestore.rules`, `firebase-config.json` – sign-in (phone OTP or Google) and the per-farmer database.
+- `login.js`, `firestore.rules`, `firebase-config.json` – sign-in (phone OTP or Google), the per-farmer database and the farmer community.
 - `sw.js`, `manifest.webmanifest`, `icon.svg` – installable app that opens offline.
 
 ## Deploy on Vercel
@@ -43,7 +49,7 @@ Every AI-understood record is confirmed by the farmer before it is saved. The bu
 
 1. At console.firebase.google.com create a project, then **Add app → Web**. Copy the `firebaseConfig` values into `firebase-config.json` (`apiKey`, `authDomain`, `projectId`, `appId`). This config is public by design; the rules below protect the data.
 2. **Authentication → Sign-in method**: turn on **Google** and **Phone**. Under **Settings → Authorized domains** add your Vercel domain.
-3. **Firestore Database → Create database**, then paste `firestore.rules` into **Rules** and publish. Each farmer can read and write only `users/{their uid}`.
+3. **Firestore Database → Create database**, then paste `firestore.rules` into **Rules** and publish. Each farmer can read and write only `users/{their uid}`. Community posts (`posts/`, with `comments/` under each) are readable by signed-in farmers; each farmer can delete only their own, a like changes only their own entry, and `reports/` can only be created (read them in the console).
 4. Phone OTP sends real SMS; Firebase may ask for a billing account on the project for it. Until Phone is switched on, keep `"phoneSignIn": false` in `firebase-config.json` so the sign-in screen shows Google only. Google sign-in and Firestore stay on the free plan.
 
 ## Run locally
