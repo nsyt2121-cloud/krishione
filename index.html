@@ -1356,7 +1356,7 @@ R.market = F => {
   }
   const day = S.prefs.priceDay[c.k], src = S.prefs.priceSrc[c.k] || [];
   $('#offp').innerHTML = offHtml(c);
-  $('#psrc').innerHTML = day ? `${day==='sample'?esc(t('samplenote')):esc(fd(day))}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}${S.prefs.priceNote[c.k]?`<br>${esc(S.prefs.priceNote[c.k])}`:''}` : '';
+  $('#psrc').innerHTML = day ? `${day==='sample'?esc(t('samplenote')):esc(fd(day))}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}${S.prefs.priceNote[c.k] && !/null|unavailable/i.test(S.prefs.priceNote[c.k])?`<br>${esc(S.prefs.priceNote[c.k])}`:''}` : '';
 };
 R.harvest = F => {
   const names = Object.keys(F.fields).filter(n=>F.fields[n].sow);
@@ -1820,8 +1820,10 @@ $('#getPrices').addEventListener('click', async e => {
     let n = 0;
     (v?.markets||[]).forEach(r=>{ const m = S.prefs.markets.find(x=>lc(x.n)===lc(r?.name)); const p = num(r?.price); if (m && p && p>0 && p<1e6) { m.prices[c.k] = Math.round(p); n++; } });
     const pc = num(v?.procurement);
+    if (!n && !(pc>0)) { toast(t('noprice')); busyBtn(b, false); return; }   // nothing found: leave the table as it was
+    const note = String(v?.note||'').slice(0,200);
     S.prefs.priceDay[c.k] = iso(today()); S.prefs.priceSrc[c.k] = srcs(v?.sources);
-    S.prefs.priceNote[c.k] = [pc && pc>0 ? `${ML()?'സർക്കാർ സംഭരണ വില':'Government procurement price'}: ${rs(pc)} / ${uName(c.unit)}.` : '', String(v?.note||'').slice(0,200)].filter(Boolean).join(' ');
+    S.prefs.priceNote[c.k] = [pc && pc>0 ? `${ML()?'സർക്കാർ സംഭരണ വില':'Government procurement price'}: ${rs(pc)} / ${uName(c.unit)}.` : '', /null|unavailable|not available|no data/i.test(note) ? '' : note].filter(Boolean).join(' ');
     $('#mkt').innerHTML = ''; savePrefs();
     if (!n) toast(t('noprice'));
   } catch(err) { toast(errMsg(err)); }
