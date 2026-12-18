@@ -2123,7 +2123,7 @@ const farmFacts = F => {
   const L = [], d0 = iso(today()), y = iso(addDays(today(),-1)), w7 = iso(addDays(today(),-7)), mk = d0.slice(0,7);
   const pm = new Date(today().getFullYear(), today().getMonth()-1, 1), pk = iso(pm).slice(0,7);
   const money = (label, es) => { const m = sumMoney(es); L.push(`${label}: money in ₹${Math.round(m.in)}, spent ₹${Math.round(m.out)}${m.due ? `, still to receive ₹${Math.round(m.due)}` : ''}.`);
-    const byCrop = groupMoney({...F, es}, 'crop').filter(x => x.out || x.in).map(x => `${x.label}: spent ₹${Math.round(x.out)}, in ₹${Math.round(x.in)}`);
+    const byCrop = groupMoney({...F, es}, 'crop').filter(x => x.out || x.in).map(x => `${x.k==='~farm' ? 'Whole farm (no crop named)' : x.label}: spent ₹${Math.round(x.out)}, in ₹${Math.round(x.in)}`);
     if (byCrop.length) L.push(`  by crop: ${byCrop.join('; ')}.`);
     const byCat = {}; for (const e of es) { const v = moneyOf(e).out; if (v) { const c = guessCat(e); byCat[c] = (byCat[c]||0) + v; } }
     if (Object.keys(byCat).length) L.push(`  spending by type: ${Object.entries(byCat).map(([c,v]) => `${c} ₹${Math.round(v)}`).join('; ')}.`); };
@@ -2161,7 +2161,7 @@ Follow Kerala Agricultural University (KAU) and Krishi Bhavan practice. Prefer s
 Today: ${iso(today())}. Farmer's place: ${S.prefs.place||'Kerala'}.
 FARM FACTS (worked out by the app from the farmer's own records; these are the only facts about this farm):
 ${ff.length > 7000 ? ff.slice(0, 7000) + '\n(more records not shown)' : ff}
-Rules for questions about the farmer's own farm (money, records, crops, stock, harvest): answer only from FARM FACTS; quote the numbers as given, do not add them up again. If the answer is not in FARM FACTS, say it is not recorded in KrishiOne and suggest recording it. Never invent records, amounts or dates.
+Rules for questions about the farmer's own farm (money, records, crops, stock, harvest): answer only from FARM FACTS; quote the numbers as given, do not add them up again. If the answer is not in FARM FACTS, say it is not recorded in KrishiOne and suggest recording it. Money that names no crop or plot is listed under "Whole farm": when asked about one crop, also say how much was spent on the whole farm without a crop named, so the farmer is not misled. Never invent records, amounts or dates.
 When you give general farming advice, keep it clearly separate from the farmer's records (for example "In general, …"), and do not present it as something from their farm.
 ${hist ? 'Conversation so far:\n'+hist+'\n' : ''}Farmer's latest message: """${text}"""
 
