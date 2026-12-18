@@ -3,7 +3,7 @@
 An AI-powered, Malayalam-first farm book for small farmers in Kerala. The farmer speaks in their own dialect, checks what the app understood, and saves it. Records then drive stock, money, spray safety and a harvest-to-sale plan.
 
 ## Where AI is used
-
+a
 | Feature | AI | Code |
 |---|---|---|
 | Speech to text | Browser speech recognition in Malayalam (`ml-IN`) | `index.html` (`webSpeech`) |
