@@ -27,7 +27,7 @@ async function keralaRows(key) {
       let r;
       try { r = await fetch(`${BASE}?api-key=${encodeURIComponent(key)}&format=json&limit=1000&offset=${offset}&${f}`, { signal: ctl.signal }); }
       finally { clearTimeout(t); }
-      if (r.status === 401 || r.status === 403) { const m = (await r.text().catch(()=>"")).slice(0, 200); throw { status: 503, error: "bad_key", detail: r.status + " " + m }; }
+      if (r.status === 401 || r.status === 403) { const m = (await r.text().catch(()=>"")).slice(0, 200); throw { status: 503, error: "bad_key", detail: r.status + " " + m, keyShape: { length: key.length, looksRight: /^579b[0-9a-f]{52}$/.test(key) } }; }
       if (!r.ok) throw { status: 502, error: "source", detail: r.status };
       const j = await r.json();
       const recs = Array.isArray(j.records) ? j.records : [];
@@ -67,6 +67,6 @@ export default async function handler(req, res) {
     res.setHeader("cache-control", "s-maxage=1800, stale-while-revalidate=3600");
     return res.status(200).send(JSON.stringify({ crop, unit: "quintal", rows: out, total: rows.length, source: "https://agmarknet.gov.in/" }));
   } catch (e) {
-    return res.status(e?.status || 500).send(JSON.stringify({ error: e?.error || "server", detail: e?.detail }));
+    return res.status(e?.status || 500).send(JSON.stringify({ error: e?.error || "server", detail: e?.detail, keyShape: e?.keyShape }));
   }
 }
