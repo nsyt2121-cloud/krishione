@@ -36,6 +36,15 @@ Each plot has a name, location, area (acres, cents or hectares), crop, variety, 
 - Money can be viewed by month, season (Virippu / Mundakan / Puncha, grouped by calendar month), year, crop and plot.
 - Using more fertiliser than the records show in stock gives a warning, not a block, since not every purchase may have been recorded.
 
+## Weather, harvest, market, Ask AI, community
+
+- Weather (Open-Meteo, free): current conditions, the next 24 hours, 16 days, humidity, wind and the time it was updated. A day with no rain data is shown as "No data", never as dry. A forecast older than 12 hours is never used to pick a harvest day. Heavy-rain alerts use IMD's names for daily rain amounts (heavy 64.5 mm, very heavy 115.6 mm, extremely heavy 204.5 mm); they come from forecast figures and are not official warnings. Plot places get their own buttons.
+- Harvest: a forecast day reads as "looks dry (forecast)". Ready dates are approximate. The farmer can say a crop is ready and record the harvest from the plan. A spray with no recorded waiting period shows "Safety status unknown" and holds the harvest.
+- Market: every price shows its source (Agmarknet with date, typed by you, or sample). Markets are compared on net earnings after truck cost, commission % and other costs. Agmarknet prices fetched over time are kept as "prices you have checked". No price ever comes from the AI.
+- Dashboard: a weather card that says when the forecast is not loaded, weather warnings and plot jobs in Today, and a crop-progress card.
+- Ask AI: questions about your own farm are answered only from facts the app works out from your records.
+- Community: search, crop and district filters over the latest posts, and a note on what is public.
+
 ## Tests
 
 `npm test` runs the automated tests in `tests/`. They load the real `index.html` in jsdom and check records, money, stock, calculators, plots and the pages. Speech recognition, sign-in and the live AI are not covered by these tests.
