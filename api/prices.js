@@ -27,7 +27,7 @@ async function keralaRows(key) {
       let r;
       try { r = await fetch(`${BASE}?api-key=${encodeURIComponent(key)}&format=json&limit=1000&offset=${offset}&${f}`, { signal: ctl.signal }); }
       finally { clearTimeout(t); }
-      if (r.status === 401 || r.status === 403) throw { status: 503, error: "bad_key" };
+      if (r.status === 401 || r.status === 403) { const m = (await r.text().catch(()=>"")).slice(0, 200); throw { status: 503, error: "bad_key", detail: r.status + " " + m }; }
       if (!r.ok) throw { status: 502, error: "source", detail: r.status };
       const j = await r.json();
       const recs = Array.isArray(j.records) ? j.records : [];
@@ -43,7 +43,7 @@ const num = (v) => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); re
 
 export default async function handler(req, res) {
   res.setHeader("content-type", "application/json");
-  const key = process.env.DATA_GOV_KEY;
+  const key = (process.env.DATA_GOV_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) return res.status(503).send(JSON.stringify({ error: "no_key" }));
   const crop = String(req.query?.crop || "");
   const re = NAMES[crop];
