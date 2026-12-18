@@ -1,0 +1,11 @@
+{
+  "name": "KrishiOne",
+  "short_name": "KrishiOne",
+  "description": "Malayalam voice farm book for Kerala farmers",
+  "start_url": "/#farm",
+  "display": "standalone",
+  "background_color": "#f6f4ec",
+  "theme_color": "#2f6b3a",
+  "lang": "ml",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

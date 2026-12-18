@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<script src="/shim.js"></script>
+<title>KrishiOne</title>
+<meta name="claude:search" content="KrishiOne, a working Malayalam voice farm book. Speak in any Kerala dialect (Thiruvananthapuram to Kasaragod) or type what you did in the field, confirm what was understood, then save; Claude turns it into records, and common words are understood on the phone even without internet that update stock, money in and out, spray safety dates and a harvest-to-sale plan for paddy, tapioca, banana, vegetables and more. Market prices and weather can be fetched by web search, shared truck costs are split, and tips come from your own records. Minimal light design with English and Malayalam modes, plus a scroll-animated introduction website. Farm management app, crop diary, farm ledger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg1:light-dark(#fbf7ee,#0f1813);
+  --bg2:light-dark(#eef4e6,#122019);
+  --ink:light-dark(#1c2a1f,#e9efe4);
+  --mute:light-dark(#68766a,#9fae9f);
+  --green:light-dark(#2f6b3b,#86c690);
+  --deep:light-dark(#1d4626,#0a160e);
+  --leaf:light-dark(#9cc775,#4f8f57);
+  --gold:light-dark(#d99a1e,#f0b840);
+  --soil:light-dark(#7a4e2d,#b98a5f);
+  --card:light-dark(#ffffff,#152219);
+  --line:light-dark(#e6ebdf,#233528);
+  --soft:light-dark(#f4f7ef,#19291e);
+  --sky1:light-dark(#fde8cc,#16241e);
+  --sky2:light-dark(#e8f2e8,#0f1b15);
+  --hill1:light-dark(#d3e5c8,#1e3326);
+  --hill2:light-dark(#afd098,#1a2e21);
+  --field:light-dark(#a3c977,#2b4a2d);
+  --field2:light-dark(#8cb862,#24402a);
+  --stalk:light-dark(#62a041,#5d9a55);
+  --grain:light-dark(#d9a83a,#c99a3a);
+  --sun:light-dark(#ffd58a,#e9e4c8);
+  --white:light-dark(#ffffff,#e9efe2);
+  --hillT:light-dark(#b9d7a3,#20382a);--road:light-dark(#626d73,#2a3238);--glass:light-dark(#cfe6f3,#3a5566);--hground:light-dark(#d9b866,#4a3e18);--hstalk:light-dark(#a88a2c,#9a8030);--bline:light-dark(#9aa79a,#56635a);--gridl:light-dark(rgba(20,80,60,.12),rgba(200,255,230,.1));
+  --red:light-dark(#b4462b,#f08a6c);
+  --font:"Inter",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.2,1.4,.4,1);
+}
+html[lang=ml]{--font:"Noto Sans Malayalam","Inter",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--bg1);font:16px/1.65 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html[lang=ml] body{line-height:1.8;font-size:15.5px}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em;line-height:1.2}
+p{margin:0}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--green);color:var(--bg1);font-weight:500;text-decoration:none;cursor:pointer;transition:transform .3s var(--ease),opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.soft{background:var(--soft);color:var(--ink)}
+.btn.gold{background:#f2c14e;color:#22300f}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn.danger{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1px currentColor}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px;flex:none}
+.pad{padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* scenes */
+.sbox{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--t1),var(--t2))}
+.sbox svg{display:block;width:100%;height:100%}
+.s-voice{--t1:light-dark(#fff3da,#2a2614);--t2:light-dark(#ffdf9e,#3a3112)}
+.s-records{--t1:light-dark(#eef8e2,#16291a);--t2:light-dark(#cfe9b4,#1d3a22)}
+.s-ledger{--t1:light-dark(#fff4d4,#2a2512);--t2:light-dark(#f4d78a,#3b3014)}
+.s-market{--t1:light-dark(#ffeee3,#2c1d16);--t2:light-dark(#f9c9aa,#3e2618)}
+.s-transport{--t1:light-dark(#e6f3fb,#132230);--t2:light-dark(#c3e0f2,#18303f)}
+.s-weather{--t1:light-dark(#e9f0fa,#141f2e);--t2:light-dark(#c8d8ef,#1b2a40)}
+.s-harvest{--t1:light-dark(#fdf3d6,#29240f);--t2:light-dark(#ecd38f,#3a3212)}
+.s-insights{--t1:light-dark(#e3f5ef,#12261f);--t2:light-dark(#bfe6d9,#17362b)}
+.gb{transform-box:fill-box;transform-origin:center;animation:gb .9s ease-in-out infinite alternate}
+@keyframes gb{from{transform:scaleY(.25)}to{transform:scaleY(1.1)}}
+.rp{transform-box:fill-box;transform-origin:center;animation:rp 2.4s ease-out infinite}
+@keyframes rp{from{transform:scale(1);opacity:.7}to{transform:scale(2.1);opacity:0}}
+.wl{stroke-dasharray:1;stroke-dashoffset:1;animation:wl 5s var(--ease) infinite}
+@keyframes wl{0%{stroke-dashoffset:1}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.pen{animation:pen 5s var(--ease) infinite}
+@keyframes pen{0%{transform:translate(-60px,-30px)}35%,85%{transform:translate(0,24px)}100%{transform:translate(-60px,-30px)}}
+.tick{transform-box:fill-box;transform-origin:center;animation:tk 5s var(--spring) infinite}
+@keyframes tk{0%,40%{transform:scale(0)}50%,90%{transform:scale(1)}100%{transform:scale(0)}}
+.coin{animation:coin 2.4s cubic-bezier(.5,0,.7,1) infinite}
+@keyframes coin{0%{transform:translateY(-70px);opacity:0}15%{opacity:1}55%{transform:translateY(0);opacity:1}65%,100%{transform:translateY(6px);opacity:0}}
+.stack{transform-box:fill-box;transform-origin:bottom;animation:stk 4.8s var(--spring) infinite}
+@keyframes stk{0%{transform:scaleY(.2)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(.2)}}
+.ptag{transform-box:view-box;animation:swing 2.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.roll{animation:roll 9s linear infinite}
+@keyframes roll{to{transform:translateX(-320px)}}
+.dash{stroke-dasharray:18 14;animation:dash .5s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.bob{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.6px)}}
+.wh{transform-box:fill-box;transform-origin:center;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drift{animation:drift2 6s ease-in-out infinite alternate}
+@keyframes drift2{to{transform:translateX(18px)}}
+.drop{animation:drop2 1s linear infinite}
+@keyframes drop2{from{transform:translateY(0);opacity:0}20%{opacity:1}to{transform:translateY(62px);opacity:0}}
+.ripple{transform-box:fill-box;transform-origin:center;animation:rip 1.6s ease-out infinite}
+@keyframes rip{from{transform:scale(.2);opacity:.9}to{transform:scale(1.4);opacity:0}}
+.st{transform-box:fill-box;transform-origin:50% 100%;animation:sway var(--d,5s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes sway{from{transform:rotate(calc(var(--a,3deg) * -1))}to{transform:rotate(var(--a,3deg))}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 4.5s var(--ease) infinite}
+@keyframes dr{0%{stroke-dashoffset:1}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.popl{transform-box:fill-box;animation:popl 4.5s var(--spring) infinite}
+@keyframes popl{0%,10%{transform:scale(0)}30%,90%{transform:scale(1)}100%{transform:scale(0)}}
+
+/* WEBSITE */
+#site nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:28px;padding:14px max(5vw,18px);transition:background .4s,box-shadow .4s}
+#site nav.on{background:color-mix(in srgb,var(--bg1) 92%,transparent);box-shadow:0 1px 0 var(--line)}
+#site nav .links{display:flex;gap:28px;margin-left:auto}
+#site nav .links button{white-space:nowrap;background:none;border:0;padding:6px 0;color:var(--mute);cursor:pointer;font-size:15px}
+#site nav .links button:hover{color:var(--ink)}
+@media(max-width:1000px){#site nav .links{display:none}#site nav .btn{margin-left:auto}}
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 75%)}
+.htext{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding-top:clamp(110px,17vh,170px);will-change:transform,opacity}
+.htext .kick{display:block;font-family:"Noto Sans Malayalam",sans-serif;font-size:17px;color:var(--green);margin-bottom:16px}
+.htext h1{font-size:clamp(38px,5.2vw,64px);letter-spacing:-.03em;line-height:1.08;max-width:14ch}
+.htext p{color:var(--mute);font-size:18px;max-width:46ch;margin-top:20px}
+.htext .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.scape{position:absolute;inset:auto 0 0 0;height:48%}
+.scape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.birds{position:absolute;top:24%;left:0;width:100%;height:120px;pointer-events:none;z-index:1}
+.flock{animation:fly 36s linear infinite}
+@keyframes fly{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .7s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.5)}}
+.cue{position:absolute;left:50%;bottom:24px;z-index:3;translate:-50% 0;display:grid;justify-items:center;gap:6px;font-size:13px;color:var(--white)}
+.cue i{width:9px;height:15px;border-radius:50%/60% 60% 40% 40%;background:var(--grain);animation:seedfall 1.8s var(--ease) infinite}
+@keyframes seedfall{0%{transform:translateY(-10px);opacity:0}30%{opacity:1}80%{transform:translateY(14px);opacity:1}100%{transform:translateY(18px);opacity:0}}
+.push{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s var(--ease)}
+.frond{transform-box:fill-box;transform-origin:0% 50%;animation:sway 6s ease-in-out infinite alternate}
+.cloud{animation:drift 70s linear infinite}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(1400px)}}
+.lab{font-size:14px;color:var(--green);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.lab::before{content:"";width:24px;height:1.5px;background:currentColor}
+.sec h2{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.025em;line-height:1.12}
+.aim{height:230vh;position:relative}
+.aim .sticky{position:sticky;top:0;height:100svh;display:grid;align-content:center}
+.aim p.big{font-size:clamp(28px,3.8vw,50px);line-height:1.25;font-weight:500;letter-spacing:-.02em;max-width:22ch}
+.aim p.big span{opacity:.15;transition:opacity .35s,color .35s}
+.aim p.big span.lit{opacity:1}
+.aim p.big span.key.lit{color:var(--green)}
+.ba{height:250vh;position:relative;background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+.ba .sticky{position:sticky;top:0;height:100svh;display:grid;align-content:center}
+.baw{position:relative;border-radius:24px;overflow:hidden;min-height:400px;margin-top:32px}
+.layer{position:absolute;inset:0;padding:clamp(22px,3vw,40px);display:grid;grid-template-rows:auto 1fr;gap:22px}
+.layer .hd b{font-size:22px;font-weight:600;display:block}
+.layer .hd span{font-size:15px;opacity:.75}
+.layer .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;align-content:start}
+.layer .r{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+.layer .r svg{width:26px;height:26px;flex:none}
+.before{background:light-dark(#efe9dc,#221f19);color:light-dark(#5a4f42,#b5aa98)}
+.after{background:var(--green);color:#f3f8ec;clip-path:inset(0 100% 0 0)}
+.after .r svg{color:#f2c14e}
+.divi{position:absolute;top:0;bottom:0;left:0;width:2px;background:#f2c14e;z-index:3;translate:-1px 0}
+.divi i{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#f2c14e;display:grid;place-items:center}
+.divi svg{width:22px;height:22px;color:#1c4826}
+@media(max-width:760px){.layer .rows{grid-template-columns:1fr;gap:0}.layer .r{padding:9px 0;font-size:15px}.baw{min-height:500px}}
+.grow{height:420vh;position:relative;background:linear-gradient(180deg,var(--bg2),var(--bg1))}
+.grow .sticky{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;max-width:1180px;margin:0 auto}
+.plantbox{position:relative;height:min(76svh,600px);display:grid;place-items:center}
+.plantbox svg{height:100%;width:auto;max-width:100%;overflow:visible}
+.plantbox .ring{position:absolute;width:min(70%,400px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sun) 60%,transparent),transparent 70%);top:4%}
+#pl .gr{transition:fill 1.2s}
+#pl.ripe .gr{fill:var(--grain)}
+.stages{position:relative;min-height:300px}
+.stage{position:absolute;inset:0;opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none}
+.stage.on{opacity:1;transform:none;pointer-events:auto}
+.stage .k{font-size:14px;color:var(--green)}
+.stage h2{margin-top:10px;font-size:clamp(28px,3.2vw,40px)}
+.stage p{color:var(--mute);font-size:17px;margin-top:14px;max-width:42ch}
+.track{display:flex;gap:8px;margin-bottom:28px}
+.track i{height:3px;flex:1;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.track i b{position:absolute;inset:0;background:var(--green);transform-origin:left;transform:scaleX(0)}
+@media(max-width:860px){.grow .sticky{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;align-content:center;padding-top:70px}.plantbox{height:34svh}.stages{min-height:280px}}
+.ride{height:330vh;position:relative;background:var(--deep);color:#eef4e6}
+.ride .sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;align-content:center;gap:34px}
+.ride .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.ride h2{color:#fff;max-width:14ch}
+.ride .head p{color:#b9cdb0;max-width:36ch}
+.rtrack{display:flex;gap:18px;will-change:transform;padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
+.fcard{flex:none;width:min(300px,74vw);border-radius:22px;overflow:hidden;background:#22492b;display:flex;flex-direction:column;text-decoration:none;color:#eef4e6;transition:transform .5s var(--ease)}
+.fcard:hover{transform:translateY(-6px)}
+.fcard .sbox{height:160px}
+.fcard .tx{padding:18px 20px 22px}
+.fcard h3{font-size:17px;color:#fff}
+.fcard p{color:#c0d3b7;font-size:14.5px;margin-top:6px}
+.rbar{height:2px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 max(5vw,18px)}
+.rbar i{display:block;height:100%;background:#f2c14e;transform-origin:left;transform:scaleX(0)}
+.final{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--bg2),light-dark(#f6e6be,#2a2a14));min-height:88svh}
+.final .wrap{padding-top:clamp(80px,14vh,140px);position:relative;z-index:2;text-align:center;display:grid;justify-items:center;gap:18px}
+.final p{color:var(--mute);font-size:17px;max-width:42ch}
+.final svg{position:absolute;inset:auto 0 0;width:100%;height:44%}
+.foot{display:flex;flex-wrap:wrap;gap:10px 28px;padding:20px max(5vw,18px);font-size:13.5px;color:#a9bca0;background:#14261a}
+.foot b{color:#fff;margin-right:auto;font-weight:600}
+
+/* APP */
+#app{min-height:100svh;display:grid;grid-template-columns:230px minmax(0,1fr);background:linear-gradient(170deg,var(--bg1),var(--bg2) 70%)}
+.rail{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;gap:2px;padding:24px 14px;border-right:1px solid var(--line);overflow:auto}
+.rail .logo{padding:0 10px 22px}
+.rail a{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--mute);font-size:15px;transition:background .25s,color .25s}
+.rail a svg{width:20px;height:20px;flex:none}
+.rail a:hover{color:var(--ink);background:var(--soft)}
+.rail a.on{color:var(--ink);background:var(--card);box-shadow:0 0 0 1px var(--line);font-weight:500}
+.rail .grow2{flex:1}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:8px 12px;line-height:1.4}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.sync.ok i{background:var(--green)}.sync.load i{background:var(--gold);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:18px clamp(18px,4vw,48px) 0}
+.topbar .logo{display:none;margin-right:auto}
+.lang{display:inline-flex;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.lang button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 12px;cursor:pointer;font-size:14px;color:var(--mute)}
+.lang button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.main{width:100%;max-width:880px;margin:0 auto;padding:22px clamp(18px,4vw,48px) 120px}
+.pt{margin:14px 0 28px}
+.pt h1{font-size:clamp(26px,3vw,32px)}
+.pt p{color:var(--mute);margin-top:6px;max-width:56ch}
+.pg{display:none}
+.pg.on{display:block;animation:enter .6s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,2.4vw,26px);box-shadow:0 0 0 1px var(--line)}
+.card h2{font-size:18px}
+.card h2+p{color:var(--mute);font-size:14.5px;margin-top:2px}
+.stk{display:grid;gap:20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:700px){.g2{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .ic{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--green)}
+.row .ic svg{width:20px;height:20px}
+.row .t{flex:1}
+.row .t b{font-weight:500;display:block}
+.row .t span{font-size:14px;color:var(--mute)}
+.row .r{font-weight:600;white-space:nowrap;text-align:right}
+.row .r.in{color:var(--green)}
+.x{border:0;background:none;width:36px;height:36px;border-radius:10px;cursor:pointer;color:var(--mute);display:grid;place-items:center;flex:none}
+.x:hover{background:var(--soft);color:var(--red)}
+.x svg{width:18px;height:18px}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+.num{font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi .pos{color:var(--green)}.kpi .neg{color:var(--red)}
+@media(max-width:520px){.kpi{grid-template-columns:1fr 1fr}.kpi>div:last-child{grid-column:1/-1}}
+
+.comp{padding:0;overflow:hidden}
+.comp .top{padding:clamp(18px,2.4vw,26px) clamp(18px,2.4vw,26px) 6px}
+.comp h2{font-size:20px}
+.comp .top p{color:var(--mute);font-size:14.5px;margin-top:4px}
+.comp textarea{display:block;width:100%;border:0;background:transparent;resize:none;min-height:96px;padding:12px clamp(18px,2.4vw,26px);font-size:17px;line-height:1.6;outline:none}
+.comp textarea::placeholder{color:color-mix(in srgb,var(--mute) 70%,transparent)}
+.comp .bar{display:flex;align-items:center;gap:10px;padding:12px clamp(14px,2vw,20px);border-top:1px solid var(--line);background:var(--soft);flex-wrap:wrap}
+.comp .bar .sp{flex:1}
+.mic{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:var(--bg1);cursor:pointer;display:grid;place-items:center;flex:none}
+.mic svg{width:22px;height:22px}
+.mic.live{background:var(--red)}
+.mic.live::before,.mic.live::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--red);animation:ring 1.8s ease-out infinite}
+.mic.live::after{animation-delay:.9s}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.miclabel{font-size:14px;color:var(--mute)}
+.partial{color:var(--mute);font-style:italic;padding:0 clamp(18px,2.4vw,26px) 8px;font-size:15px}
+.partial:empty{display:none}
+.result{border-radius:16px;background:var(--card);box-shadow:0 0 0 1.5px var(--leaf);padding:18px 20px;animation:enter .5s var(--ease)}
+.result h3{font-size:16px;margin-bottom:6px}
+.result .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rec{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.rec:first-child{border-top:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;background:color-mix(in srgb,var(--leaf) 26%,transparent);white-space:nowrap}
+.pill.gold{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.answer{font-size:16.5px;line-height:1.7}
+.dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.form input,.form select,.tbl input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;color:var(--ink)}
+.form input:focus-visible,.form select:focus-visible,.tbl input:focus-visible,.fsel:focus-visible{outline:2px solid var(--green);outline-offset:0}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
+
+.todo .row input{appearance:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--leaf);margin:0;cursor:pointer;display:grid;place-items:center;flex:none;transition:background .3s}
+.todo .row input::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-2px;transition:transform .35s var(--spring)}
+.todo .row input:checked{background:var(--green);border-color:var(--green)}
+.todo .row input:checked::after{transform:rotate(45deg) scale(1)}
+.todo .row input:checked~.t{opacity:.5;text-decoration:line-through}
+.todo .row a{font-size:14px;color:var(--green);text-decoration:none;font-weight:500}
+.links4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.links4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lk{display:grid;gap:2px;padding:16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);text-decoration:none;transition:transform .35s var(--ease)}
+.lk:hover{transform:translateY(-3px)}
+.lk span{font-size:13.5px;color:var(--mute)}
+.lk b{font-weight:600;font-size:18px}
+.lk svg{width:22px;height:22px;color:var(--green);margin-bottom:6px}
+
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;height:170px;margin-top:22px}
+.bars>div{display:grid;grid-template-rows:1fr auto;height:100%;gap:6px}
+.bars .col{display:flex;align-items:flex-end;gap:3px;height:100%}
+.bars .col i{flex:1;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:up 1s var(--ease) both;min-height:2px}
+.bars .col i.in{background:var(--green)}.bars .col i.ex{background:var(--gold);opacity:.8}
+.bars small{font-size:12.5px;color:var(--mute);text-align:center}
+@keyframes up{from{transform:scaleY(0)}}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;font-size:15px;padding:7px 0}
+.hb i{height:8px;border-radius:6px;background:var(--gold);transform-origin:left;animation:grow 1s var(--ease) both}
+.hb em{font-style:normal;text-align:right;font-weight:500}
+@keyframes grow{from{transform:scaleX(0)}}
+.tblw{overflow-x:auto;margin:6px -4px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-weight:400;color:var(--mute);font-size:13px;padding:6px 6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl input{min-height:40px;font-size:15px;padding:0 10px;min-width:90px}
+.tbl td.n{text-align:right;font-weight:600;white-space:nowrap}
+.tbl tr.best td{background:color-mix(in srgb,var(--leaf) 16%,transparent)}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+.src a{color:var(--green)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}
+.days div{border-radius:14px;padding:12px 4px;text-align:center;background:var(--soft);display:grid;gap:4px;justify-items:center;font-size:13px}
+.days div svg{width:26px;height:26px;color:var(--green)}
+.days div b{font-size:16px;font-weight:600}
+.days div.wet{background:color-mix(in srgb,#5b9ac8 20%,var(--card))}
+.days div.wet svg{color:#3f7fae}
+.days div.go{box-shadow:inset 0 0 0 2px var(--gold)}
+@media(max-width:600px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.plan{background:var(--green);color:#f3f8ec;border-radius:20px;padding:clamp(20px,3vw,30px)}
+.plan .k{font-size:14px;color:#cfe3c2}
+.plan h2{color:#fff;font-size:clamp(22px,2.6vw,28px);margin-top:6px;line-height:1.3}
+.plan .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.why{list-style:none;margin:0;padding:0;display:grid}
+.why li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.why li:first-child{border-top:0}
+.why li svg{width:20px;height:20px;flex:none;margin-top:3px;color:var(--green)}
+.why li.warn svg{color:var(--gold)}
+.meter{height:6px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px}
+.meter i{display:block;height:100%;background:#f2c14e;border-radius:6px;transform-origin:left;animation:grow 1.2s var(--ease) both}
+.fsel{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:15px}
+.more a{display:flex;align-items:center;gap:14px;padding:16px 4px;border-top:1px solid var(--line);text-decoration:none}
+.more a:first-child{border-top:0}
+.more a svg{width:22px;height:22px;color:var(--green)}
+.more a b{font-weight:500;flex:1}
+
+.tabbar{display:none}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  .rail{display:none}
+  .topbar .logo{display:flex}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:40;background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 -1px 0 var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+  .tabbar a,.tabbar button{display:grid;justify-items:center;align-content:end;gap:2px;font-size:12px;color:var(--mute);text-decoration:none;border:0;background:none;padding:6px 0;cursor:pointer;min-height:52px}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar .on{color:var(--green);font-weight:500}
+  .tabbar .spk span.o{width:52px;height:52px;margin-top:-22px;border-radius:50%;background:var(--green);color:var(--bg1);display:grid;place-items:center;box-shadow:0 8px 20px -8px rgba(20,60,30,.6)}
+}
+
+#guide{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(14,30,18,.45)}
+#guide .box{background:var(--card);border-radius:24px;max-width:560px;width:100%;max-height:calc(100svh - 32px);overflow:auto;padding:clamp(22px,3vw,32px);animation:enter .5s var(--ease)}
+#guide ol{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:4px}
+#guide li{display:flex;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+#guide li:first-child{border-top:0}
+#guide li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px}
+#guide li span{color:var(--mute);font-size:14.5px;display:block}
+#toast{position:fixed;left:50%;bottom:90px;z-index:130;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:var(--ink);color:var(--bg1);font-size:15px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);animation:enter .4s var(--ease);max-width:calc(100vw - 32px)}
+#toast button{border:0;background:rgba(255,255,255,.15);color:inherit;border-radius:999px;min-height:34px;padding:0 14px;cursor:pointer}
+@media(min-width:901px){#toast{bottom:28px}}
+#wipe{position:fixed;inset:0;z-index:150;pointer-events:none;display:grid;grid-template-rows:repeat(7,1fr)}
+#wipe i{display:block;transform:scaleX(0);transform-origin:left}
+#wipe i:nth-child(odd){background:#2f6b3b}#wipe i:nth-child(even){background:#377642}
+#intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg1);animation:soil 1s cubic-bezier(.7,0,.2,1) 1.5s forwards}
+#intro svg{width:80px;height:110px}
+#intro .sd{animation:sdrop .7s cubic-bezier(.5,0,.5,1.4) both}
+#intro .stem{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s ease-out .7s forwards}
+#intro .l1,#intro .l2{transform-box:fill-box;transform:scale(0);animation:pop .5s cubic-bezier(.2,1.6,.4,1) forwards}
+#intro .l1{transform-origin:100% 100%;animation-delay:1s}#intro .l2{transform-origin:0 100%;animation-delay:1.12s}
+@keyframes sdrop{from{transform:translateY(-120px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes soil{to{clip-path:inset(0 0 100% 0);visibility:hidden}}
+@media (pointer:fine){body.kc,body.kc a,body.kc button,body.kc label{cursor:none}body.kc input,body.kc textarea,body.kc select{cursor:text}}
+/* minimal cursor: a grain dot and a soft ring */
+#cur{position:fixed;left:0;top:0;z-index:300;pointer-events:none;opacity:0;transition:opacity .3s}
+#cur .dot,#cur .ring{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
+#cur .dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--gold)}
+#cur .ring{width:32px;height:32px;margin:-16px 0 0 -16px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--green) 45%,transparent);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s,box-shadow .35s}
+#cur.hov .ring{width:46px;height:46px;margin:-23px 0 0 -23px;background:color-mix(in srgb,var(--leaf) 18%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--green) 25%,transparent)}
+#cur.down .ring{width:24px;height:24px;margin:-12px 0 0 -12px}
+#cur.txt{opacity:0!important}
+.seed{position:fixed;left:0;top:0;z-index:299;pointer-events:none;width:20px;height:24px;margin:-20px 0 0 -10px}
+.seed .s2{transform-origin:50% 100%;transform:scale(0);animation:shoot 1.2s var(--spring) forwards}
+@keyframes shoot{0%{transform:scale(0);opacity:1}40%{transform:scale(1);opacity:1}100%{transform:scale(1.05);opacity:0}}
+
+/* app polish */
+html{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(hover:none){.btn:hover,.lk:hover,.fcard:hover{transform:none}}
+.appcol{min-width:0}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold) 22%,transparent);margin-right:auto}
+.net::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.topbar .logo+.net{margin-left:10px}
+.speak{padding:0;overflow:hidden}
+.speak-top{display:flex;align-items:center;gap:18px;padding:22px clamp(18px,2.6vw,28px) 4px}
+.speak-t h2{font-size:clamp(19px,2.2vw,22px);line-height:1.3}
+.speak-t p{font-size:14.5px;margin-top:3px}
+.bigmic{position:relative;flex:none;width:76px;height:76px;border-radius:50%;border:0;background:var(--green);color:var(--bg1);cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(20,70,35,.7);transition:transform .3s var(--spring),background .3s}
+.bigmic:active{transform:scale(.94)}
+.bigmic svg{width:30px;height:30px;position:relative}
+.bigmic span{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;opacity:0;pointer-events:none}
+.bigmic.live{background:var(--red)}
+.bigmic.live span{border-color:var(--red);animation:ring 1.8s ease-out infinite}
+.bigmic.live .ring2{animation-delay:.9s}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.6);opacity:0}}
+.speak textarea{display:block;width:100%;border:0;background:transparent;resize:none;min-height:84px;padding:12px clamp(18px,2.6vw,28px);font-size:17.5px;line-height:1.6;outline:none;color:var(--ink)}
+.speak textarea::placeholder{color:color-mix(in srgb,var(--mute) 75%,transparent)}
+.speak .bar{display:flex;align-items:center;gap:10px;padding:12px clamp(14px,2vw,20px);border-top:1px solid var(--line);background:var(--soft)}
+.speak .bar .sp{flex:1}
+.kbhint{display:flex;gap:10px;align-items:flex-start;margin:0 clamp(18px,2.6vw,28px) 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;color:var(--mute);line-height:1.5}
+.kbhint svg{width:20px;height:20px;flex:none;color:var(--green);margin-top:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin-top:-6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:8px 14px;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.chips button:hover{color:var(--ink)}
+.chips .lbl{flex:none;font-size:13px;color:var(--mute);align-self:center;padding-right:2px}
+.result{border-radius:20px;background:var(--card);box-shadow:0 0 0 1.5px var(--leaf),0 18px 40px -28px rgba(20,60,30,.5);padding:clamp(18px,2.6vw,26px);animation:enter .5s var(--ease)}
+.result .heard{font-size:14px;color:var(--mute);margin-bottom:12px}
+.result .heard q{color:var(--ink);quotes:"“" "”"}
+.result h3{font-size:19px;margin-bottom:8px;line-height:1.35}
+.result .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.result .acts .btn{min-height:50px}
+.result .hint{font-size:13.5px;color:var(--mute);margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold) 22%,transparent);margin-bottom:10px}
+.prec{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.prec:first-child{border-top:0}
+.prec .ic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--green)}
+.prec .ic svg{width:21px;height:21px}
+.prec .tx{flex:1}
+.prec .tx b{display:block;font-weight:500;font-size:17px;line-height:1.4}
+.prec .tx span{font-size:14px;color:var(--mute)}
+.ask{margin-top:14px;padding:14px;border-radius:14px;background:var(--soft)}
+.ask b{display:block;font-weight:500;margin-bottom:10px}
+.ask .opts{display:flex;flex-wrap:wrap;gap:8px}
+.mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.mhead label{display:grid;gap:4px}
+.mhead .btn{margin-left:auto}
+.mlist{margin-top:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) 36px;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--line);border-radius:12px}
+.mrow.hd{border-top:0;font-size:13px;color:var(--mute);padding-bottom:4px}
+.mrow.best{background:color-mix(in srgb,var(--leaf) 16%,transparent);border-top-color:transparent}
+.mrow input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;color:var(--ink)}
+.mnet{text-align:right;font-weight:600;white-space:nowrap}
+.mrow .lab2{display:none}
+.form.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi.one{grid-template-columns:1fr}
+.form input,.form select{font-size:16px}
+.fsel{font-size:16px;min-height:46px}
+
+@media(max-width:900px){
+  .main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .topbar{padding-top:max(14px,env(safe-area-inset-top))}
+  .tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tabbar a,.tabbar button{font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .pt{margin:6px 0 20px}
+  .hlp span{display:none}
+  .hlp::before{content:"?";font-weight:600;font-size:16px}
+  .hlp{width:38px;padding:0}
+  .lang button{padding:0 10px;font-size:13px}
+  .speak-top{flex-direction:column;text-align:center;gap:12px;padding-top:26px}
+  .bigmic{width:96px;height:96px}
+  .bigmic svg{width:36px;height:36px}
+  .mhead .btn{margin-left:0;width:100%}
+  .mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"n n x" "p t t" "g g g";row-gap:8px}
+  .mrow.hd{display:none}
+  .mrow>:nth-child(1){grid-area:n}.mrow>:nth-child(2){grid-area:p}.mrow>:nth-child(3){grid-area:t}.mrow>:nth-child(4){grid-area:g;text-align:left}.mrow>:nth-child(5){grid-area:x}
+  .mrow .lab2{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+  .form.f3{grid-template-columns:1fr}
+  .hb{grid-template-columns:6.5em minmax(0,1fr) 5.5em;font-size:14.5px}
+  .card{border-radius:16px}
+  .result .acts .btn{flex:1 1 auto}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #intro{display:none}
+  .aim,.grow,.ride,.ba{height:auto}
+  .aim .sticky,.grow .sticky,.ride .sticky,.ba .sticky{position:static;height:auto;padding-block:80px}
+  .aim p.big span{opacity:1}
+  .stages{min-height:0}.stage{position:static;opacity:1;transform:none;margin-bottom:36px}
+  .rtrack{overflow-x:auto}
+  .baw{display:grid;gap:12px;min-height:0}.layer{position:static}.after{clip-path:none}.divi{display:none}
+  .wl,.draw{stroke-dashoffset:0}.tick,.popl,.stack{transform:none}
+}
+/* raised speak button, never clipped */
+@media (max-width:900px){
+  .tabbar{overflow:visible}
+  .tabbar .spk{overflow:visible!important;position:relative;color:var(--green);font-weight:600}
+  .tabbar .spk span.o{width:60px;height:60px;margin-top:-34px;border:4px solid var(--card);box-sizing:content-box;box-shadow:0 10px 24px -8px rgba(20,60,30,.55);transition:transform .2s ease,background .2s ease}
+  .tabbar .spk span.o svg{width:26px;height:26px}
+  .tabbar .spk:active span.o{transform:scale(.94)}
+  .tabbar .spk span.o.live{background:#c0392b;animation:tbpulse 1.4s ease-out infinite}
+}
+@keyframes tbpulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}100%{box-shadow:0 0 0 16px rgba(192,57,43,0)}}
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <svg viewBox="0 0 90 120">
+    <ellipse cx="45" cy="112" rx="30" ry="4" fill="var(--soil)" opacity=".25"/>
+    <path class="stem" d="M45 108 C45 90 45 76 46 58" stroke="var(--green)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="l1" d="M46 64 C34 62 22 52 20 36 C34 38 44 48 46 64Z" fill="var(--leaf)"/>
+    <path class="l2" d="M46 58 C56 52 68 50 76 40 C68 58 58 62 46 58Z" fill="var(--green)"/>
+    <ellipse class="sd" cx="45" cy="106" rx="5" ry="8" fill="var(--grain)"/>
+  </svg>
+</div>
+
+<!-- WEBSITE -->
+<div id="site">
+  <nav id="nav">
+    <a class="logo" href="#home"><span class="lg"></span>KrishiOne</a>
+    <div class="links">
+      <button data-to="aim">Our aim</button>
+      <button data-to="ba">Why it helps</button>
+      <button data-to="grow">How it works</button>
+      <button data-to="ride">What's inside</button>
+    </div>
+    <a class="btn" href="#farm">Open the app</a>
+  </nav>
+
+  <header class="hero" id="hero">
+    <svg class="birds" viewBox="0 0 1200 120" preserveAspectRatio="xMinYMid slice" aria-hidden="true" id="birds"></svg>
+    <div class="htext pad" id="htext">
+      <span class="kick">കൃഷിക്കാരന്റെ സ്വന്തം സഹായി</span>
+      <h1>A farm book that listens in Malayalam.</h1>
+      <p>Say what you did in the field. KrishiOne keeps your money and stock, warns you before rain, and tells you when to harvest and where to sell.</p>
+      <div class="cta"><a class="btn" href="#farm">Open the app</a><button class="btn ghost" data-to="aim">How it helps</button></div>
+    </div>
+    <div class="scape" aria-hidden="true">
+      <svg id="scape" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <radialGradient id="sunG"><stop offset="0" stop-color="var(--sun)"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></radialGradient>
+          <linearGradient id="fieldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--field)"/><stop offset="1" stop-color="var(--field2)"/></linearGradient>
+        </defs>
+        <g id="psun"><circle cx="880" cy="150" r="120" fill="url(#sunG)" opacity=".7"/><circle cx="880" cy="150" r="44" fill="var(--sun)"/></g>
+        <g class="cloud" opacity=".6"><ellipse cx="200" cy="70" rx="70" ry="12" fill="var(--card)"/><ellipse cx="240" cy="62" rx="40" ry="12" fill="var(--card)"/></g>
+        <path id="ph1" d="M0 210 C150 160 290 190 420 170 C560 148 700 196 860 176 C980 162 1100 180 1200 168 V520 H0Z" fill="var(--hill1)"/>
+        <g id="ph2"><path d="M0 250 C180 214 340 240 520 222 C700 204 860 244 1200 214 V520 H0Z" fill="var(--hill2)"/><g id="palms"></g></g>
+        <g id="ph3"><path d="M0 268 C300 256 900 262 1200 252 V520 H0Z" fill="url(#fieldG)"/><g id="rows" stroke="var(--field2)" stroke-width="1.5" opacity=".7"></g><g id="stalks"></g></g>
+      </svg>
+    </div>
+    <div class="cue" aria-hidden="true"><i></i>Scroll</div>
+  </header>
+
+  <section class="aim sec" id="aim">
+    <div class="sticky pad"><div class="wrap">
+      <div class="lab">Our aim</div>
+      <p class="big" id="aimtext">A farmer should only have to <k>say it once.</k> KrishiOne listens in Malayalam, <k>remembers everything,</k> and turns it into <k>better decisions</k> at harvest and at sale.</p>
+    </div></div>
+  </section>
+
+  <section class="ba sec" id="ba">
+    <div class="sticky pad"><div class="wrap" style="width:100%">
+      <div class="lab">Why it helps</div>
+      <h2 style="max-width:20ch">Keep scrolling to see the same season with KrishiOne.</h2>
+      <div class="baw" id="baw"></div>
+    </div></div>
+  </section>
+
+  <section class="grow sec" id="grow">
+    <div class="sticky pad">
+      <div class="plantbox">
+        <div class="ring"></div>
+        <svg id="pl" viewBox="0 0 300 520" aria-hidden="true">
+          <path d="M20 440 H280" stroke="var(--soil)" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <g id="roots" stroke="var(--soil)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7">
+            <path d="M150 440 C150 470 140 490 122 510"/><path d="M150 440 C152 468 164 486 182 504"/><path d="M150 442 C146 460 126 470 104 476"/><path d="M150 442 C156 458 176 466 198 470"/><path d="M150 444 C150 470 152 490 150 515"/>
+          </g>
+          <ellipse cx="150" cy="436" rx="7" ry="11" fill="var(--grain)"/>
+          <path id="stem" d="M150 440 C150 360 146 280 152 190 C155 140 162 110 176 86" stroke="var(--stalk)" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g id="leaves"></g><g id="panicle"></g>
+        </svg>
+      </div>
+      <div>
+        <div class="lab">How it works</div>
+        <div class="track" id="track"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        <div class="stages" id="stages">
+          <div class="stage on"><span class="k">Step 1</span><h2>Speak or type a short note.</h2><p>"Bought 2 bags of potash for ₹900." In Malayalam or English, the way you would tell a neighbour.</p></div>
+          <div class="stage"><span class="k">Step 2</span><h2>It becomes a record.</h2><p>Claude picks out the item, amount, money and field. You check it and tap save.</p></div>
+          <div class="stage"><span class="k">Step 3</span><h2>Everything updates.</h2><p>Stock, money in and out, spray safety dates and your diary all change from that one note.</p></div>
+          <div class="stage"><span class="k">Step 4</span><h2>It tells you what to do next.</h2><p>Crop age, spray dates, the forecast and market prices give one clear harvest and selling plan.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ride sec" id="ride">
+    <div class="sticky">
+      <div class="pad"><div class="wrap head"><h2>Eight helpers, one memory.</h2><p>Each one is a page in the app. Tap any card to open it.</p></div></div>
+      <div class="rtrack" id="rtrack"></div>
+      <div class="rbar"><i id="rbar"></i></div>
+    </div>
+  </section>
+
+  <section class="final pad sec">
+    <div class="wrap">
+      <h2>Ready for the season?</h2>
+      <p>Open the app and add your first note, or explore with a sample season.</p>
+      <a class="btn gold" href="#farm">Open the app</a>
+    </div>
+    <svg id="fstalks" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </section>
+  <div class="foot"><b>KrishiOne</b><span>Malayalam voice farm book</span><span>Runs in the browser · no extra hardware</span></div>
+</div>
+
+<!-- APP -->
+<div id="app" hidden>
+  <aside class="rail" id="rail"></aside>
+  <div class="appcol">
+    <div class="topbar">
+      <a class="logo" href="#farm"><span class="lg"></span>KrishiOne</a>
+      <span class="net" id="net" hidden></span>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="ml">മലയാളം</button><button data-lang="en">English</button></div>
+      <button class="btn ghost sm hlp" id="helpbtn" aria-label="Help"><span data-t="help">How to use</span></button>
+    </div>
+    <main class="main">
+
+      <section class="pg" data-pg="farm">
+        <div class="pt"><h1 id="greet">Good morning</h1><p id="today"></p></div>
+        <div class="stk">
+          <div class="card speak" id="speakCard">
+            <div class="speak-top">
+              <button class="bigmic" id="mic" aria-label="Speak"><span class="ring1"></span><span class="ring2"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+              <div class="speak-t">
+                <h2 id="speakTitle" data-t="c_title">What did you do on the farm?</h2>
+                <p id="miclabel" class="mute"></p>
+              </div>
+            </div>
+            <textarea id="note" rows="2" data-tp="c_ph" aria-label="Your note" enterkeyhint="send"></textarea>
+            <div class="partial" id="partial" aria-live="polite"></div>
+            <div class="kbhint" id="kbhint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 15h8"/></svg><span data-t="kbhint"></span></div>
+            <div class="bar">
+              <button class="btn ghost sm" id="byhand" data-t="byhand">Add by hand</button>
+              <span class="sp"></span>
+              <button class="btn" id="send"><span data-t="send">Send</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="chips" id="examples" aria-label="Examples"></div>
+          <div id="result" aria-live="polite"></div>
+          <div class="card" id="queueCard" hidden><h2 data-t="q_title"></h2><p data-t="q_text"></p><div id="queue" style="margin-top:8px"></div></div>
+          <div class="card" id="manual" hidden>
+            <h2 data-t="m_title">Add a record</h2>
+            <div class="form" style="margin-top:16px">
+              <label><span data-t="f_date">Date</span><input type="date" id="m_date"></label>
+              <label><span data-t="f_type">What happened</span><select id="m_type"></select></label>
+              <label><span data-t="f_item">Item or crop</span><input id="m_item" list="itemList"></label>
+              <label><span data-t="f_field">Field</span><input id="m_field" list="fieldList"></label>
+              <label><span data-t="f_qty">Quantity</span><input id="m_qty" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label><span data-t="f_unit">Unit</span><select id="m_unit"></select></label>
+              <label><span data-t="f_amount">Money (₹)</span><input id="m_amount" type="number" inputmode="numeric" min="0" step="any"></label>
+              <label><span data-t="f_cat">Money type</span><select id="m_cat"></select></label>
+            </div>
+            <datalist id="itemList"></datalist><datalist id="fieldList"></datalist>
+            <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="m_save" data-t="save">Save</button><button class="btn ghost" id="m_cancel" data-t="cancel">Cancel</button></div>
+          </div>
+          <div id="emptyHome" class="card" hidden>
+            <div class="empty"><b data-t="e_title"></b><span data-t="e_text"></span></div>
+            <div style="display:flex;justify-content:center"><button class="btn soft" id="loadSample" data-t="sample">Load a sample season</button></div>
+          </div>
+          <div class="card todo" id="todoCard"><h2 data-t="t_title">Today</h2><div id="todo" style="margin-top:6px"></div></div>
+          <div class="links4" id="glance"></div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="records">
+        <div class="pt"><h1 data-t="n_records"></h1><p data-t="p_records"></p></div>
+        <div class="stk">
+          <div class="card"><h2 data-t="stock"></h2><p data-t="stock_p"></p><div id="stock" style="margin-top:8px"></div></div>
+          <div class="card"><h2 data-t="diary"></h2><div id="diary" style="margin-top:8px"></div></div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="money">
+        <div class="pt"><h1 data-t="n_money"></h1><p data-t="p_money"></p></div>
+        <div class="stk">
+          <div class="card"><div class="kpi" id="kpi"></div><div class="bars" id="bars"></div><div class="legend"><span><b style="background:var(--green)"></b><span data-t="in"></span></span><span><b style="background:var(--gold)"></b><span data-t="out"></span></span></div></div>
+          <div class="g2">
+            <div class="card"><h2 data-t="where"></h2><div id="cats" style="margin-top:10px"></div></div>
+            <div class="card"><h2 data-t="peracre"></h2><p id="acreNote" class="small"></p><div class="kpi one" id="acre" style="margin-top:10px"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="market">
+        <div class="pt"><h1 data-t="n_market"></h1><p data-t="p_market"></p></div>
+        <div class="card">
+          <div class="mhead">
+            <label class="small"><span data-t="crop"></span><select id="mcrop" class="fsel"></select></label>
+            <label class="small"><span id="sellqL"></span><input id="sellq" class="fsel" type="number" min="0" step="any" inputmode="decimal"></label>
+            <button class="btn" id="getPrices" data-t="getprices"></button>
+          </div>
+          <div class="mlist" id="mkt"></div>
+          <div style="margin-top:12px"><button class="btn ghost sm" id="addMkt" data-t="addmkt"></button></div>
+          <div class="src" id="psrc"></div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="harvest">
+        <div class="pt"><h1 data-t="n_harvest"></h1><p data-t="p_harvest"></p></div>
+        <div class="stk" id="harvestBox"></div>
+      </section>
+
+      <section class="pg" data-pg="weather">
+        <div class="pt"><h1 data-t="n_weather"></h1><p data-t="p_weather"></p></div>
+        <div class="stk">
+          <div class="card">
+            <div class="mhead">
+              <label class="small"><span data-t="place"></span><input id="place" class="fsel"></label>
+              <button class="btn" id="getWx" data-t="getwx"></button>
+            </div>
+            <div class="days" id="days"></div>
+            <div class="src" id="wsrc"></div>
+          </div>
+          <div class="card"><h2 data-t="safety"></h2><p data-t="safety_p"></p><div id="safe" style="margin-top:8px"></div></div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="truck">
+        <div class="pt"><h1 data-t="n_truck"></h1><p data-t="p_truck"></p></div>
+        <div class="stk"><div id="trips" class="stk"></div><div><button class="btn" id="addTrip" data-t="newtrip"></button></div></div>
+      </section>
+
+      <section class="pg" data-pg="tips">
+        <div class="pt"><h1 data-t="n_tips"></h1><p data-t="p_tips"></p></div>
+        <div class="stk"><div><button class="btn" id="getTips" data-t="gettips"></button></div><div id="tips" class="stk"></div></div>
+      </section>
+
+      <section class="pg" data-pg="more">
+        <div class="pt"><h1 data-t="n_more"></h1></div>
+        <div class="stk">
+          <div class="card more" id="moreLinks"></div>
+          <div class="card">
+            <h2 data-t="settings"></h2>
+            <div class="form" style="margin-top:16px">
+              <label><span data-t="acres"></span><input id="s_acres" type="number" min="0" step="any" inputmode="decimal"></label>
+              <label><span data-t="waitdays"></span><input id="s_wait" type="number" min="0" max="60" inputmode="numeric"></label>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px"><button class="btn soft" id="loadSample2" data-t="sample"></button><button class="btn danger" id="clearAll" data-t="clear"></button></div>
+            <p class="small" id="storeNote" style="margin-top:14px"></p>
+          </div>
+          <div class="card"><h2 data-t="voicehelp"></h2><ul class="why" id="voiceHelp" style="margin-top:8px"></ul></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gtitle">
+  <div class="box">
+    <h2 id="gtitle" style="font-size:24px" data-t="help"></h2>
+    <ol>
+      <li><i>1</i><div><b data-t="g1"></b><span data-t="g1s"></span></div></li>
+      <li><i>2</i><div><b data-t="g2"></b><span data-t="g2s"></span></div></li>
+      <li><i>3</i><div><b data-t="g3"></b><span data-t="g3s"></span></div></li>
+    </ol>
+    <button class="btn" id="gclose" data-t="gok"></button>
+  </div>
+</div>
+<div id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="cur" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(pointer: fine)').matches;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+const range = n => Array.from({length:n},(_,i)=>i);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { if (v===null || v===undefined || v==='') return null; const n = parseFloat(v); return isFinite(n) ? n : null; };
+const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
+let route = '';
+
+const pad2 = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parse = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const diff = (a,b) => Math.round((parse(iso(a)) - parse(iso(b)))/864e5);
+
+/* words */
+const W = {
+  help:['How to use','സഹായം'], save:['Save','സേവ് ചെയ്യുക'], cancel:['Cancel','വേണ്ട'], send:['Send','അയക്കുക'],
+  c_title:['What did you do on the farm today?','ഇന്ന് കൃഷിയിൽ എന്തു ചെയ്തു?'],
+  c_ph:['Type, or tap the mic and speak…','ഇവിടെ ടൈപ്പ് ചെയ്യാം, അല്ലെങ്കിൽ മൈക്ക് തൊട്ട് പറയാം…'],
+  byhand:['Fill a form','ഫോം വഴി ചേർക്കുക'],
+  mic_idle:['Tap the green button and say it in your own way. Any Kerala dialect is fine.','പച്ച ബട്ടൺ തൊട്ട് നിങ്ങളുടെ നാട്ടുഭാഷയിൽ തന്നെ പറയൂ.'],
+  mic_live:['Listening… tap again when you finish','കേൾക്കുന്നു… പറഞ്ഞു കഴിഞ്ഞാൽ വീണ്ടും തൊടുക'],
+  mic_reply:['Say “yes” to save, “no” to cancel, or say what to change','“ശരി” എന്നാൽ സേവ്, “വേണ്ട” എന്നാൽ റദ്ദ്, അല്ലെങ്കിൽ തിരുത്ത് പറയുക'],
+  kbhint:['Mic not working here? Open this page’s link in Chrome, or use the mic on your phone keyboard (Gboard, Malayalam; works even without internet), then tap Send.','മൈക്ക് പ്രവർത്തിക്കുന്നില്ലെങ്കിൽ ഈ ലിങ്ക് Chrome-ൽ തുറക്കുക, അല്ലെങ്കിൽ ഫോൺ കീബോർഡിലെ മൈക്ക് ഉപയോഗിക്കുക (Gboard, മലയാളം; ഇന്റർനെറ്റ് ഇല്ലാതെയും). എന്നിട്ട് “അയക്കുക” തൊടുക.'],
+  nomic:['The mic cannot open inside this app. Open this page’s link in Chrome (Android phone or computer) and the mic will work right here. Until then you can type, or use your keyboard mic.','ഈ ആപ്പിനുള്ളിൽ മൈക്ക് തുറക്കാനാവില്ല. ഈ പേജിന്റെ ലിങ്ക് Chrome-ൽ (ആൻഡ്രോയിഡ് ഫോണിലോ കമ്പ്യൂട്ടറിലോ) തുറന്നാൽ ഇവിടെ തന്നെ മൈക്ക് പ്രവർത്തിക്കും. അതുവരെ ടൈപ്പ് ചെയ്യാം, അല്ലെങ്കിൽ കീബോർഡ് മൈക്ക് ഉപയോഗിക്കാം.'],
+  micnet:['Speaking needs internet. Type it, and it will be understood on the phone or kept until you are online.','സംസാരിക്കാൻ ഇന്റർനെറ്റ് വേണം. ടൈപ്പ് ചെയ്യുക; ഫോണിൽ തന്നെ മനസ്സിലാക്കും, അല്ലെങ്കിൽ ഇന്റർനെറ്റ് വരും വരെ സൂക്ഷിക്കും.'],
+  ex:['Try:','ഉദാഹരണം:'],
+  m_title:['Add a record','രേഖ ചേർക്കുക'], f_date:['Date','തീയതി'], f_type:['What happened','എന്തു ചെയ്തു'], f_item:['Item or crop','സാധനം / വിള'], f_field:['Field','കണ്ടം / പറമ്പ്'], f_qty:['Quantity','അളവ്'], f_unit:['Unit','യൂണിറ്റ്'], f_amount:['Money (₹)','തുക (₹)'], f_cat:['Money type','ചെലവിന്റെ തരം'],
+  e_title:['Your farm book is empty','കൃഷി പുസ്തകം ഇപ്പോൾ ശൂന്യമാണ്'], e_text:['Say your first note above, or load a sample season to see how it works.','മുകളിൽ ആദ്യ കുറിപ്പ് പറയുക, അല്ലെങ്കിൽ മാതൃകാ സീസൺ തുറന്നു നോക്കുക.'],
+  sample:['Load a sample season','മാതൃകാ സീസൺ തുറക്കുക'], t_title:['Today','ഇന്ന് ചെയ്യാനുള്ളത്'], nothing:['Nothing urgent today.','ഇന്ന് അടിയന്തിരമായി ഒന്നുമില്ല.'], open:['Open','തുറക്കുക'],
+  n_farm:['Home','ഹോം'], n_records:['Records','രേഖകൾ'], n_money:['Money','പണം'], n_market:['Market prices','ചന്ത വില'], n_harvest:['Harvest','വിളവെടുപ്പ്'], n_weather:['Weather','കാലാവസ്ഥ'], n_truck:['Share a truck','വണ്ടി പങ്കിടാം'], n_tips:['Tips','നിർദേശങ്ങൾ'], n_more:['More','കൂടുതൽ'], n_speak:['Speak','പറയൂ'], n_site:['About KrishiOne','കൃഷിവണ്ണിനെക്കുറിച്ച്'],
+  p_records:['Everything you said, and the stock it adds up to. Tap × to remove a mistake.','നിങ്ങൾ പറഞ്ഞതെല്ലാം, അതിൽ നിന്നുള്ള സ്റ്റോക്കും. തെറ്റ് മായ്ക്കാൻ × തൊടുക.'],
+  stock:['Stock in store','കയ്യിലുള്ള സ്റ്റോക്ക്'], stock_p:['From what you bought, harvested, used and sold.','വാങ്ങിയതും വിളവെടുത്തതും ഉപയോഗിച്ചതും വിറ്റതും കണക്കാക്കി.'], diary:['Diary','ഡയറി'],
+  p_money:['Money in and out, from your records.','നിങ്ങളുടെ രേഖകളിൽ നിന്നുള്ള വരവും ചെലവും.'],
+  in:['Money in','വരവ്'], out:['Money out','ചെലവ്'], profit:['Profit','ലാഭം'], loss:['Loss so far','ഇതുവരെ നഷ്ടം'], where:['Where the money went','പണം പോയ വഴി'], peracre:['For each acre','ഓരോ ഏക്കറിനും'],
+  p_market:['Choose a crop. Type or fetch today\'s prices. The green row leaves you the most after the truck cost.','വിള തിരഞ്ഞെടുക്കുക. ഇന്നത്തെ വില ചേർക്കുക അല്ലെങ്കിൽ തിരയുക. പച്ച വരിയിൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് കൂടുതൽ പണം.'],
+  crop:['Crop','വിള'], sellq:['to sell','വിൽക്കാൻ'], getprices:['Get today\'s prices','ഇന്നത്തെ വില തിരയുക'], mk:['Market','ചന്ത'], ppq:['₹ per','₹ /'], truck:['Truck ₹','വണ്ടിക്കൂലി ₹'], home:['You get','കിട്ടുന്നത്'], addmkt:['Add a market','ചന്ത ചേർക്കുക'],
+  p_harvest:['From your planting and spray records, the forecast and market prices.','നടീലും മരുന്നടിയും, കാലാവസ്ഥയും ചന്ത വിലയും നോക്കി.'],
+  p_weather:['Gold boxes are good harvest days. Blue means rain.','മഞ്ഞ കള്ളി: വിളവെടുക്കാൻ നല്ല ദിവസം. നീല: മഴ.'], place:['Place','സ്ഥലം'], getwx:['Get the forecast','കാലാവസ്ഥ തിരയുക'],
+  safety:['Spray safety','മരുന്ന് സുരക്ഷ'], safety_p:['Do not harvest a field until its waiting time is over. Wear gloves and a mask when spraying.','കാത്തിരിപ്പ് സമയം കഴിയും വരെ വിളവെടുക്കരുത്. തളിക്കുമ്പോൾ കയ്യുറയും മാസ്കും ധരിക്കുക.'],
+  p_truck:['Plan a trip with neighbours. The truck cost is split by how much each person sends.','അയൽക്കാരോടൊപ്പം യാത്ര പ്ലാൻ ചെയ്യുക. ഓരോരുത്തരും അയക്കുന്ന അളവ് അനുസരിച്ച് വണ്ടിക്കൂലി പങ്കിടും.'],
+  newtrip:['Plan a new trip','പുതിയ യാത്ര'], p_tips:['Claude reads your own records and suggests what to do better.','നിങ്ങളുടെ രേഖകൾ വായിച്ച് മെച്ചപ്പെടുത്താനുള്ള നിർദേശങ്ങൾ.'], gettips:['Get tips from my records','എന്റെ രേഖകളിൽ നിന്ന് നിർദേശങ്ങൾ'],
+  settings:['Settings','ക്രമീകരണം'], acres:['Farm size (acres)','കൃഷി സ്ഥലം (ഏക്കർ)'], waitdays:['Spray waiting time (days)','മരുന്ന് കാത്തിരിപ്പ് (ദിവസം)'], clear:['Delete all my records','എല്ലാ രേഖകളും മായ്ക്കുക'], clear2:['Tap again to delete everything','എല്ലാം മായ്ക്കാൻ വീണ്ടും തൊടുക'],
+  voicehelp:['Speaking works best when…','സംസാരം നന്നായി പ്രവർത്തിക്കാൻ'],
+  g1:['Tap the green mic and speak','പച്ച മൈക്ക് തൊട്ട് പറയൂ'], g1s:['In your own dialect, like you would tell a neighbour: bought, used, sprayed, harvested, sold, paid wages.','അയൽക്കാരനോട് പറയുന്ന പോലെ നിങ്ങളുടെ നാട്ടുഭാഷയിൽ: വാങ്ങിയത്, വളമിട്ടത്, മരുന്നടിച്ചത്, വിളവെടുത്തത്, വിറ്റത്, കൂലി കൊടുത്തത്.'],
+  g2:['Check what it understood','മനസ്സിലാക്കിയത് ശരിയാണോ നോക്കുക'], g2s:['It reads it back. Say “yes” or tap Save. Say “no”, or say the correction.','അത് തിരികെ വായിക്കും. “ശരി” പറയുക അല്ലെങ്കിൽ സേവ് തൊടുക. തെറ്റാണെങ്കിൽ തിരുത്ത് പറയുക.'],
+  g3:['Follow “Today”','“ഇന്ന് ചെയ്യാനുള്ളത്” നോക്കുക'], g3s:['It tells you when to harvest, when to cover grain, what is low, and where to sell.','എപ്പോൾ വിളവെടുക്കണം, എപ്പോൾ മൂടണം, എന്ത് തീരാറായി, എവിടെ വിൽക്കണം എന്ന് പറയും.'], gok:['Start','തുടങ്ങാം'],
+  understanding:['Understanding','മനസ്സിലാക്കുന്നു'], isright:['Is this what you meant?','ഇതാണോ ഉദ്ദേശിച്ചത്?'], yessave:['Yes, save','ശരി, സേവ് ചെയ്യൂ'], edit:['Change','തിരുത്തുക'], saved:['Saved','സേവ് ചെയ്തു'], deleted:['Removed','നീക്കി'], undo:['Undo','തിരികെ'],
+  youSaid:['You said','നിങ്ങൾ പറഞ്ഞത്'], replyHint:['You can also tap the mic and say “yes”, “no”, or the correction.','മൈക്ക് തൊട്ട് “ശരി”, “വേണ്ട”, അല്ലെങ്കിൽ തിരുത്ത് പറയാം.'],
+  offlineGuess:['Understood on this phone (no internet). Please check.','ഇന്റർനെറ്റ് ഇല്ലാതെ ഈ ഫോണിൽ മനസ്സിലാക്കിയത്. ഒന്ന് നോക്കുക.'],
+  readaloud:['Read aloud','ഉറക്കെ വായിക്കുക'], answer:['Answer','മറുപടി'],
+  aifail:['Could not understand that. Say it again a little differently, or fill the form.','മനസ്സിലായില്ല. കുറച്ചു മാറ്റി വീണ്ടും പറയുക, അല്ലെങ്കിൽ ഫോം വഴി ചേർക്കുക.'],
+  busy:['Too many requests. Wait a minute and try again.','വളരെയധികം അഭ്യർത്ഥനകൾ. ഒരു മിനിറ്റ് കഴിഞ്ഞ് ശ്രമിക്കുക.'],
+  queued:['No internet. Your note is kept safely and will be understood when the internet is back.','ഇന്റർനെറ്റ് ഇല്ല. കുറിപ്പ് സൂക്ഷിച്ചിട്ടുണ്ട്; ഇന്റർനെറ്റ് വരുമ്പോൾ മനസ്സിലാക്കും.'],
+  q_title:['Notes waiting for internet','ഇന്റർനെറ്റിനായി കാത്തിരിക്കുന്ന കുറിപ്പുകൾ'], q_text:['These were said without internet. Check each one when you are online.','ഇന്റർനെറ്റ് ഇല്ലാത്തപ്പോൾ പറഞ്ഞവ. ഓൺലൈൻ ആകുമ്പോൾ ഓരോന്നും നോക്കുക.'], check:['Check','നോക്കുക'],
+  offline:['Offline · notes are kept','ഓഫ്‌ലൈൻ · കുറിപ്പുകൾ സൂക്ഷിക്കും'], pendingSync:['waiting to upload','അപ്‌ലോഡ് കാത്തിരിക്കുന്നു'],
+  searching:['Searching','തിരയുന്നു'], nonet:['Web search is not available here. Type the numbers yourself.','ഇവിടെ തിരയൽ ലഭ്യമല്ല. സ്വയം ചേർക്കുക.'], noprice:['No prices found. Please type them in.','വില കണ്ടെത്തിയില്ല. സ്വയം ചേർക്കുക.'],
+  low:['Running low','തീരാറായി'], ok:['In stock','ഉണ്ട്'], none:['Nothing yet','ഇതുവരെ ഒന്നുമില്ല'],
+  ty_expense:['Paid','ചെലവ്'], ty_sale:['Sold','വിറ്റു'], ty_harvest:['Harvested','വിളവെടുത്തു'], ty_purchase:['Bought','വാങ്ങി'], ty_use:['Applied','ഇട്ടു / ഉപയോഗിച്ചു'], ty_sow:['Planted','നട്ടു / വിതച്ചു'], ty_spray:['Sprayed','മരുന്നടിച്ചു'], ty_income:['Other income','മറ്റു വരവ്'], ty_note:['Note','കുറിപ്പ്'],
+  ca_labour:['Labour','പണിക്കൂലി'], ca_fertiliser:['Fertiliser','വളം'], ca_seed:['Seed','വിത്ത്'], ca_spray:['Pesticide','മരുന്ന്'], ca_machinery:['Machinery','യന്ത്രം'], ca_transport:['Transport','വണ്ടിക്കൂലി'], ca_other:['Other','മറ്റുള്ളവ'],
+  safe_from:['Safe from','സുരക്ഷിതം:'], safe_now:['Safe to harvest','വിളവെടുക്കാം'], sprayed_on:['Sprayed on','തളിച്ചത്'],
+  plan_none:['Nothing to plan yet. Say when you planted, for example “Planted tapioca in the north plot today”.','പ്ലാൻ ചെയ്യാൻ ഒന്നുമില്ല. നട്ടത് പറയുക, ഉദാ: “ഇന്ന് വടക്കേ പറമ്പിൽ കപ്പ നട്ടു”.'],
+  harvested:['Already harvested','വിളവെടുപ്പ് കഴിഞ്ഞു'], perennial:['This crop gives harvests all year. Keep saying each harvest; it shows in Records and Money.','ഇത് വർഷം മുഴുവൻ വിളവ് തരുന്ന വിളയാണ്. ഓരോ വിളവെടുപ്പും പറയുക; രേഖകളിലും പണത്തിലും കാണാം.'], field:['Field','കണ്ടം'],
+  trip_to:['To market','ചന്തയിലേക്ക്'], trip_date:['Date','തീയതി'], trip_cost:['Truck cost ₹','വണ്ടിക്കൂലി ₹'], who:['Farmer','കർഷകൻ'], q:['Quantity','അളവ്'], share:['Pays','പങ്ക്'], addp:['Add a neighbour','അയൽക്കാരനെ ചേർക്കുക'], you:['You','നിങ്ങൾ'], deltrip:['Delete trip','യാത്ര മായ്ക്കുക'],
+  tipsnone:['No tips yet. Add some records first, then tap the button.','നിർദേശങ്ങൾ ഇല്ല. ആദ്യം രേഖകൾ ചേർക്കുക.'],
+  local:['Saved on this device only','ഈ ഉപകരണത്തിൽ മാത്രം'], cloud:['Saved to your account. Only you can see it.','നിങ്ങളുടെ അക്കൗണ്ടിൽ. നിങ്ങൾക്ക് മാത്രം കാണാം.'], loading:['Loading','ലോഡ് ചെയ്യുന്നു'],
+  samplenote:['Sample figures','മാതൃകാ കണക്ക്'], gm:['Good morning','സുപ്രഭാതം'], ga:['Good afternoon','നമസ്കാരം'], ge:['Good evening','ശുഭ സന്ധ്യ']
+};
+const VH = [
+  ['Open this page in Chrome (phone or computer) or in the Claude desktop app to get the green mic button.','പച്ച മൈക്ക് ബട്ടൺ കിട്ടാൻ ഈ പേജ് Chrome-ൽ (ഫോണിലോ കമ്പ്യൂട്ടറിലോ) അല്ലെങ്കിൽ Claude ഡെസ്ക്ടോപ്പ് ആപ്പിൽ തുറക്കുക.'],
+  ['In the Claude phone app or on iPhone, use the mic on your keyboard. In Gboard, add Malayalam and download it for offline voice typing.','Claude ഫോൺ ആപ്പിലോ iPhone-ലോ കീബോർഡിലെ മൈക്ക് ഉപയോഗിക്കുക. Gboard-ൽ മലയാളം ചേർത്ത് ഓഫ്‌ലൈൻ വോയ്സ് ടൈപ്പിങ്ങിനായി ഡൗൺലോഡ് ചെയ്യുക.'],
+  ['Say one job at a time with the number and the money: “Bought 2 sacks of potash for 900 rupees”.','ഒരു സമയം ഒരു കാര്യം, അളവും തുകയും ചേർത്ത് പറയുക: “രണ്ട് ചാക്ക് പൊട്ടാഷ് 900 രൂപയ്ക്ക് മേടിച്ചു”.'],
+  ['No internet? Notes are still understood on the phone for common words, or kept until the internet returns. Nothing is lost.','ഇന്റർനെറ്റ് ഇല്ലെങ്കിലും സാധാരണ വാക്കുകൾ ഫോണിൽ തന്നെ മനസ്സിലാക്കും; അല്ലെങ്കിൽ ഇന്റർനെറ്റ് വരും വരെ സൂക്ഷിക്കും. ഒന്നും നഷ്ടമാകില്ല.']
+];
+const EXAMPLES = ['2 ചാക്ക് പൊട്ടാഷ് 900 രൂപയ്ക്ക് മേടിച്ചു','ഇന്നലെ വടക്കേ പറമ്പിലെ കൊള്ളി പിഴുതു, 6 ക്വിന്റൽ','രണ്ടാം കണ്ടത്തിൽ മരുന്നടിച്ചു','40 കുല കായ 24000 രൂപയ്ക്ക് വിറ്റു','4 പണിക്കാർക്ക് 3200 രൂപ കൂലി കൊടുത്തു','Bought 50 kg urea for 1350'];
+const t = k => (W[k] ? W[k][S.prefs.lang==='ml'?1:0] : k);
+const ML = () => S.prefs.lang==='ml';
+const loc = () => ML() ? 'ml-IN' : 'en-IN';
+const fd = (d,o={weekday:'short',day:'numeric',month:'short'}) => (typeof d==='string'?parse(d):d).toLocaleDateString(loc(), o);
+const dayName = d => (typeof d==='string'?parse(d):d).toLocaleDateString(loc(), {weekday:'long'});
+const types = ['purchase','use','spray','sow','harvest','sale','expense','income','note'];
+const cats = ['labour','fertiliser','seed','spray','machinery','transport','other'];
+const UNITS = {bag:['bag','ചാക്ക്'], kg:['kg','കിലോ'], quintal:['quintal','ക്വിന്റൽ'], litre:['litre','ലിറ്റർ'], bunch:['bunch','കുല'], nut:['nos','എണ്ണം']};
+const uName = u => UNITS[u] ? UNITS[u][ML()?1:0] : (u||'');
+
+/* ======== Kerala crops, inputs and dialect words (Thiruvananthapuram to Kasaragod) ======== */
+const CROPS = [
+  {k:'paddy', en:'Paddy', ml:'നെല്ല്', days:120, unit:'quintal', syn:['paddy','rice','nellu','nell','nelu','njaru','നെല്ല്','നെൽ','നെല്ല','ഞാറ്','ഞാറ']},
+  {k:'tapioca', en:'Tapioca', ml:'കപ്പ', days:270, unit:'quintal', syn:['tapioca','cassava','kappa','kolli','kolly','maracheeni','marachini','poola','cheeni','chini','kuchikizhangu','kizhangu','കപ്പ','കൊള്ളി','മരച്ചീനി','പൂള','ചീനി','കുച്ചിക്കിഴങ്ങ്','കപ്പക്കിഴങ്ങ്','ചീനിക്കിഴങ്ങ്','കിഴങ്ങ്']},
+  {k:'banana', en:'Banana', ml:'വാഴക്കുല', days:300, unit:'bunch', syn:['banana','plantain','nendran','vazha','vaazha','kaaya','kaya','ethakka','ethapazham','pazham','kula','വാഴ','വാഴക്കുല','കായ','ഏത്തക്കായ','ഏത്തവാഴ','നേന്ത്രൻ','നേന്ത്രക്കായ','കുല','പഴം','പൂവൻ','ഞാലിപ്പൂവൻ','റോബസ്റ്റ']},
+  {k:'coconut', en:'Coconut', ml:'തേങ്ങ', days:0, unit:'nut', syn:['coconut','thenga','theng','thengu','nalikeram','copra','kopra','തേങ്ങ','തെങ്ങ്','നാളികേരം','കൊപ്ര']},
+  {k:'arecanut', en:'Arecanut', ml:'അടയ്ക്ക', days:0, unit:'kg', syn:['arecanut','areca','adakka','adaykka','kavungu','pakku','supari','അടയ്ക്ക','അടക്ക','കവുങ്ങ്','പാക്ക്','കൊട്ടടയ്ക്ക']},
+  {k:'pepper', en:'Pepper', ml:'കുരുമുളക്', days:0, unit:'kg', syn:['pepper','kurumulaku','kurumulak','kurumolak','കുരുമുളക്','കുരുമൊളക്','മുളക് കൊടി']},
+  {k:'rubber', en:'Rubber', ml:'റബ്ബർ', days:0, unit:'kg', syn:['rubber','sheet','ottupal','റബ്ബർ','റബർ','ഷീറ്റ്','ഒട്ടുപാൽ']},
+  {k:'cashew', en:'Cashew', ml:'കശുവണ്ടി', days:0, unit:'kg', syn:['cashew','kashuvandi','andi','parankiyandi','കശുവണ്ടി','പറങ്കിയണ്ടി','അണ്ടി']},
+  {k:'ginger', en:'Ginger', ml:'ഇഞ്ചി', days:240, unit:'quintal', syn:['ginger','inchi','ഇഞ്ചി']},
+  {k:'turmeric', en:'Turmeric', ml:'മഞ്ഞൾ', days:270, unit:'quintal', syn:['turmeric','manjal','മഞ്ഞൾ']},
+  {k:'yam', en:'Elephant yam', ml:'ചേന', days:270, unit:'quintal', syn:['elephant yam','yam','chena','ചേന']},
+  {k:'colocasia', en:'Colocasia', ml:'ചേമ്പ്', days:180, unit:'kg', syn:['colocasia','taro','chembu','ചേമ്പ്']},
+  {k:'urad', en:'Black gram', ml:'ഉഴുന്ന്', days:80, unit:'kg', syn:['black gram','urad','uzhunnu','uzhunn','ഉഴുന്ന്','ഉഴുന്ന']},
+  {k:'cowpea', en:'Long bean', ml:'പയർ', days:60, unit:'kg', syn:['cowpea','long bean','beans','payar','payaru','achinga','പയർ','പയറ്','അച്ചിങ്ങ','വള്ളിപ്പയർ']},
+  {k:'okra', en:'Okra', ml:'വെണ്ടയ്ക്ക', days:50, unit:'kg', syn:['okra','ladies finger','vendakka','venda','വെണ്ടയ്ക്ക','വെണ്ടക്ക','വെണ്ട']},
+  {k:'bittergourd', en:'Bitter gourd', ml:'പാവയ്ക്ക', days:60, unit:'kg', syn:['bitter gourd','pavakka','paavakka','kaipakka','kaypakka','പാവയ്ക്ക','പാവക്ക','കയ്പക്ക','കൈപ്പക്ക']},
+  {k:'snakegourd', en:'Snake gourd', ml:'പടവലം', days:60, unit:'kg', syn:['snake gourd','padavalam','പടവലം','പടവലങ്ങ']},
+  {k:'amaranth', en:'Amaranth', ml:'ചീര', days:30, unit:'kg', syn:['amaranth','spinach','cheera','ചീര']},
+  {k:'chilli', en:'Green chilli', ml:'പച്ചമുളക്', days:90, unit:'kg', syn:['green chilli','chilli','chili','pachamulaku','kanthari','പച്ചമുളക്','കാന്താരി']},
+  {k:'cucumber', en:'Cucumber', ml:'വെള്ളരി', days:65, unit:'kg', syn:['cucumber','vellari','kakkiri','വെള്ളരി','കക്കിരി']},
+  {k:'pumpkin', en:'Pumpkin', ml:'മത്തൻ', days:100, unit:'kg', syn:['pumpkin','mathan','മത്തൻ']},
+  {k:'ashgourd', en:'Ash gourd', ml:'കുമ്പളം', days:100, unit:'kg', syn:['ash gourd','kumbalam','kumbalanga','കുമ്പളം','കുമ്പളങ്ങ']}
+];
+const INPUTS = [
+  {k:'urea', en:'Urea', ml:'യൂറിയ', cat:'fertiliser', syn:['urea','yuriya','യൂറിയ']},
+  {k:'potash', en:'Potash', ml:'പൊട്ടാഷ്', cat:'fertiliser', syn:['potash','pottash','പൊട്ടാഷ്','പൊട്ടാസ്']},
+  {k:'factamfos', en:'Factamfos', ml:'ഫാക്ടംഫോസ്', cat:'fertiliser', syn:['factamfos','factomfos','factam','factum','ഫാക്ടംഫോസ്','ഫാക്റ്റംഫോസ്','ഫാക്ടം']},
+  {k:'rajphos', en:'Rajphos', ml:'രാജ്ഫോസ്', cat:'fertiliser', syn:['rajphos','mussoriephos','രാജ്ഫോസ്','മസൂറിഫോസ്']},
+  {k:'dap', en:'DAP', ml:'ഡിഎപി', cat:'fertiliser', syn:['dap','ഡിഎപി','ഡി എ പി']},
+  {k:'complex', en:'Complex fertiliser', ml:'കോംപ്ലക്സ്', cat:'fertiliser', syn:['complex','mixture','കോംപ്ലക്സ്','മിക്സ്ചർ']},
+  {k:'lime', en:'Lime', ml:'കുമ്മായം', cat:'fertiliser', syn:['lime','dolomite','kummayam','കുമ്മായം','ഡോളമൈറ്റ്']},
+  {k:'cowdung', en:'Cow dung', ml:'ചാണകം', cat:'fertiliser', syn:['cow dung','manure','chanakam','chaanakam','ചാണകം','ചാണകപ്പൊടി']},
+  {k:'bonemeal', en:'Bone meal', ml:'എല്ലുപൊടി', cat:'fertiliser', syn:['bone meal','ellupodi','എല്ലുപൊടി']},
+  {k:'neemcake', en:'Neem cake', ml:'വേപ്പിൻപിണ്ണാക്ക്', cat:'fertiliser', syn:['neem cake','vepinpinnakku','veppinpinnakku','pinnakku','വേപ്പിൻപിണ്ണാക്ക്','പിണ്ണാക്ക്']},
+  {k:'compost', en:'Compost', ml:'കമ്പോസ്റ്റ്', cat:'fertiliser', syn:['compost','vermicompost','കമ്പോസ്റ്റ്','മണ്ണിര കമ്പോസ്റ്റ്']},
+  {k:'fertiliser', en:'Fertiliser', ml:'വളം', cat:'fertiliser', syn:['fertiliser','fertilizer','valam','വളം']},
+  {k:'pesticide', en:'Pesticide', ml:'മരുന്ന്', cat:'spray', syn:['pesticide','insecticide','fungicide','keedanashini','marunnu','marunn','കീടനാശിനി','കുമിൾനാശിനി','മരുന്ന്','മരുന്നടി']},
+  {k:'seed', en:'Seed', ml:'വിത്ത്', cat:'seed', syn:['seed','seeds','vithu','vith','വിത്ത്','തൈ','കമ്പ്','കന്ന്']},
+  {k:'labour', en:'Labour', ml:'പണിക്കൂലി', cat:'labour', syn:['labour','labor','workers','wages','panikkar','pani','kooli','koli','pennungal','thozhilurappu','ജോലിക്കാർ','പണിക്കാർ','പണിക്കാര്','പണിക്കാർക്ക്','കൂലി','പണി','പെണ്ണുങ്ങൾ','തൊഴിലുറപ്പ്','ആളുകൾക്ക്']},
+  {k:'machine', en:'Machine hire', ml:'യന്ത്രം', cat:'machinery', syn:['tractor','tiller','harvester','machine','jcb','hitachi','ട്രാക്ടർ','ടില്ലർ','ട്രില്ലർ','യന്ത്രം','കൊയ്ത്ത് യന്ത്രം','ഹിറ്റാച്ചി','ജെസിബി']},
+  {k:'transport', en:'Transport', ml:'വണ്ടിക്കൂലി', cat:'transport', syn:['truck','lorry','tempo','pickup','auto','vandi','vandikooli','transport','വണ്ടിക്കൂലി','വണ്ടി','ലോറി','ഓട്ടോ','ടെമ്പോ','പിക്കപ്പ്']}
+];
+const VERBS = {
+  spray:['sprayed','spray','thalichu','thelichu','marunnadichu','adichu','തളിച്ചു','തളിച്ച്','തെളിച്ചു','മരുന്നടിച്ചു','അടിച്ചു','അടിച്ച്','സ്പ്രേ'],
+  sow:['sowed','sown','planted','transplanted','vithachu','nattu','nadu','vechu','വിതച്ചു','വിതച്ച്','നട്ടു','നട്ട്','നട്ടത്','കുഴിച്ചിട്ടു','വെച്ചു'],
+  harvest:['harvested','harvest','plucked','tapped','koythu','koyth','pizhuthu','parichu','paricchu','vetti','eduthu','ittu','കൊയ്തു','കൊയ്ത്','കൊയ്ത്ത്','പിഴുതു','പിഴുത്','പറിച്ചു','പറിച്ച്','വെട്ടി','എടുത്തു','എടുത്ത്','ഇട്ടു','ഇടീച്ചു','ടാപ്പ്'],
+  sale:['sold','sell','vittu','vitt','koduthu','kodutthu','വിറ്റു','വിറ്റ്','കൊടുത്തു','കൊടുത്ത്','കച്ചവടം'],
+  purchase:['bought','buy','purchased','vaangi','vangi','vaangichu','vangichu','medichu','medicchu','വാങ്ങി','വാങ്ങിച്ചു','വാങ്ങിച്ച്','മേടിച്ചു','മേടിച്ച്','മേടിച്ചത്'],
+  use:['applied','used','put','ittu','vithari','ഉപയോഗിച്ചു','ചേർത്തു','വിതറി','ഇട്ടു','ഇട്ട്','വളമിട്ടു'],
+  income:['subsidy','got','kitti','കിട്ടി','സബ്സിഡി']
+};
+const NUMW = {'ഒന്നര':1.5,'ഒന്ന്':1,'ഒരു':1,'രണ്ടര':2.5,'രണ്ട്':2,'മൂന്ന്':3,'നാല്':4,'അഞ്ച്':5,'ആറ്':6,'ഏഴ്':7,'എട്ട്':8,'ഒമ്പത്':9,'ഒൻപത്':9,'പത്ത്':10,'പതിനൊന്ന്':11,'പന്ത്രണ്ട്':12,'പതിനഞ്ച്':15,'ഇരുപത്':20,'ഇരുപത്തഞ്ച്':25,'മുപ്പത്':30,'നാല്പത്':40,'നാൽപത്':40,'അമ്പത്':50,'അൻപത്':50,'അറുപത്':60,'എഴുപത്':70,'എൺപത്':80,'തൊണ്ണൂറ്':90,'നൂറ്':100,'ഇരുനൂറ്':200,'മുന്നൂറ്':300,'നാനൂറ്':400,'അഞ്ഞൂറ്':500,'അറുനൂറ്':600,'എഴുനൂറ്':700,'എണ്ണൂറ്':800,'തൊള്ളായിരം':900,'ആയിരം':1000,'രണ്ടായിരം':2000,'മൂവായിരം':3000,'നാലായിരം':4000,'അയ്യായിരം':5000,'ആറായിരം':6000,'ഏഴായിരം':7000,'എണ്ണായിരം':8000,'ഒമ്പതിനായിരം':9000,'പതിനായിരം':10000,'ഇരുപതിനായിരം':20000,'ലക്ഷം':100000,
+  'onnara':1.5,'onnu':1,'oru':1,'randara':2.5,'randu':2,'moonnu':3,'munnu':3,'naalu':4,'nalu':4,'anchu':5,'aaru':6,'ezhu':7,'ettu':8,'onpathu':9,'pathu':10,'irupathu':20,'muppathu':30,'nalpathu':40,'anpathu':50,'ambathu':50,'nooru':100,'irunooru':200,'munnooru':300,'naanooru':400,'anjooru':500,'aayiram':1000,'ayiram':1000,'randayiram':2000,'moovayiram':3000,'naalayiram':4000,'ayyayiram':5000,'pathinayiram':10000,'lakh':100000,'laksham':100000,
+  'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'twenty':20,'fifty':50,'hundred':100,'thousand':1000};
+for (const k of Object.keys(NUMW)) if (k.endsWith('ം')) NUMW[k.slice(0,-1)+'ത്ത'] = NUMW[k];
+const NUMK = Object.keys(NUMW).sort((a,b)=>b.length-a.length);
+const UNITW = [['quintal',['quintal','qtl','ക്വിന്റൽ','ക്വിന്റല്','ക്വിന്റലിന്']],['bag',['bag','sack','chakku','chaakku','ചാക്ക്','ബാഗ്']],['kg',['kg','kilo','കിലോ','കി.ഗ്രാം']],['litre',['litre','liter','ltr','ലിറ്റർ','ലിറ്റര്']],['bunch',['bunch','kula','കുല']],['nut',['nos','ennam','എണ്ണം']],['ton',['ton','tonne','ടൺ']]];
+const MONEYW = ['₹','rs','rupee','roopa','rupa','urupika','രൂപ','ഉറുപ്പിക','റുപ്പിക'];
+const YES = ['ശരി','ശെരി','അതെ','ഉവ്വ്','ഓക്കെ','ഓക്കേ','സേവ്','ആണ്','yes','ok','okay','save','seri','shari','sheri','athe','uvva','correct','right'];
+const NO = ['വേണ്ട','അല്ല','ഇല്ല','റദ്ദ്','no','venda','alla','illa','cancel','wrong'];
+const DIR = {'വടക്കേ':'North','vadakke':'North','തെക്കേ':'South','thekke':'South','കിഴക്കേ':'East','kizhakke':'East','പടിഞ്ഞാറേ':'West','padinjare':'West'};
+const DIRML = {North:'വടക്കേ',South:'തെക്കേ',East:'കിഴക്കേ',West:'പടിഞ്ഞാറേ'};
+const ORD = {'ഒന്നാം':1,'രണ്ടാം':2,'മൂന്നാം':3,'നാലാം':4,'അഞ്ചാം':5,'ആറാം':6,'onnam':1,'randam':2,'moonnam':3,'munnam':3,'naalam':4,'anjam':5,'first':1,'second':2,'third':3,'fourth':4};
+const ORDML = ['','ഒന്നാം','രണ്ടാം','മൂന്നാം','നാലാം','അഞ്ചാം','ആറാം'];
+const lc = s => String(s||'').toLowerCase();
+const findBest = (list, text) => { const s = lc(text); let best = null, bl = 0; for (const c of list) for (const w of c.syn) if (w.length > bl && s.includes(w)) { best = c; bl = w.length; } return best; };
+const cropOf = s => s ? (CROPS.find(c=>c.k===s) || findBest(CROPS, s)) : null;
+const inputOf = s => s ? (INPUTS.find(c=>c.k===s) || findBest(INPUTS, s)) : null;
+const fieldName = f => { if (!f || !ML()) return f||''; let m = /^Field (\d+)$/.exec(f); if (m && ORDML[+m[1]]) return ORDML[+m[1]]+' കണ്ടം'; m = /^(North|South|East|West) plot$/.exec(f); if (m) return DIRML[m[1]]+' പറമ്പ്'; return f; };
+const itemName = e => {
+  if (!['purchase','use'].includes(e.type)) { const c = cropOf(e.crop); if (c) return ML()?c.ml:c.en; }
+  if (ML() && e.item_ml) return e.item_ml;
+  const i = INPUTS.find(x=>lc(x.en)===lc(e.item)); if (i) return ML()?i.ml:i.en;
+  if (!ML() && e.item) return e.item;
+  const c = cropOf(e.item); if (c) return ML()?c.ml:c.en;
+  return e.item_ml || e.item || '';
+};
+
+/* ---------- offline understanding (works without internet) ---------- */
+const tokenize = text => String(text).replace(/(\d),(\d)/g,'$1$2').replace(/₹/g,' ₹ ').replace(/(\d)([^\d\s.])/g,'$1 $2').replace(/([^\d\s.₹])(\d)/g,'$1 $2').replace(/[,;:!?()"“”।]/g,' ').split(/\s+/).filter(Boolean);
+const numOf = tok => { if (/^\d+(\.\d+)?$/.test(tok)) return parseFloat(tok); const s = lc(tok); for (const k of NUMK) if (s.startsWith(k)) return NUMW[k]; return null; };
+const startsAny = (tok, list) => { const s = lc(tok); return list.some(w => s.startsWith(lc(w))); };
+const unitOf = tok => { for (const [u,ws] of UNITW) if (startsAny(tok, ws)) return u; return null; };
+const localParse = text => {
+  const raw = String(text||'').trim(); if (!raw) return null;
+  const s = lc(raw), {qty:q0, unit:u0, amount:a0, rest} = numbers(raw);
+  let qty = q0, unit = u0, amount = a0;
+  const crop = findBest(CROPS, s), input = findBest(INPUTS, s);
+  return typeAndFill(raw, s, crop, input, qty, unit, amount, rest);
+};
+const numbers = raw => {
+  const toks = tokenize(raw);
+  // numbers: merge spoken sequences like "രണ്ടായിരത്തി അഞ്ഞൂറ്"
+  const nums = []; let i = 0;
+  while (i < toks.length) {
+    let v = numOf(toks[i]);
+    if (v == null) { i++; continue; }
+    let start = i, total = 0, cur = v; i++;
+    while (i < toks.length) { const n = numOf(toks[i]); if (n == null) break; if ((n===100 || n===1000 || n===100000) && cur < n) cur = cur * n; else { total += cur; cur = n; } i++; }
+    nums.push({v: total + cur, s: start, e: i-1});
+  }
+  let qty = null, unit = null, amount = null; const used = new Set();
+  nums.forEach((n,ix) => {
+    const prev = toks[n.s-1] || '', next = toks[n.e+1] || '', next2 = toks[n.e+2] || '';
+    if (amount == null && (startsAny(prev, MONEYW) || startsAny(next, MONEYW))) { amount = n.v; used.add(ix); return; }
+    const u = unitOf(next) || unitOf(next2);
+    if (qty == null && u) { qty = n.v; unit = u; used.add(ix); }
+  });
+  if (unit === 'ton') { qty = qty * 10; unit = 'quintal'; }
+  return {qty, unit, amount, rest: nums.filter((_,ix)=>!used.has(ix)).map(n=>n.v)};
+};
+const typeAndFill = (raw, s, crop, input, qty, unit, amount, rest) => {
+  const has = k => VERBS[k].some(w => s.includes(lc(w)));
+  let type = null;
+  if (input && ['labour','machinery','transport'].includes(input.cat) && (amount != null || /കൂലി|kooli|wage|paid|കൊടുത്ത|koduth/.test(s))) type = 'expense';
+  else if (has('spray') && (!crop || /മരുന്ന|marunn|spray|തളിച്|thalich/.test(s))) type = 'spray';
+  else if (has('purchase')) type = 'purchase';
+  else if (has('sale') && (crop || amount != null) && !(input && input.cat !== 'seed')) type = 'sale';
+  else if (input && input.cat === 'fertiliser' && has('use')) type = 'use';
+  else if (has('sow') && (crop || input?.cat === 'seed')) type = 'sow';
+  else if (crop && has('harvest')) type = 'harvest';
+  else if (has('use') && input) type = 'use';
+  else if (has('income') && amount != null) type = 'income';
+  if (!type) return null;
+  // fill numbers that were not tied to a word
+  if (amount == null && ['sale','purchase','expense','income'].includes(type) && rest.length) { const big = Math.max(...rest); if (big >= 20 || rest.length===1 && qty==null && type==='expense') { amount = big; rest.splice(rest.indexOf(big),1); } }
+  if (qty == null && rest.length && !['expense','income'].includes(type)) qty = rest[0];
+  // field
+  let field = null;
+  for (const [w,n] of Object.entries(ORD)) if (s.includes(w)) { field = 'Field '+n; break; }
+  if (!field) { const m = /field\s*(\d+)/.exec(s) || /(\d+)\s*(?:-?ാം|ആം)?\s*(?:കണ്ട|kand)/.exec(s); if (m) field = 'Field '+m[1]; }
+  if (!field) for (const [w,d] of Object.entries(DIR)) if (s.includes(w)) { field = d+' plot'; break; }
+  // date
+  let date = iso(today());
+  if (/മിനിഞ്ഞാന്ന്|മിന്നാന്ന്|മിനിയാന്ന്|മിനിഞ്ഞാന്|minnanu|miniyannu|day before yesterday/.test(s)) date = iso(addDays(today(),-2));
+  else if (/ഇന്നലെ|innale|yesterday/.test(s)) date = iso(addDays(today(),-1));
+  const c = crop, inp = input;
+  let item = null, item_ml = null, cropK = null, category = null;
+  if (type === 'purchase' || type === 'use') { const x = inp || c; item = x ? x.en : null; item_ml = x ? x.ml : null; if (inp) category = inp.cat; else if (c) { category = 'seed'; cropK = c.k; item = c.en+' seed'; item_ml = c.ml+' വിത്ത്'; } }
+  else if (type === 'spray') { item = inp && inp.cat==='spray' ? inp.en : 'Pesticide'; item_ml = 'മരുന്ന്'; category = 'spray'; }
+  else if (type === 'expense') { item = inp ? inp.en : null; item_ml = inp ? inp.ml : null; category = inp ? inp.cat : 'other'; }
+  else if (c) { item = c.en; item_ml = c.ml; cropK = c.k; }
+  if (!unit && qty != null) unit = c && ['harvest','sale'].includes(type) ? c.unit : (inp?.cat==='fertiliser' ? 'bag' : null);
+  return {date, type, crop: cropK, item, item_ml, field, qty, unit, amount, category, market:null, note:'', said: raw.slice(0,200), offline:true};
+};
+const replyKind = text => { const s = lc(text).replace(/[.!,?]/g,'').trim(); const w = s.split(/\s+/); if (w.length > 4) return null; const hasNum = tokenize(s).some(x=>numOf(x)!=null); if (!hasNum && w.length <= 2 && (/ല്ല|വേണ്ട|ഇല്ല|റദ്ദ്/.test(s)) || !hasNum && w.length <= 2 && w.some(x=>['no','not','venda','alla','illa','cancel','wrong'].includes(x))) return 'no'; if (YES.some(x=>s.startsWith(lc(x)))) return 'yes'; return null; };
+
+const sv = (p, w=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = {
+  home: sv('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
+  rec: sv('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
+  money: sv('<path d="M7 5h10M7 9h10M7 5c6 0 6 8 0 8l8 7"/>'),
+  market: sv('<path d="M4 20h16M6 20v-7M11 20V8M16 20v-5M20 20V5"/>'),
+  harvest: sv('<path d="M12 21V9"/><path d="M12 9c-1-3 0-5 2-6 0 2 0 4-2 6zM12 13c-3-1-4-3-4-6 2 1 4 2 4 6zM12 13c3-1 4-3 4-6-2 1-4 2-4 6zM12 17c-3-1-4-3-4-6 2 1 4 2 4 6zM12 17c3-1 4-3 4-6-2 1-4 2-4 6z"/>'),
+  weather: sv('<path d="M7 15a4.5 4.5 0 0 1 .8-9 6 6 0 0 1 11.2 2.3A3.8 3.8 0 0 1 18 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
+  truck: sv('<path d="M2 7h11v10H2zM13 10h5l4 4v3h-9"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>'),
+  tips: sv('<path d="M12 21v-9"/><path d="M12 14c-4 0-6-3-6-7 4 0 6 3 6 7zM12 12c0-3.5 2-6 6-6 0 3.5-2 6-6 6z"/>'),
+  more: sv('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
+  mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',2),
+  back: sv('<path d="M11 6l-6 6 6 6M5 12h14"/>'),
+  fwd: sv('<path d="M13 6l6 6-6 6M19 12H5"/>'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>',2),
+  ok: sv('<path d="M5 12l5 5 9-10"/>',2.2),
+  warn: sv('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',2),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  cloud: sv('<path d="M7 18a4.5 4.5 0 0 1 .8-9 6 6 0 0 1 11.2 2.3A3.8 3.8 0 0 1 18 18z"/>'),
+  rain: sv('<path d="M7 15a4.5 4.5 0 0 1 .8-9 6 6 0 0 1 11.2 2.3A3.8 3.8 0 0 1 18 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
+  shield: sv('<path d="M12 3l8 3v5c0 5.5-3.5 8.5-8 10-4.5-1.5-8-4.5-8-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+  paper: sv('<path d="M5 4l10-1 4 17-11 1.5z"/><path d="M8 9l6-.6M8.8 13l4.5-.5"/>'),
+  q: sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'),
+  speak: sv('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'),
+  clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+};
+const tyIcon = {purchase:'market',use:'rec',spray:'shield',sow:'tips',harvest:'harvest',sale:'money',expense:'money',income:'money',note:'rec'};
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--green)"/><path d="M16 25 V13" stroke="var(--bg1)" stroke-width="2" stroke-linecap="round"/><path d="M16 17 C11 17 8.5 13.5 8.5 9.5 C13 9.5 16 12.5 16 17Z" fill="var(--bg1)"/><path d="M16 14 C19.5 14 23 11.5 23.5 7.5 C19 7.5 16 10 16 14Z" fill="#f2c14e"/></svg>';
+$$('.lg').forEach(e=>e.outerHTML = LOGO);
+
+/* ================= STATE + STORAGE ================= */
+const defaults = () => ({lang:'ml', acres:1.5, wait:10, place:'Thrissur, Kerala', mcrop:'paddy', sellQty:{},
+  markets:[{n:'Thrissur',truck:900,prices:{}},{n:'Palakkad',truck:1400,prices:{}},{n:'Kunnamkulam',truck:750,prices:{}},{n:'Local trader',truck:0,prices:{}}],
+  priceDay:{}, priceSrc:{}, priceNote:{}, forecast:null, trips:[], tips:null, done:{}, guided:false});
+const lsGet = (k,d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const fixPrefs = p => { p = {...defaults(), ...p}; p.markets = (p.markets||[]).map(m => ({n:m.n||'', truck:m.truck??null, prices: m.prices || (m.p!=null ? {paddy:m.p} : {})})); if (typeof p.sellQty !== 'object' || p.sellQty===null) p.sellQty = {}; for (const k of ['priceDay','priceSrc','priceNote']) if (typeof p[k] !== 'object' || p[k]===null) p[k] = {}; return p; };
+const S = { entries: lsGet('k1e', []), out: lsGet('k1out', []), queue: lsGet('k1q', []), prefs: fixPrefs(lsGet('k1p', {})), ui:{field:null, say:'', ans:''} };
+let mode = 'local', db = null, uid = null, prefsReady = true, syncState = 'local';
+const uidGen = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const entryPath = id => `data/users/${uid}/${id}`;
+const prefPath = () => `data/users/${uid}/settings/main`;
+const allEntries = () => { const have = new Set(S.entries.map(e=>e.id)); return S.entries.concat(S.out.filter(e=>!have.has(e.id))); };
+const clean = o => JSON.parse(JSON.stringify(o));
+
+let flushing = false;
+const flushOut = async () => {
+  if (mode !== 'cloud' || flushing || !S.out.length) return;
+  flushing = true;
+  for (const r of [...S.out]) { const {id, ...data} = r; try { await db.doc(entryPath(id)).set(clean(data)); S.out = S.out.filter(x=>x.id!==id); lsSet('k1out', S.out); } catch(e) { break; } }
+  flushing = false; render(); netUI();
+};
+const addEntries = async list => {
+  const rows = list.map(e => { const {offline, ...r} = e; return {...r, id: r.id || uidGen(), at: r.at || Date.now()}; });
+  if (mode === 'cloud') { S.out.push(...rows); lsSet('k1out', S.out); render(); await flushOut(); }
+  else { S.entries.push(...rows); lsSet('k1e', S.entries); render(); }
+  return rows;
+};
+const removeEntry = async id => {
+  const e = allEntries().find(x=>x.id===id); if (!e) return;
+  if (S.out.some(x=>x.id===id)) { S.out = S.out.filter(x=>x.id!==id); lsSet('k1out', S.out); render(); }
+  else if (mode === 'cloud') { try { await db.doc(entryPath(id)).delete(); } catch(err){ toast(t('aifail')); return; } }
+  else { S.entries = S.entries.filter(x=>x.id!==id); lsSet('k1e', S.entries); render(); }
+  toast(t('deleted'), t('undo'), () => addEntries([e]));
+};
+let pTimer = 0, pWriting = false, pAgain = false;
+const flushPrefs = async () => {
+  if (mode !== 'cloud' || !prefsReady) return;
+  if (pWriting) { pAgain = true; return; }
+  pWriting = true;
+  try { await db.doc(prefPath()).set(clean(S.prefs)); } catch(e) {}
+  pWriting = false;
+  if (pAgain) { pAgain = false; flushPrefs(); }
+};
+const savePrefs = (rerender=true) => { lsSet('k1p', S.prefs); clearTimeout(pTimer); pTimer = setTimeout(flushPrefs, 500); if (rerender) render(); };
+const setSync = s => {
+  syncState = s; const el = $('#sync'); if (!el) return;
+  el.className = 'sync ' + (s==='ok'?'ok':s==='load'?'load':'');
+  el.querySelector('span').textContent = s==='load' ? t('loading')+'…' : (mode==='cloud'? t('cloud') : t('local'));
+  $('#storeNote').textContent = mode==='cloud'? t('cloud') : t('local');
+};
+const cloudInit = async () => {
+  if (!window.claude?.use) return;
+  try {
+    const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!d || !u) return;
+    const id = await u.id(); if (!id) return;
+    db = d; uid = id; mode = 'cloud'; prefsReady = false; setSync('load');
+    if (S.entries.length) { const have = new Set(S.out.map(e=>e.id)); S.out.push(...S.entries.filter(e=>!have.has(e.id))); S.entries = []; lsSet('k1out', S.out); lsSet('k1e', []); }
+    const tm = setTimeout(()=>{ if (syncState==='load') setSync('slow'); }, 10000);
+    db.collection(`data/users/${uid}`).onSnapshot(s => {
+      clearTimeout(tm);
+      S.entries = s.docs.map(x => ({...x.data(), id: x.id})).filter(e => e.type && e.date);
+      setSync('ok'); render(); flushOut();
+    }, () => setSync('err'));
+    db.doc(prefPath()).onSnapshot(s => {
+      if (s.exists) S.prefs = fixPrefs(s.data());
+      const was = prefsReady; prefsReady = true;
+      if (!s.exists && !was) flushPrefs();
+      applyLang(); render();
+    }, () => { prefsReady = true; });
+  } catch(e) {}
+};
+
+/* ================= DERIVED FARM FACTS ================= */
+const guessCat = e => (e.category && cats.includes(e.category)) ? e.category : (inputOf(e.item)?.cat) || (e.type==='purchase' && cropOf(e.item) ? 'seed' : 'other');
+const stockKey = e => {
+  if (['harvest','sale'].includes(e.type)) { const c = cropOf(e.crop) || cropOf(e.item); if (c) return 'crop:'+c.k; }
+  if ((e.type==='purchase' || e.type==='use') && cropOf(e.crop)) return 'seed:'+cropOf(e.crop).k;
+  const i = inputOf(e.item); if (i && !['labour','machine','transport'].includes(i.k)) return 'in:'+i.k;
+  return e.item ? 'x:'+lc(e.item).trim() : null;
+};
+const stockName = (key, e) => { const [kind,k] = key.split(':'); if (kind==='crop') { const c = cropOf(k); return ML()?c.ml:c.en; } if (kind==='in') { const i = INPUTS.find(x=>x.k===k); return ML()?i.ml:i.en; } if (kind==='seed') { const c = cropOf(k); return ML()?c.ml+' വിത്ത്':c.en+' seed'; } return e ? itemName(e) : k; };
+const facts = () => {
+  const es = allEntries().sort((a,b)=> a.date===b.date ? (b.at||0)-(a.at||0) : (a.date<b.date?1:-1));
+  let inn = 0, out = 0; const byCat = {}, stock = {}, months = {}, fields = {};
+  for (const e of [...es].reverse()) {
+    const amt = num(e.amount) || 0, q = num(e.qty) || 0, mk = (e.date||'').slice(0,7);
+    months[mk] ||= {in:0,out:0};
+    if (e.type==='sale' || e.type==='income') { inn += amt; months[mk].in += amt; }
+    else if (amt && e.type!=='note') { out += amt; months[mk].out += amt; const c = guessCat(e); byCat[c] = (byCat[c]||0) + amt; }
+    if (q && ['purchase','harvest','use','sale','spray'].includes(e.type)) {
+      const key = stockKey(e);
+      if (key) {
+        stock[key] ||= {key, name: stockName(key, e), unit:'', qty:0};
+        stock[key].qty += ['purchase','harvest'].includes(e.type) ? q : -q;
+        if (!stock[key].unit && e.unit) stock[key].unit = e.unit;
+      }
+    }
+    if (e.field) {
+      const f = fields[e.field] ||= {name:e.field};
+      if (e.type==='sow') { f.sow = e; f.spray = null; f.harvest = null; }
+      if (e.type==='spray') f.spray = e;
+      if (e.type==='harvest') f.harvest = e;
+    }
+  }
+  const cropStock = k => Math.max(0, stock['crop:'+k]?.qty || 0);
+  return {es, inn, out, byCat, stock, months, fields, cropStock};
+};
+const cropsInUse = F => { const ks = new Set(['paddy']); for (const k in F.stock) if (k.startsWith('crop:')) ks.add(k.slice(5)); for (const n in F.fields) { const c = cropOf(F.fields[n].sow?.crop) || cropOf(F.fields[n].sow?.item); if (c) ks.add(c.k); } return [...ks]; };
+const markets = (F, ck) => {
+  const c = cropOf(ck) || CROPS[0];
+  const q = num(S.prefs.sellQty[c.k]) ?? F.cropStock(c.k);
+  return S.prefs.markets.map((m,i)=>{ const p = num(m.prices?.[c.k]); return {...m, i, q, p, net: (p!=null && q>0) ? p*q - (num(m.truck)||0) : null}; }).sort((a,b)=>(b.net??-1e12)-(a.net??-1e12));
+};
+const fc = () => (S.prefs.forecast?.days || []).filter(d => d.date >= iso(today()));
+const plan = (F, field) => {
+  const f = F.fields[field]; if (!f || !f.sow) return null;
+  const crop = cropOf(f.sow.crop) || cropOf(f.sow.item) || CROPS[0];
+  if (f.harvest) return {field, done:true, f, crop};
+  if (!crop.days) return {field, perennial:true, f, crop};
+  const sowD = parse(f.sow.date), days = crop.days;
+  const age = diff(today(), sowD), ready = addDays(sowD, days), pct = clamp(age/days);
+  const safe = f.spray ? addDays(parse(f.spray.date), num(S.prefs.wait) ?? 10) : null;
+  const start = new Date(Math.max(+today(), +addDays(ready,-3), safe ? +safe : 0));
+  let day = null, rain = null;
+  for (const d of fc()) {
+    if (num(d.rain) >= 60 && !rain) rain = d;
+    if (d.date < iso(start)) continue;
+    if (num(d.rain) < 50 && !day) day = d;
+  }
+  const when = day ? parse(day.date) : start;
+  const ms = markets(F, crop.k);
+  const best = ms.find(m=>m.net!=null) || ms.filter(m=>m.p!=null).sort((a,b)=>(b.p-(num(b.truck)||0)/10)-(a.p-(num(a.truck)||0)/10))[0];
+  return {field, f, crop, age, days, pct, ready, safe, start, when, inForecast: !!day, rain, best, hasFc: fc().length>0};
+};
+
+/* ================= RENDER ================= */
+const pages = ['farm','records','money','market','harvest','weather','truck','tips','more'];
+const pIcon = {farm:'home',records:'rec',money:'money',market:'market',harvest:'harvest',weather:'weather',truck:'truck',tips:'tips',more:'more'};
+const renderNav = () => {
+  $('#rail').innerHTML = `<a class="logo" href="#farm">${LOGO}KrishiOne</a>` + pages.filter(p=>p!=='more').map(p=>`<a href="#${p}" data-r="${p}">${I[pIcon[p]]}<span>${esc(t('n_'+p))}</span></a>`).join('')
+    + `<a href="#more" data-r="more">${I.more}<span>${esc(t('settings'))}</span></a><div class="grow2"></div><div class="sync" id="sync"><i></i><span></span></div><a href="#home">${I.back}<span>${esc(t('n_site'))}</span></a>`;
+  $('#tabbar').innerHTML = `<a href="#farm" data-r="farm">${I.home}<span>${esc(t('n_farm'))}</span></a><a href="#records" data-r="records">${I.rec}<span>${esc(t('n_records'))}</span></a><button class="spk" id="tabSpeak"><span class="o">${I.mic}</span><span>${esc(t('n_speak'))}</span></button><a href="#harvest" data-r="harvest">${I.harvest}<span>${esc(t('n_harvest'))}</span></a><a href="#more" data-r="more">${I.more}<span>${esc(t('n_more'))}</span></a>`;
+  $('#tabSpeak').addEventListener('click', ()=>{ startMic(); if (route!=='farm') location.hash='farm'; });
+  $('#moreLinks').innerHTML = ['money','market','weather','truck','tips'].map(p=>`<a href="#${p}">${I[pIcon[p]]}<b>${esc(t('n_'+p))}</b>${I.fwd}</a>`).join('') + `<a href="#home">${I.back}<b>${esc(t('n_site'))}</b></a>`;
+  setSync(syncState); markNav();
+};
+const markNav = () => $$('[data-r]').forEach(a=>a.classList.toggle('on', a.dataset.r===route));
+const applyLang = () => {
+  document.documentElement.lang = ML() ? 'ml' : 'en';
+  $$('[data-t]').forEach(el=>el.textContent = t(el.dataset.t));
+  $$('[data-tp]').forEach(el=>el.placeholder = t(el.dataset.tp));
+  $$('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===S.prefs.lang));
+  const keep = id => $(id).value;
+  const ty = keep('#m_type'), ca = keep('#m_cat'), un = keep('#m_unit');
+  $('#m_type').innerHTML = types.map(x=>`<option value="${x}">${esc(t('ty_'+x))}</option>`).join('');
+  $('#m_cat').innerHTML = cats.map(x=>`<option value="${x}">${esc(t('ca_'+x))}</option>`).join('');
+  $('#m_unit').innerHTML = Object.keys(UNITS).map(u=>`<option value="${u}">${esc(uName(u))}</option>`).join('') + '<option value="">—</option>';
+  if (ty) $('#m_type').value = ty; if (ca) $('#m_cat').value = ca; if (un) $('#m_unit').value = un;
+  $('#itemList').innerHTML = [...CROPS, ...INPUTS].map(c=>`<option value="${esc(ML()?c.ml:c.en)}">`).join('');
+  $('#examples').innerHTML = `<span class="lbl">${esc(t('ex'))}</span>` + EXAMPLES.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('');
+  $('#voiceHelp').innerHTML = VH.map(v=>`<li>${I.ok}<span>${esc(v[ML()?1:0])}</span></li>`).join('');
+  renderNav(); setMic(micState); netUI();
+};
+const row = (icon, title, sub, right='', extra='') => `<div class="row"><span class="ic">${I[icon]||''}</span><div class="t"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div>${right}${extra}</div>`;
+const sentence = e => {
+  const q = num(e.qty)!=null ? `${+(+e.qty).toFixed(2)} ${uName(e.unit)}`.trim() : '';
+  const it = itemName(e), fld = e.field ? fieldName(e.field) : '', amt = num(e.amount)!=null ? rs(e.amount) : '';
+  if (ML()) {
+    const where = fld ? `${fld}: ` : '';
+    const base = {purchase:`${q} ${it} വാങ്ങി`, use:`${q} ${it} ഇട്ടു`, spray:`${it||'മരുന്ന്'} അടിച്ചു`, sow:`${it} നട്ടു / വിതച്ചു`, harvest:`${q} ${it} വിളവെടുത്തു`, sale:`${q} ${it} വിറ്റു${e.market?' ('+e.market+')':''}`, expense:`${it||'ചെലവ്'}`, income:`${it||'വരവ്'}`, note:it}[e.type] || it;
+    return `${where}${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}`;
+  }
+  const where = fld ? ` in ${fld}` : '';
+  const base = {purchase:`Bought ${q} ${it}`, use:`Applied ${q} ${it}${where}`, spray:`Sprayed ${it||'pesticide'}${where}`, sow:`Planted ${it}${where}`, harvest:`Harvested ${q} ${it}${where}`, sale:`Sold ${q} ${it}${e.market?' at '+e.market:''}`, expense:`Paid for ${it||'expenses'}`, income:`Got ${it||'income'}`, note:it}[e.type] || it;
+  return `${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}`;
+};
+const R = {};
+R.farm = F => {
+  const h = new Date().getHours();
+  $('#greet').textContent = t(h<12?'gm':h<17?'ga':'ge');
+  $('#today').textContent = fd(today(), {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  renderQueue();
+  const empty = F.es.length === 0;
+  $('#emptyHome').hidden = !empty; $('#todoCard').hidden = empty; $('#glance').hidden = empty;
+  if (empty) return;
+  const tdy = iso(today()), items = [];
+  for (const name in F.fields) {
+    const p = plan(F, name); if (!p || p.done || p.perennial) continue;
+    const fn = fieldName(name), cn = ML()?p.crop.ml:p.crop.en;
+    if (p.safe && p.safe > today()) items.push(['shield', ML() ? `${esc(fn)}: മരുന്ന് കാരണം ${esc(fd(p.safe))} മുതൽ മാത്രം വിളവെടുക്കുക` : `${esc(fn)} was sprayed: safe to harvest from ${esc(fd(p.safe))}`, 'weather', 'safe-'+name]);
+    if (diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} ${esc(dayName(p.when))} വിളവെടുക്കുക` : `Harvest ${esc(cn)} in ${esc(fn)} on ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))}`, 'harvest', 'hv-'+name]);
+  }
+  const anyCrop = Object.keys(F.stock).some(k=>k.startsWith('crop:') && F.stock[k].qty>0);
+  const rainSoon = fc().find(d => num(d.rain) >= 60 && diff(parse(d.date), today()) <= 3);
+  if (rainSoon && anyCrop) items.push(['rain', ML() ? `${esc(dayName(rainSoon.date))} മഴ: സൂക്ഷിച്ച വിളവ് മൂടി വെക്കുക` : `Rain on ${esc(dayName(rainSoon.date))}: keep your stored crop covered`, 'weather', 'rain-'+rainSoon.date]);
+  for (const k in F.stock) { const s = F.stock[k]; if (!k.startsWith('crop:') && s.qty > 0 && s.qty <= 1) items.push(['market', ML() ? `${esc(s.name)} തീരാറായി: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} ബാക്കി` : `${esc(s.name)} is low: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} left`, 'records', 'buy-'+k]); }
+  for (const k in F.stock) { if (!k.startsWith('crop:')) continue; const s = F.stock[k], ck = k.slice(5); if (s.qty > 0 && S.prefs.priceDay[ck] !== tdy) items.push(['money', ML() ? `${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} ${esc(s.name)} കയ്യിലുണ്ട്: ഇന്നത്തെ വില നോക്കുക` : `You have ${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} of ${esc(s.name)}: check today's prices`, 'market', 'price-'+ck, ck]); }
+  $('#todo').innerHTML = items.length ? items.map(([ic,txt,r,key,ck])=>{const k=key+'@'+tdy;return `<div class="row"><input type="checkbox" data-done="${esc(k)}" ${S.prefs.done[k]?'checked':''} aria-label="Done"><div class="t"><b>${txt}</b></div><a href="#${r}" ${ck?`data-mcrop="${esc(ck)}"`:''}>${esc(t('open'))}</a></div>`;}).join('') : `<p class="mute" style="padding:8px 0">${esc(t('nothing'))}</p>`;
+  const pr = F.inn - F.out;
+  const nextP = Object.keys(F.fields).map(n=>plan(F,n)).filter(p=>p&&!p.done&&!p.perennial).sort((a,b)=>a.when-b.when)[0];
+  const best = markets(F, nextP?.crop.k || S.prefs.mcrop).find(m=>m.net!=null);
+  const cs = Object.keys(F.stock).filter(k=>k.startsWith('crop:')&&F.stock[k].qty>0).map(k=>F.stock[k]);
+  $('#glance').innerHTML = [
+    ['money','money', t(pr>=0?'profit':'loss'), rs(Math.abs(pr))],
+    ['records','rec', t('stock'), cs.length ? `${+cs[0].qty.toFixed(1)} ${uName(cs[0].unit)}` : String(Object.keys(F.stock).length)],
+    ['market','market', t('n_market'), best ? best.n : '—'],
+    ['harvest','harvest', t('n_harvest'), nextP ? fd(nextP.when,{day:'numeric',month:'short'}) : '—']
+  ].map(([r,ic,l,v])=>`<a class="lk" href="#${r}">${I[ic]}<span>${esc(l)}</span><b>${esc(v)}</b></a>`).join('');
+};
+R.records = F => {
+  const st = Object.values(F.stock);
+  $('#stock').innerHTML = st.length ? st.map(s=>{const crop = s.key.startsWith('crop:'); return row(crop?'harvest':'market', esc(s.name), esc(t(!crop&&s.qty<=1?'low':'ok')), `<span class="r">${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))}</span>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  const outIds = new Set(S.out.map(e=>e.id));
+  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', `<button class="x" data-del="${esc(e.id)}" aria-label="Remove">${I.x}</button>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+};
+R.money = F => {
+  const pr = F.inn - F.out;
+  $('#kpi').innerHTML = `<div><span>${esc(t('in'))}</span><div class="num pos">${rs(F.inn)}</div></div><div><span>${esc(t('out'))}</span><div class="num">${rs(F.out)}</div></div><div><span>${esc(t(pr>=0?'profit':'loss'))}</span><div class="num ${pr>=0?'pos':'neg'}">${rs(Math.abs(pr))}</div></div>`;
+  const ms = range(6).map(i=>{const d=new Date(today().getFullYear(), today().getMonth()-5+i, 1); return [iso(d).slice(0,7), d.toLocaleDateString(loc(),{month:'short'})];});
+  const mx = Math.max(1, ...ms.map(([k])=>Math.max(F.months[k]?.in||0, F.months[k]?.out||0)));
+  $('#bars').innerHTML = ms.map(([k,l],i)=>`<div><div class="col"><i class="in" style="height:${(F.months[k]?.in||0)/mx*100}%;animation-delay:${i*.06}s" title="${rs(F.months[k]?.in||0)}"></i><i class="ex" style="height:${(F.months[k]?.out||0)/mx*100}%;animation-delay:${i*.06+.03}s" title="${rs(F.months[k]?.out||0)}"></i></div><small>${esc(l)}</small></div>`).join('');
+  const cs = Object.entries(F.byCat).sort((a,b)=>b[1]-a[1]), cm = Math.max(1, ...cs.map(c=>c[1]));
+  $('#cats').innerHTML = cs.length ? cs.map(([c,v],i)=>`<div class="hb"><span>${esc(t('ca_'+c))}</span><i style="width:${v/cm*100}%;animation-delay:${i*.06}s"></i><em>${rs(v)}</em></div>`).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  const a = num(S.prefs.acres) || 0;
+  $('#acreNote').textContent = a ? `${a} ${ML()?'ഏക്കർ':'acre'}` : '';
+  $('#acre').innerHTML = a ? [['in',F.inn,''],['out',F.out,''],[pr>=0?'profit':'loss',Math.abs(pr),pr>=0?'pos':'neg']].map(([k,v,c])=>`<div><span>${esc(t(k))}</span><div class="num ${c}" style="font-size:22px">${rs(v/a)}</div></div>`).join('') : '';
+};
+R.market = F => {
+  const crops = cropsInUse(F); if (!crops.includes(S.prefs.mcrop)) crops.push(S.prefs.mcrop);
+  const c = cropOf(S.prefs.mcrop) || CROPS[0];
+  const sel = $('#mcrop'); sel.innerHTML = CROPS.filter(x=>crops.includes(x.k)).concat(CROPS.filter(x=>!crops.includes(x.k))).map(x=>`<option value="${x.k}" ${x.k===c.k?'selected':''}>${esc(ML()?x.ml:x.en)}</option>`).join('');
+  $('#sellqL').textContent = ML() ? `${t('sellq')} (${uName(c.unit)})` : `${uName(c.unit)} ${t('sellq')}`;
+  const sq = $('#sellq'); if (document.activeElement !== sq) sq.value = S.prefs.sellQty[c.k] ?? (F.cropStock(c.k) ? +F.cropStock(c.k).toFixed(2) : '');
+  const ms = markets(F, c.k), bestI = ms.find(m=>m.net!=null)?.i, box = $('#mkt');
+  const per = `${t('ppq')} ${uName(c.unit)}`;
+  if (box.contains(document.activeElement) && box.querySelectorAll('.mrow:not(.hd)').length === S.prefs.markets.length && box.dataset.crop === c.k) {
+    ms.forEach(m=>{ const el = box.querySelector(`[data-net="${m.i}"]`); if (el) { el.textContent = m.net!=null?rs(m.net):'—'; el.closest('.mrow').classList.toggle('best', m.i===bestI); } });
+  } else {
+    box.dataset.crop = c.k;
+    box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(m.prices?.[c.k]??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):'—'}</span></div><button class="x" data-delmk="${i}" aria-label="Remove">${I.x}</button></div>`;}).join('');
+  }
+  const day = S.prefs.priceDay[c.k], src = S.prefs.priceSrc[c.k] || [];
+  $('#psrc').innerHTML = day ? `${day==='sample'?esc(t('samplenote')):esc(fd(day))}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}${S.prefs.priceNote[c.k]?`<br>${esc(S.prefs.priceNote[c.k])}`:''}` : '';
+};
+R.harvest = F => {
+  const names = Object.keys(F.fields).filter(n=>F.fields[n].sow);
+  if (!names.length) { $('#harvestBox').innerHTML = `<div class="card"><div class="empty">${esc(t('plan_none'))}</div></div>`; return; }
+  const order = names.map(n=>plan(F,n)).sort((a,b)=>(a.done?2:a.perennial?1:0)-(b.done?2:b.perennial?1:0) || (a.when||0)-(b.when||0));
+  const sel = names.includes(S.ui.field) ? S.ui.field : order[0].field;
+  const p = plan(F, sel), ml = ML(), cn = ml?p.crop.ml:p.crop.en, fn = fieldName(sel);
+  let main = '';
+  if (p.done) main = `<div class="card"><div class="empty"><b>${esc(t('harvested'))}</b>${esc(cn)} · ${esc(fd(p.f.harvest.date))}</div></div>`;
+  else if (p.perennial) main = `<div class="card"><div class="empty"><b>${esc(cn)}</b>${esc(t('perennial'))}</div></div>`;
+  else {
+    const day = `${dayName(p.when)}, ${fd(p.when,{day:'numeric',month:'short'})}`;
+    const sell = p.best ? (ml ? ` ${p.best.n} ചന്തയിൽ വിൽക്കുക.` : ` Sell at ${p.best.n}.`) : '';
+    const head = ml ? `${fn}: ${cn} ${day} വിളവെടുക്കുക.${sell}` : `Harvest ${cn} in ${fn} on ${day}.${sell}`;
+    S.ui.say = head;
+    const why = [['ok', ml ? `${cn} ${Math.round(p.pct*100)}% പാകം (${p.age}/${p.days} ദിവസം). പൂർണ്ണ പാകം ${fd(p.ready)}.` : `${cn} is ${Math.round(p.pct*100)}% ready: day ${p.age} of about ${p.days}. Fully ready ${fd(p.ready)}.`]];
+    if (p.safe) why.push([p.safe>today()?'warn':'ok', p.safe>today() ? (ml?`മരുന്ന് കാത്തിരിപ്പ്: ${fd(p.safe)} മുതൽ മാത്രം വിളവെടുക്കുക.`:`Spray waiting time: safe to harvest from ${fd(p.safe)}, not earlier.`) : (ml?'മരുന്ന് കാത്തിരിപ്പ് കഴിഞ്ഞു.':'Spray waiting time is over.')]);
+    if (!p.hasFc) why.push(['warn', ml?'കാലാവസ്ഥ നോക്കിയിട്ടില്ല. കാലാവസ്ഥ പേജിൽ തിരയുക.':'No forecast yet. Get it on the Weather page to pick a dry day.']);
+    else if (p.inForecast) why.push(['ok', ml?`${dayName(p.when)} മഴ സാധ്യത കുറവ്.`:`Low chance of rain on ${dayName(p.when)}.`]);
+    else if (diff(p.start, today()) <= 7) why.push(['warn', ml?'പ്രവചനത്തിൽ ഉണങ്ങിയ ദിവസമില്ല. അടുത്ത ദിവസങ്ങളിൽ വീണ്ടും നോക്കുക.':'No dry day in the forecast after the crop is ready. Check again closer to the date.']);
+    if (p.rain) why.push(['warn', ml?`${dayName(p.rain.date)} മഴ (${p.rain.rain}%). വിളവ് മൂടി വെക്കുക.`:`Rain likely ${dayName(p.rain.date)} (${p.rain.rain}%). Keep the crop covered.`]);
+    if (p.best && p.best.net == null) why.push(['ok', ml?`${p.best.n}: ${rs(p.best.p)} / ${uName(p.crop.unit)}, വണ്ടിക്കൂലി ${rs(num(p.best.truck)||0)}. ഏറ്റവും നല്ല വില.`:`${p.best.n} pays the most: ${rs(p.best.p)} per ${uName(p.crop.unit)}, truck ${rs(num(p.best.truck)||0)}.`]);
+    else if (p.best) why.push(['ok', ml?`${p.best.n}: ${+p.best.q.toFixed(1)} ${uName(p.crop.unit)} വിറ്റാൽ വണ്ടിക്കൂലി കഴിഞ്ഞ് ${rs(p.best.net)}.`:`${p.best.n} gives the most for ${+p.best.q.toFixed(1)} ${uName(p.crop.unit)}: ${rs(p.best.net)} after truck cost.`]);
+    else why.push(['warn', ml?`${cn} ചന്ത വില ചേർത്തിട്ടില്ല.`:`No ${cn} market prices yet. Add them on the Market page.`]);
+    main = `<div class="plan"><span class="k">${esc(ml?'പ്ലാൻ':'The plan')}</span><h2>${esc(head)}</h2><div class="meter"><i style="width:${Math.round(p.pct*100)}%"></i></div>${tts?`<div class="acts"><button class="btn gold sm" id="sayPlan">${I.speak}${esc(t('readaloud'))}</button></div>`:''}</div>
+      <div class="card"><ul class="why">${why.map(([ic,tx])=>`<li class="${ic==='warn'?'warn':''}">${I[ic]}<span>${esc(tx)}</span></li>`).join('')}</ul></div>`;
+  }
+  $('#harvestBox').innerHTML = (names.length>1 ? `<div><label class="small" style="display:inline-grid;gap:4px">${esc(t('field'))}<select class="fsel" id="fieldSel">${order.map(o=>`<option value="${esc(o.field)}" ${o.field===sel?'selected':''}>${esc(fieldName(o.field))} · ${esc(ML()?o.crop.ml:o.crop.en)}</option>`).join('')}</select></label></div>` : '') + main;
+};
+R.weather = F => {
+  const pl = $('#place'); if (document.activeElement !== pl) pl.value = S.prefs.place || '';
+  const ds = fc(), good = new Set();
+  for (const n in F.fields) { const p = plan(F,n); if (p && p.inForecast) good.add(iso(p.when)); }
+  $('#days').innerHTML = ds.length ? ds.slice(0,7).map(d=>{const r=num(d.rain)||0, ic = r>=60?'rain':(d.sky==='cloud'||r>=30)?'cloud':'sun'; return `<div class="${r>=60?'wet':''} ${good.has(d.date)?'go':''}"><span>${esc(fd(d.date,{weekday:'short'}))} ${esc(parse(d.date).getDate())}</span>${I[ic]}<b>${num(d.max)!=null?esc(Math.round(d.max))+'°':''}</b><span>${esc(r)}%</span></div>`;}).join('') : `<div style="grid-column:1/-1" class="empty">${esc(t('none'))}</div>`;
+  const f = S.prefs.forecast, src = f?.sources || [];
+  $('#wsrc').innerHTML = f ? `${f.sample?esc(t('samplenote')):esc(fd(f.at))} · ${esc(f.place||'')}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}` : '';
+  const rows = Object.values(F.fields).filter(f=>f.spray && !f.harvest).map(f=>{const sd = addDays(parse(f.spray.date), num(S.prefs.wait) ?? 10), ok = sd<=today(); return row('shield', esc(fieldName(f.name)), `${esc(t('sprayed_on'))} ${esc(fd(f.spray.date))}`, `<span class="pill ${ok?'':'gold'}">${esc(ok?t('safe_now'):t('safe_from')+' '+fd(sd,{day:'numeric',month:'short'}))}</span>`);});
+  $('#safe').innerHTML = rows.length ? rows.join('') : `<div class="empty">${esc(t('none'))}</div>`;
+};
+const updateShares = () => (S.prefs.trips||[]).forEach((x,ti)=>{const tot=x.people.reduce((s,p)=>s+(num(p.q)||0),0); x.people.forEach((p,pi)=>{const c=$(`[data-share="${ti}-${pi}"]`); if(c) c.textContent = tot?rs((num(x.cost)||0)*(num(p.q)||0)/tot):'—';});});
+R.truck = () => {
+  const tr = S.prefs.trips || [];
+  if ($('#trips').contains(document.activeElement) && $$('#trips > .card').length === tr.length) { updateShares(); return; }
+  $('#trips').innerHTML = tr.map((x,ti)=>`<div class="card"><div class="form f3">
+      <label>${esc(t('trip_to'))}<input data-tr="${ti}" data-k="to" value="${esc(x.to)}"></label>
+      <label>${esc(t('trip_date'))}<input type="date" data-tr="${ti}" data-k="date" value="${esc(x.date)}"></label>
+      <label>${esc(t('trip_cost'))}<input type="number" min="0" inputmode="numeric" data-tr="${ti}" data-k="cost" value="${esc(x.cost)}"></label></div>
+      <div class="tblw"><table class="tbl" style="margin-top:14px"><thead><tr><th>${esc(t('who'))}</th><th>${esc(t('q'))}</th><th style="text-align:right">${esc(t('share'))}</th><th></th></tr></thead><tbody>
+      ${x.people.map((p,pi)=>`<tr><td><input data-tr="${ti}" data-p="${pi}" data-k="n" value="${esc(p.n)}" aria-label="${esc(t('who'))}"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-tr="${ti}" data-p="${pi}" data-k="q" value="${esc(p.q)}" aria-label="${esc(t('q'))}" style="min-width:70px"></td><td class="n" data-share="${ti}-${pi}"></td><td>${pi?`<button class="x" data-delp="${ti}-${pi}" aria-label="Remove">${I.x}</button>`:''}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;justify-content:space-between"><button class="btn ghost sm" data-addp="${ti}">${esc(t('addp'))}</button><button class="btn danger sm" data-deltrip="${ti}">${esc(t('deltrip'))}</button></div></div>`).join('');
+  updateShares();
+};
+R.tips = () => {
+  const tp = S.prefs.tips;
+  if ($('#getTips').disabled) return;
+  $('#tips').innerHTML = tp && tp.list?.length ? tp.list.map(x=>`<div class="card"><h2>${esc(ML()?x.title_ml||x.title_en:x.title_en)}</h2><p class="mute" style="margin-top:8px">${esc(ML()?x.detail_ml||x.detail_en:x.detail_en)}</p>${x.basis?`<p class="small" style="margin-top:10px;color:var(--green)">${esc(x.basis)}</p>`:''}</div>`).join('') + `<p class="small">${esc(fd(tp.at))}</p>` : `<div class="card"><div class="empty">${esc(t('tipsnone'))}</div></div>`;
+};
+R.more = () => { for (const [id,k] of [['s_acres','acres'],['s_wait','wait']]) if (document.activeElement !== $('#'+id)) $('#'+id).value = S.prefs[k] ?? ''; };
+const render = () => { if (route==='home' || !R[route]) return; const F = facts(); R[route](F); $('#fieldList').innerHTML = Object.keys(F.fields).map(n=>`<option value="${esc(n)}">`).join(''); };
+
+/* ================= network state + waiting notes ================= */
+const online = () => navigator.onLine !== false;
+const netUI = () => { const n = $('#net'); if (!n) return; n.hidden = online(); n.textContent = t('offline'); };
+const renderQueue = () => {
+  $('#queueCard').hidden = !S.queue.length;
+  $('#queue').innerHTML = S.queue.map((q,i)=>`<div class="row"><span class="ic">${I.clock}</span><div class="t"><b>“${esc(q.text)}”</b><span>${esc(fd(q.date))}</span></div><button class="btn soft sm" data-qcheck="${i}" ${online()&&sample?'':'disabled'}>${esc(t('check'))}</button><button class="x" data-qdel="${i}" aria-label="Remove">${I.x}</button></div>`).join('');
+};
+const enqueue = text => { S.queue.push({text, date: iso(today()), at: Date.now()}); lsSet('k1q', S.queue); renderQueue(); };
+addEventListener('online', () => { netUI(); renderQueue(); flushOut(); });
+addEventListener('offline', () => { netUI(); renderQueue(); });
+
+/* ================= AI (Claude), dictation, speech ================= */
+let sample = null, dict = null, tts = null, canSearch = false;
+const sJson = async (prompt, opts={}) => {
+  if (!sample) throw {code:'none'};
+  if (typeof sample.json === 'function') return await sample.json(prompt, opts);
+  const r = await sample(prompt, opts); const m = (r.text||'').match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : r.text);
+};
+const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, moneyIn: F.inn, moneyOut: F.out,
+  stock: Object.values(F.stock).map(s=>({item:s.name, qty:+s.qty.toFixed(2), unit:s.unit})),
+  fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p?{field:n, crop:p.crop.k, planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.spray?.date||null, suggestedHarvest:p.when?iso(p.when):null}:{field:n};}),
+  markets: S.prefs.markets, forecast: fc().slice(0,7),
+  recent: F.es.slice(0,30).map(e=>({date:e.date,type:e.type,crop:e.crop,field:e.field,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,category:e.category}))});
+const GLOSS = `Kerala dialects from Thiruvananthapuram to Kasaragod, Manglish (Malayalam in English letters), English, and speech-recognition mistakes are all normal; read them generously. Same thing, different places: tapioca = kappa/kolli/maracheeni/poola/cheeni/kuchikizhangu; banana = vazha/kaaya/ethakka/nendran/kula (bunch); arecanut = adakka/kavungu/pakku; coconut = thenga/nalikeram (count in nos); pepper = kurumulaku; urad = uzhunnu; long bean = payar/achinga; okra = vendakka; bitter gourd = pavakka/kaipakka. Verbs: bought = vaangi/vangichu/medichu; sold = vittu, koduthu (to a trader or society); harvested = koythu (paddy), pizhuthu/eduthu (tapioca, ginger, yam), vetti (banana bunch; rubber tapping), ittu/paricchu (coconut, vegetables); sprayed = thalichu/marunnadichu/adichu; planted = nattu/vithachu/njaru nattu/vechu; applied fertiliser = valam ittu; wages = kooli/pani/panikkar/thozhilurappu; sack = chaakku; yesterday = innale; day before yesterday = minnanu/miniyannu/minjanu. Fields: kandam/vayal/padam (paddy field), parambu/thottam (garden); "onnam kandam" = Field 1, "randam kandam" = Field 2, "vadakke parambu" = North plot (also South/East/West plot).`;
+const understand = async (text, extra='') => {
+  const F = facts();
+  const prompt = `You are KrishiOne, the farm record keeper for a small farmer in Kerala.
+${GLOSS}
+The farmer said:
+"""${text}"""${extra?`\n${extra}`:''}
+Today is ${iso(today())} (${today().toLocaleDateString('en-IN',{weekday:'long'})}). Known fields: ${JSON.stringify(Object.keys(F.fields))}. Crop keys: ${CROPS.map(c=>c.k).join(', ')}.
+Farm data: ${summary(F)}
+
+Reply with JSON only:
+{"kind":"records"|"question"|"unclear",
+ "heard_ml":"what the farmer said, cleaned up, in simple Malayalam script",
+ "records":[{"date":"YYYY-MM-DD","type":"purchase|use|spray|sow|harvest|sale|expense|income|note","crop":crop key or null,"item":"standard English name","item_ml":"standard Malayalam name","field":string|null,"qty":number|null,"unit":"bag|kg|quintal|litre|bunch|nut"|null,"amount":number|null,"category":"labour|fertiliser|seed|spray|machinery|transport|other"|null,"market":string|null,"said_as":"the farmer's own word for the item"}],
+ "ask_ml":"","ask_en":"","options_ml":[],"options_en":[],
+ "answer_en":"","answer_ml":""}
+Rules: purchase = bought (adds stock; amount = money paid). use = applied fertiliser or seed (takes from stock). Bought and applied at once = a purchase and a use with the same qty. spray = sprayed pesticide on a field. sow = planted (crop = the crop). harvest = harvested (crop; qty with unit; 1 quintal = 100 kg). sale = sold (crop, qty, amount received, market if said). Wages or machine/vehicle hire = expense with category. income = subsidy or other money received. Reuse known field names exactly; otherwise name fields like "Field 1" or "North plot". Never invent numbers; use null when not said.
+If one essential thing is truly ambiguous (for example "koduthu" could mean sold or given; a number could be money or quantity), still give your best records AND put one short question in ask_ml / ask_en with 2-3 short options.
+For a question, leave records empty and answer in 1-3 short sentences from the farm data, in English (answer_en) and simple Malayalam (answer_ml). If you cannot tell what was meant, use kind "unclear".`;
+  const v = await sJson(prompt, {modelTier:'default'});
+  const recs = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type)).map(r=>({date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:iso(today()), type:r.type, crop:cropOf(r.crop)?.k||null, item:r.item?String(r.item).slice(0,60):null, item_ml:r.item_ml?String(r.item_ml).slice(0,60):null, field:r.field?String(r.field).slice(0,40):null, qty:num(r.qty), unit:UNITS[r.unit]?r.unit:null, amount:num(r.amount), category:cats.includes(r.category)?r.category:null, market:r.market?String(r.market).slice(0,40):null, note:'', said:String(text).slice(0,200)}));
+  const arr = x => (Array.isArray(x)?x:[]).slice(0,3).map(s=>String(s).slice(0,40));
+  return {kind: ['question','unclear'].includes(v?.kind)?v.kind:'records', records: recs, heard: String(v?.heard_ml||'').slice(0,240),
+    ask: {ml:String(v?.ask_ml||'').slice(0,160), en:String(v?.ask_en||'').slice(0,160), oml:arr(v?.options_ml), oen:arr(v?.options_en)},
+    answer_en:String(v?.answer_en||''), answer_ml:String(v?.answer_ml||'')};
+};
+const errMsg = e => e?.code==='rate_limited' ? t('busy') : t('aifail');
+
+/* ---------- speak → confirm → save ---------- */
+let pending = null;   // {text, records, offline, ask}
+let fromVoice = false;
+const showResult = html => { $('#result').innerHTML = html; };
+const thinking = () => showResult(`<div class="result"><p class="mute dots">${esc(t('understanding'))}</p></div>`);
+const confirmText = () => pending.records.map(sentence).join('. ');
+const speak = (txt, mine=true) => { if (!tts || !txt) return; tts.speak(txt, mine ? {language: ML()?'ml':'en'} : {}).catch(()=>{}); };
+const drawPending = () => {
+  if (!pending || !pending.records.length) { pending = null; showResult(''); setMic(micState); return; }
+  const P = pending, a = P.ask, askQ = ML() ? (a?.ml||a?.en) : (a?.en||a?.ml), opts = (ML() ? (a?.oml?.length?a.oml:a?.oen) : (a?.oen?.length?a.oen:a?.oml)) || [];
+  showResult(`<div class="result">
+    ${P.offline?`<span class="badge">${I.clock.replace('<svg','<svg width="14" height="14"')}${esc(t('offlineGuess'))}</span>`:''}
+    <p class="heard">${esc(t('youSaid'))}: <q>${esc(P.heard || P.text)}</q></p>
+    <h3>${esc(t('isright'))}</h3>
+    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentence(e))}</b><span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span></div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="Remove">${I.x}</button></div>`).join('')}</div>
+    ${askQ?`<div class="ask"><b>${esc(askQ)}</b><div class="opts">${opts.map(o=>`<button class="btn soft sm" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`:''}
+    <div class="acts"><button class="btn" id="okSave">${I.ok}${esc(t('yessave'))}</button><button class="btn ghost" id="dropAll">${esc(t('cancel'))}</button>${tts?`<button class="btn ghost" id="sayConf" aria-label="${esc(t('readaloud'))}">${I.speak}</button>`:''}</div>
+    ${dict?`<p class="hint">${esc(t('replyHint'))}</p>`:''}
+  </div>`);
+  setMic(micState);
+  $('#result').scrollIntoView({behavior: reduce?'auto':'smooth', block:'nearest'});
+};
+const savePending = async () => {
+  if (!pending) return; const n = pending.records.length;
+  await addEntries(pending.records); pending = null; showResult(''); setMic(micState);
+  toast(`${t('saved')} · ${n}`); burst($('#send')); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
+};
+const runUnderstand = async (text, extra='') => {
+  thinking(); let failed = false;
+  if (sample && online()) {
+    try {
+      const r = await understand(text, extra);
+      if (r.kind === 'question') {
+        const ans = ML() ? (r.answer_ml || r.answer_en) : (r.answer_en || r.answer_ml);
+        S.ui.ans = ans; pending = null;
+        showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><h3>${esc(t('answer'))}</h3><p class="answer" id="ans"></p>${tts?`<div class="acts"><button class="btn soft sm" id="sayAns">${I.speak}${esc(t('readaloud'))}</button></div>`:''}</div>`);
+        $('#ans').textContent = ans; if (fromVoice) speak(ans, false);
+        return;
+      }
+      if (r.records.length) { pending = {text, heard: r.heard, records: r.records, offline:false, ask: r.ask}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; }
+      const local = localParse(text);
+      if (local) { pending = {text, records:[local], offline:true}; drawPending(); return; }
+      showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><p>${esc(t('aifail'))}</p></div>`); if (fromVoice) speak(t('aifail'));
+      return;
+    } catch(e) {
+      if (e?.code === 'rate_limited') { showResult(`<div class="result"><p>${esc(t('busy'))}</p></div>`); return; }
+      if (e?.code === 'not_granted') sample = null; else failed = true;
+    }
+  }
+  const local = localParse(text);
+  if (local) { pending = {text, records:[local], offline:true}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; }
+  if (!online() || failed) { enqueue(text); showResult(`<div class="result"><p>${esc(t('queued'))}</p></div>`); return; }
+  showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><p>${esc(t('aifail'))}</p><div class="acts"><button class="btn ghost sm" id="toForm">${esc(t('byhand'))}</button></div></div>`);
+};
+const send = async () => {
+  if (micState==='listening') { try { await dict.stop(); } catch(e){} }
+  const text = $('#note').value.trim(); if (!text) { $('#note').focus(); return; }
+  $('#note').value = ''; $('#partial').textContent = '';
+  $('#send').disabled = true;
+  try {
+    if (pending) {
+      const k = replyKind(text);
+      if (k === 'yes') { await savePending(); return; }
+      if (k === 'no') { pending = null; showResult(''); setMic(micState); if (fromVoice) speak(ML()?'ശരി, റദ്ദാക്കി':'Cancelled'); return; }
+      // a correction
+      const orig = pending.text;
+      if (sample && online()) { await runUnderstand(orig, `The farmer then corrected it: """${text}""". Use the correction.`); return; }
+      const fix = localParse(text) || {};
+      const first = {...pending.records[0]};
+      for (const key of ['type','crop','item','item_ml','field','qty','unit','amount','category','date']) if (fix[key] != null && !(key==='date' && fix.date===iso(today()))) first[key] = fix[key];
+      if (!localParse(text)) {
+        const n = numbers(text), cr = findBest(CROPS, lc(text)), ip = findBest(INPUTS, lc(text));
+        if (n.qty != null) { first.qty = n.qty; first.unit = n.unit; }
+        if (n.amount != null) first.amount = n.amount;
+        if (n.qty == null && n.amount == null && n.rest.length === 1) { if (['sale','purchase','expense','income'].includes(first.type) && (n.rest[0] >= 50 || first.qty != null)) first.amount = n.rest[0]; else first.qty = n.rest[0]; }
+        if (cr && !['purchase','use'].includes(first.type)) { first.crop = cr.k; first.item = cr.en; first.item_ml = cr.ml; }
+        else if (ip) { first.item = ip.en; first.item_ml = ip.ml; if (ip.cat) first.category = ip.cat; }
+        const fx = /(ഒന്നാം|രണ്ടാം|മൂന്നാം|നാലാം|onnam|randam|moonnam|വടക്കേ|തെക്കേ|കിഴക്കേ|പടിഞ്ഞാറേ|vadakke|thekke)/.exec(lc(text));
+        if (fx) { const f = ORD[fx[1]] ? 'Field '+ORD[fx[1]] : DIR[fx[1]]+' plot'; first.field = f; }
+      }
+      pending.records[0] = first; pending.text = orig + ' / ' + text; drawPending();
+      return;
+    }
+    await runUnderstand(text);
+  } finally { $('#send').disabled = false; }
+};
+$('#result').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id==='okSave') { b.disabled = true; await savePending(); }
+  else if (b.id==='dropAll') { pending=null; showResult(''); setMic(micState); }
+  else if (b.id==='sayConf') speak(confirmText());
+  else if (b.id==='sayAns') speak(S.ui.ans, false);
+  else if (b.id==='toForm') { showResult(''); openManual(); }
+  else if (b.dataset.pedit) { const i = +b.dataset.pedit, r = pending.records[i]; pending.records.splice(i,1); drawPending(); openManual(r); }
+  else if (b.dataset.dp) { pending.records.splice(+b.dataset.dp,1); drawPending(); }
+  else if (b.dataset.opt) { const P = pending; const q = ML()?P.ask.ml:P.ask.en; await runUnderstand(P.text, `You asked "${q}" and the farmer answered "${b.dataset.opt}".`); }
+});
+$('#send').addEventListener('click', () => { fromVoice = false; send(); });
+$('#note').addEventListener('keydown', e=>{ if (e.key==='Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); fromVoice = false; send(); } });
+$('#examples').addEventListener('click', e=>{ const b = e.target.closest('[data-ex]'); if (!b) return; $('#note').value = b.dataset.ex; fromVoice = false; send(); });
+$('#queue').addEventListener('click', async e=>{
+  const c = e.target.closest('[data-qcheck]'), d = e.target.closest('[data-qdel]');
+  if (d) { S.queue.splice(+d.dataset.qdel,1); lsSet('k1q', S.queue); renderQueue(); }
+  if (c) { const [q] = S.queue.splice(+c.dataset.qcheck,1); lsSet('k1q', S.queue); renderQueue(); fromVoice = false; await runUnderstand(q.text); }
+});
+
+const openManual = (e={}) => {
+  $('#manual').hidden = false;
+  $('#m_date').value = e.date || iso(today()); $('#m_type').value = e.type || 'purchase';
+  $('#m_item').value = e.item ? itemName(e) : ''; $('#m_field').value = e.field || ''; $('#m_qty').value = e.qty ?? ''; $('#m_unit').value = e.unit ?? 'bag';
+  $('#m_amount').value = e.amount ?? ''; $('#m_cat').value = guessCat(e);
+  $('#manual').dataset.said = e.said || '';
+  $('#manual').scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'});
+};
+$('#byhand').addEventListener('click', ()=>openManual());
+$('#m_cancel').addEventListener('click', ()=>{ $('#manual').hidden = true; });
+$('#m_save').addEventListener('click', async ()=>{
+  const name = $('#m_item').value.trim(), c = cropOf(name), i = inputOf(name), type = $('#m_type').value;
+  const e = {date:$('#m_date').value||iso(today()), type, crop: c && !(type==='purchase' && i) ? c.k : null, item: name ? ((i&&!c)?i.en:(c?c.en:name)) : null, item_ml: name ? ((i&&!c)?i.ml:(c?c.ml:name)) : null, field:$('#m_field').value.trim()||null, qty:num($('#m_qty').value), unit:$('#m_unit').value||null, amount:num($('#m_amount').value), category:$('#m_cat').value, note:'', said: $('#manual').dataset.said || ''};
+  if (!e.item && !e.amount && !e.field) { $('#m_item').focus(); return; }
+  await addEntries([e]); $('#manual').hidden = true; ['m_item','m_field','m_qty','m_amount'].forEach(id=>$('#'+id).value=''); toast(t('saved')); burst($('#m_save'));
+});
+
+/* mic */
+let micState = 'idle';
+const setMic = s => {
+  micState = s;
+  const live = s==='listening';
+  $('#mic').classList.toggle('live', live);
+  $('#tabSpeak .o')?.classList.toggle('live', live);
+  $('#mic').setAttribute('aria-label', live ? t('mic_live') : t('n_speak'));
+  $('#miclabel').textContent = t(live ? 'mic_live' : pending ? 'mic_reply' : 'mic_idle');
+  $('#speakTitle').textContent = t('c_title');
+  $('#kbhint').hidden = !!dict;
+};
+const noMic = key => { showResult(`<div class="result"><p>${esc(t(key))}</p></div>`); $('#kbhint').hidden = false; $('#note').focus(); };
+const startMic = () => {
+  if (!dict) { noMic('nomic'); return; }
+  if (dict.web && !online()) { noMic('micnet'); return; }
+  if (micState === 'listening') { dict.stop().catch(()=>{}); return; }
+  tts?.stop?.();
+  $('#note').value = ''; fromVoice = true;
+  dict.start().catch(err => {
+    if (err?.code==='not_granted') { if (dict?.web) dict = null; else { dict = webSpeech(); if (dict) wireDict(dict); } setMic('idle'); noMic('nomic'); }
+    else if (err?.code==='network') { setMic('idle'); noMic('micnet'); }
+  });
+};
+$('#mic').addEventListener('click', startMic);
+$('#harvestBox').addEventListener('click', e=>{ if (e.target.closest('#sayPlan')) speak(S.ui.say); });
+
+const capsInit = () => {
+  if (!window.claude?.use) { wireDict(webSpeech()); return; }
+  claude.use('sample').then(s=>{ if (!s) return; sample = s; s.limits?.().then(l=>{ canSearch = !!l?.webSearch; }).catch(()=>{}); renderQueue(); }).catch(()=>{});
+  claude.use('tts').then(x=>{ if (x) { tts = x; render(); } }).catch(()=>{});
+  claude.use('dictation').then(d=>{ wireDict(d || webSpeech()); }).catch(()=>wireDict(webSpeech()));
+};
+/* fallback: the browser's own speech recognition, in Malayalam */
+const webSpeech = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  let rec = null; const cb = {p:()=>{}, f:()=>{}, s:()=>{}, err:null};
+  return { web:true,
+    start(){ return new Promise((res, rej) => { try {
+      rec = new SR(); rec.lang = ML() ? 'ml-IN' : 'en-IN'; rec.interimResults = true; rec.continuous = true;
+      let started = false;
+      rec.onstart = () => { started = true; cb.s({state:'listening'}); res(); };
+      rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) cb.f({text: r[0].transcript.trim()}); else interim += r[0].transcript; } cb.p({text: interim}); };
+      rec.onerror = e => { const code = (e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture') ? 'not_granted' : e.error==='network' ? 'network' : e.error; if (!started) rej({code}); else if (code!=='no-speech' && code!=='aborted') cb.err = code; };
+      rec.onend = () => { cb.p({text:''}); const er = cb.err; cb.err = null; cb.s({state:'idle', reason: er ? 'error' : 'stopped'}); if (er==='not_granted' || er==='network') noMic(er==='network'?'micnet':'nomic'); };
+      rec.start();
+    } catch(err) { rej({code:'failed'}); } }); },
+    stop(){ try { rec?.stop(); } catch(e){} return Promise.resolve(); },
+    onPartial(f){ cb.p = f; }, onFinal(f){ cb.f = f; }, onState(f){ cb.s = f; }
+  };
+};
+const wireDict = d => {
+    dict = d; setMic('idle'); if (!d) return;
+    d.onPartial(({text}) => { $('#partial').textContent = text; });
+    d.onFinal(({text}) => { const n = $('#note'); n.value = (n.value ? n.value.trimEnd() + ' ' : '') + text; $('#partial').textContent = ''; });
+    d.onState(({state, reason}) => {
+      const was = micState;
+      setMic(state==='listening'?'listening':'idle');
+      // like Claude: when you stop talking, it is sent
+      if (was==='listening' && state!=='listening' && reason!=='hidden' && reason!=='error' && fromVoice) setTimeout(()=>{ if ($('#note').value.trim()) send(); }, 250);
+    });
+};
+
+/* web search: prices, forecast; tips from records */
+const busyBtn = (b, on) => { b.disabled = on; if (on) { b.dataset.l = b.textContent; b.innerHTML = `<span class="dots">${esc(t('searching'))}</span>`; } else b.textContent = b.dataset.l || b.textContent; };
+const srcs = v => (Array.isArray(v) ? v : []).filter(s=>s && /^https:\/\//.test(s.url||'')).slice(0,4).map(s=>({url:String(s.url), title:String(s.title||'').slice(0,80)}));
+$('#getPrices').addEventListener('click', async e => {
+  const b = e.currentTarget; if (!sample || !canSearch || !online()) { toast(t('nonet')); return; }
+  const c = cropOf(S.prefs.mcrop) || CROPS[0];
+  busyBtn(b, true);
+  try {
+    const names = S.prefs.markets.map(m=>m.n).filter(Boolean);
+    const v = await sJson(`Find the most recent farm-gate or wholesale price of ${c.en} (${c.ml}) in Kerala, India, per ${c.unit}, for these markets: ${JSON.stringify(names)}. If there is a Kerala government procurement or support price for it, give that too. If a market has no published price, use null. Reply with JSON only: {"markets":[{"name":string,"price":number|null}],"procurement":number|null,"note":"one short sentence on how current and reliable these figures are","sources":[{"title":string,"url":string}]}`, {webSearch:true});
+    let n = 0;
+    (v?.markets||[]).forEach(r=>{ const m = S.prefs.markets.find(x=>lc(x.n)===lc(r?.name)); const p = num(r?.price); if (m && p && p>0 && p<1e6) { m.prices[c.k] = Math.round(p); n++; } });
+    const pc = num(v?.procurement);
+    S.prefs.priceDay[c.k] = iso(today()); S.prefs.priceSrc[c.k] = srcs(v?.sources);
+    S.prefs.priceNote[c.k] = [pc && pc>0 ? `${ML()?'സർക്കാർ സംഭരണ വില':'Government procurement price'}: ${rs(pc)} / ${uName(c.unit)}.` : '', String(v?.note||'').slice(0,200)].filter(Boolean).join(' ');
+    $('#mkt').innerHTML = ''; savePrefs();
+    if (!n) toast(t('noprice'));
+  } catch(err) { toast(errMsg(err)); }
+  busyBtn(b, false);
+});
+$('#getWx').addEventListener('click', async e => {
+  const b = e.currentTarget; if (!sample || !canSearch || !online()) { toast(t('nonet')); return; }
+  busyBtn(b, true);
+  try {
+    const place = (S.prefs.place || 'Thrissur, Kerala').slice(0,80);
+    const v = await sJson(`Find the daily weather forecast for ${place}, India for the 7 days starting ${iso(today())}. Reply with JSON only: {"days":[{"date":"YYYY-MM-DD","rain":chance of rain 0-100,"max":max temperature in C,"sky":"sun"|"cloud"|"rain"}],"sources":[{"title":string,"url":string}]}`, {webSearch:true});
+    const days = (Array.isArray(v?.days)?v.days:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d?.date)).map(d=>({date:d.date, rain:Math.round(clamp(num(d.rain)||0,0,100)), max:num(d.max), sky:['sun','cloud','rain'].includes(d.sky)?d.sky:'cloud'})).slice(0,10);
+    if (!days.length) throw {code:'empty'};
+    S.prefs.forecast = {at: iso(today()), place, days, sources: srcs(v?.sources)};
+    savePrefs();
+  } catch(err) { toast(errMsg(err)); }
+  busyBtn(b, false);
+});
+$('#getTips').addEventListener('click', async e => {
+  const b = e.currentTarget; if (!sample || !online()) { toast(t('nonet')); return; }
+  const F = facts(); if (!F.es.length) { toast(t('tipsnone')); return; }
+  b.disabled = true; $('#tips').innerHTML = `<div class="card"><p class="mute dots">${esc(t('understanding'))}</p></div>`;
+  try {
+    const v = await sJson(`You advise a small farmer in Kerala. Their farm records and facts: ${summary(F)}
+Give 3 or 4 practical, specific suggestions that follow from THESE records only (costs, timing, stock, selling, safety). Use only numbers derivable from the data. Reply with JSON only: {"tips":[{"title_en":"short","detail_en":"1-2 sentences","title_ml":"short, simple Malayalam","detail_ml":"1-2 sentences, simple Malayalam","basis":"which records it comes from, short English"}]}`, {modelTier:'default'});
+    S.prefs.tips = {at: iso(today()), list: (Array.isArray(v?.tips)?v.tips:[]).slice(0,5).map(x=>({title_en:String(x?.title_en||'').slice(0,90), detail_en:String(x?.detail_en||'').slice(0,320), title_ml:String(x?.title_ml||'').slice(0,120), detail_ml:String(x?.detail_ml||'').slice(0,400), basis:String(x?.basis||'').slice(0,120)}))};
+    b.disabled = false; savePrefs();
+  } catch(err) { b.disabled = false; toast(errMsg(err)); render(); }
+});
+
+/* events */
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (d) return removeEntry(d.dataset.del);
+  const dm = e.target.closest('[data-delmk]'); if (dm) { S.prefs.markets.splice(+dm.dataset.delmk,1); $('#mkt').innerHTML=''; return savePrefs(); }
+  const ap = e.target.closest('[data-addp]'); if (ap) { S.prefs.trips[+ap.dataset.addp].people.push({n:'',q:''}); $('#trips').innerHTML=''; return savePrefs(); }
+  const dp = e.target.closest('[data-delp]'); if (dp) { const [a,b] = dp.dataset.delp.split('-').map(Number); S.prefs.trips[a].people.splice(b,1); $('#trips').innerHTML=''; return savePrefs(); }
+  const dt = e.target.closest('[data-deltrip]'); if (dt) { S.prefs.trips.splice(+dt.dataset.deltrip,1); $('#trips').innerHTML=''; return savePrefs(); }
+  const mc = e.target.closest('[data-mcrop]'); if (mc) { S.prefs.mcrop = mc.dataset.mcrop; $('#mkt').innerHTML=''; savePrefs(false); }
+  const lg = e.target.closest('[data-lang]'); if (lg) { S.prefs.lang = lg.dataset.lang; savePrefs(false); applyLang(); $('#mkt').innerHTML=''; $('#trips').innerHTML=''; if (pending) drawPending(); render(); }
+});
+$('#addMkt').addEventListener('click', ()=>{ S.prefs.markets.push({n:'',truck:null,prices:{}}); $('#mkt').innerHTML=''; savePrefs(); $(`[data-mk="${S.prefs.markets.length-1}"][data-k="n"]`)?.focus(); });
+$('#addTrip').addEventListener('click', ()=>{ const F = facts(), ck = S.prefs.mcrop, best = markets(F, ck).find(m=>m.net!=null) || S.prefs.markets[0]; (S.prefs.trips ||= []).push({to: best?.n || '', date: iso(addDays(today(),3)), cost: num(best?.truck) || 900, people:[{n:t('you'), q: F.cropStock(ck) ? +F.cropStock(ck).toFixed(1) : ''},{n:'',q:''}]}); $('#trips').innerHTML=''; savePrefs(); });
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.mk != null) { const m = S.prefs.markets[+el.dataset.mk]; if (el.dataset.k==='n') m.n = el.value; else if (el.dataset.k==='p') m.prices[S.prefs.mcrop] = num(el.value); else m.truck = num(el.value); savePrefs(); }
+  else if (el.dataset.tr != null) { const x = S.prefs.trips[+el.dataset.tr]; if (el.dataset.p != null) x.people[+el.dataset.p][el.dataset.k] = el.value; else x[el.dataset.k] = el.value; savePrefs(); }
+  else if (el.id==='sellq') { S.prefs.sellQty[S.prefs.mcrop] = num(el.value); savePrefs(); }
+  else if (el.id==='place') { S.prefs.place = el.value; savePrefs(false); }
+  else if (el.id==='s_acres') { S.prefs.acres = num(el.value); savePrefs(false); }
+  else if (el.id==='s_wait') { S.prefs.wait = num(el.value); savePrefs(false); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.done) { S.prefs.done[el.dataset.done] = el.checked; savePrefs(false); if (el.checked) burst(el); }
+  if (el.id==='fieldSel') { S.ui.field = el.value; render(); }
+  if (el.id==='mcrop') { S.prefs.mcrop = el.value; $('#mkt').innerHTML=''; savePrefs(); }
+});
+let clearArm = 0;
+$('#clearAll').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  if (!clearArm) { clearArm = setTimeout(()=>{clearArm=0;b.textContent=t('clear');},4000); b.textContent = t('clear2'); return; }
+  clearTimeout(clearArm); clearArm = 0; b.textContent = t('clear'); b.disabled = true;
+  S.out = []; lsSet('k1out', []); S.queue = []; lsSet('k1q', []);
+  if (mode==='cloud') { for (const x of [...S.entries]) { try { await db.doc(entryPath(x.id)).delete(); } catch(err){} } }
+  else { S.entries = []; lsSet('k1e', []); }
+  const lang = S.prefs.lang; S.prefs = {...defaults(), lang, guided:true}; savePrefs(); b.disabled = false; toast(t('deleted'));
+});
+
+/* sample season (only when the farmer taps it) */
+const loadSample = async e => {
+  const b = e?.currentTarget; if (b) b.disabled = true;
+  const d = n => iso(addDays(today(), -n));
+  const E = (n,type,o) => ({date:d(n), type, sample:true, note:'', ...o});
+  await addEntries([
+    E(262,'purchase',{item:'Tapioca seed',item_ml:'കപ്പ കമ്പ്',crop:'tapioca',amount:1500,category:'seed',said:'കപ്പക്കമ്പ് 1500 രൂപയ്ക്ക് മേടിച്ചു'}),
+    E(260,'sow',{field:'North plot',crop:'tapioca',item:'Tapioca',item_ml:'കപ്പ',said:'വടക്കേ പറമ്പിൽ കൊള്ളി നട്ടു'}),
+    E(259,'expense',{item:'Labour',item_ml:'പണിക്കൂലി',amount:4000,category:'labour',said:'കപ്പ നടാൻ 5 പണിക്കാർക്ക് 4000 കൂലി'}),
+    E(140,'purchase',{item:'Paddy seed',item_ml:'നെൽവിത്ത്',crop:'paddy',qty:60,unit:'kg',amount:2400,category:'seed'}),
+    E(132,'sow',{field:'Field 1',crop:'paddy',item:'Paddy',item_ml:'നെല്ല്',said:'ഒന്നാം കണ്ടത്തിൽ ഉമ വിതച്ചു'}),
+    E(116,'sow',{field:'Field 2',crop:'paddy',item:'Paddy',item_ml:'നെല്ല്',said:'രണ്ടാം കണ്ടത്തിൽ ഞാറ് നട്ടു'}),
+    E(110,'expense',{item:'Labour',item_ml:'പണിക്കൂലി',amount:9600,category:'labour'}),
+    E(90,'purchase',{item:'Urea',item_ml:'യൂറിയ',qty:6,unit:'bag',amount:1620,category:'fertiliser'}), E(90,'use',{item:'Urea',item_ml:'യൂറിയ',qty:3,unit:'bag',field:'Field 1'}),
+    E(70,'purchase',{item:'Potash',item_ml:'പൊട്ടാഷ്',qty:4,unit:'bag',amount:3600,category:'fertiliser',said:'4 ചാക്ക് പൊട്ടാഷ് 3600 രൂപയ്ക്ക് വാങ്ങി'}), E(70,'use',{item:'Potash',item_ml:'പൊട്ടാഷ്',qty:3,unit:'bag',field:'Field 2'}),
+    E(55,'expense',{item:'Machine hire',item_ml:'ട്രാക്ടർ',amount:3000,category:'machinery'}),
+    E(40,'purchase',{item:'Pesticide',item_ml:'മരുന്ന്',qty:1.5,unit:'litre',amount:1650,category:'spray'}),
+    E(34,'spray',{field:'Field 1',item:'Pesticide',item_ml:'മരുന്ന്',qty:.5,unit:'litre'}),
+    E(25,'expense',{item:'Labour',item_ml:'പണിക്കൂലി',amount:3200,category:'labour'}),
+    E(6,'spray',{field:'Field 2',item:'Pesticide',item_ml:'മരുന്ന്',qty:.5,unit:'litre',said:'രണ്ടാം കണ്ടത്തിൽ മരുന്നടിച്ചു'}),
+    E(4,'harvest',{field:'Field 1',crop:'paddy',item:'Paddy',item_ml:'നെല്ല്',qty:18,unit:'quintal',said:'ഒന്നാം കണ്ടം കൊയ്തു, 18 ക്വിന്റൽ'}), E(4,'expense',{item:'Machine hire',item_ml:'കൊയ്ത്ത് യന്ത്രം',amount:2700,category:'machinery'}),
+    E(2,'sale',{crop:'paddy',item:'Paddy',item_ml:'നെല്ല്',qty:8,unit:'quintal',amount:22400,market:'Thrissur',said:'8 ക്വിന്റൽ നെല്ല് തൃശ്ശൂരിൽ വിറ്റു, 22400 കിട്ടി'}), E(2,'expense',{item:'Transport',item_ml:'വണ്ടിക്കൂലി',amount:900,category:'transport'})
+  ]);
+  const pr = {paddy:{Thrissur:2820, Palakkad:2760, Kunnamkulam:2700, 'Local trader':2450}, tapioca:{Thrissur:3000, Palakkad:2850, Kunnamkulam:3100, 'Local trader':2600}};
+  S.prefs.markets.forEach(m=>{ for (const ck in pr) if (pr[ck][m.n] && num(m.prices[ck])==null) m.prices[ck] = pr[ck][m.n]; });
+  for (const ck in pr) if (!S.prefs.priceDay[ck]) S.prefs.priceDay[ck] = 'sample';
+  if (!S.prefs.forecast) S.prefs.forecast = {sample:true, at:iso(today()), place:S.prefs.place, sources:[], days: [10,5,20,25,15,10,70].map((r,i)=>({date:iso(addDays(today(),i)), rain:r, max:[31,32,31,30,31,32,27][i], sky:r>=60?'rain':r>=20?'cloud':'sun'}))};
+  $('#mkt').innerHTML = ''; savePrefs(); toast(t('saved')); if (b) b.disabled = false;
+};
+$('#loadSample').addEventListener('click', loadSample);
+$('#loadSample2').addEventListener('click', loadSample);
+
+let tTimer = 0;
+const toast = (msg, btn, fn) => {
+  const el = $('#toast'); $('#toastMsg').textContent = msg; const b = $('#toastBtn');
+  b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = () => { el.hidden = true; fn(); }; }
+  el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  clearTimeout(tTimer); tTimer = setTimeout(()=>el.hidden = true, btn ? 6000 : 2800);
+};
+const guide = $('#guide'); let lastFocus = null;
+const openGuide = () => { lastFocus = document.activeElement; guide.hidden = false; $('#gclose').focus(); };
+const closeGuide = () => { guide.hidden = true; S.prefs.guided = true; savePrefs(false); lastFocus?.focus?.(); };
+$('#helpbtn').addEventListener('click', openGuide);
+$('#gclose').addEventListener('click', closeGuide);
+guide.addEventListener('click', e=>{ if (e.target===guide) closeGuide(); });
+addEventListener('keydown', e=>{ if (e.key==='Escape' && !guide.hidden) closeGuide(); });
+
+/* ================= WEBSITE ================= */
+const SC = {
+  voice: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">${range(8).map(i=>`<rect class="gb" x="${34+i*12}" y="62" width="6" height="36" rx="3" fill="var(--grain)" style="animation-delay:${(-i*.13).toFixed(2)}s"/><rect class="gb" x="${200+i*12}" y="62" width="6" height="36" rx="3" fill="var(--grain)" style="animation-delay:${(-i*.17-.4).toFixed(2)}s"/>`).join('')}${range(3).map(i=>`<circle class="rp" cx="160" cy="80" r="34" fill="none" stroke="var(--green)" stroke-width="2" style="animation-delay:${i*.8}s"/>`).join('')}<circle cx="160" cy="80" r="34" fill="var(--green)"/><rect x="151" y="58" width="18" height="30" rx="9" fill="var(--white)"/><path d="M143 80a17 17 0 0 0 34 0M160 97v8" stroke="var(--white)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  records: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><path d="M70 34 Q115 24 160 34 V140 Q115 130 70 140Z" fill="var(--white)"/><path d="M160 34 Q205 24 250 34 V140 Q205 130 160 140Z" fill="var(--white)"/><path d="M160 34 V140" stroke="var(--line)" stroke-width="2"/>${range(5).map(i=>`<path class="wl" pathLength="1" d="M84 ${56+i*16} H${140-(i%2)*14}" stroke="var(--green)" stroke-width="3" stroke-linecap="round" style="animation-delay:${i*.18}s"/>`).join('')}${range(3).map(i=>`<rect x="178" y="${52+i*24}" width="14" height="14" rx="4" fill="none" stroke="var(--leaf)" stroke-width="2"/><path class="tick" d="M181 ${59+i*24} l3 3 6-7" stroke="var(--green)" stroke-width="2.6" fill="none" stroke-linecap="round" style="animation-delay:${.3+i*.25}s"/><path d="M200 ${59+i*24} H${236-i*8}" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>`).join('')}<g class="pen"><g transform="translate(140 70) rotate(35)"><rect x="-4" y="-34" width="8" height="34" rx="2" fill="var(--gold)"/><path d="M-4 0 L0 9 L4 0Z" fill="var(--soil)"/></g></g></svg>`,
+  ledger: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">${range(4).map(i=>`<g class="coin" style="animation-delay:${i*.6}s"><ellipse cx="${122+i*6}" cy="58" rx="11" ry="4.5" fill="#f2c14e" stroke="#c9952a" stroke-width="1.5"/></g>`).join('')}<path d="M92 70 Q82 60 96 58 H164 Q178 60 168 70 Q200 100 176 134 Q130 152 84 134 Q60 100 92 70Z" fill="#b8693a"/><path d="M84 112 Q130 124 176 112" stroke="#d98b55" stroke-width="3" fill="none"/><ellipse cx="130" cy="62" rx="36" ry="7" fill="#6e3a1b"/>${[3,5,7].map((n,k)=>`<g class="stack" style="animation-delay:${k*.25}s">${range(n).map(j=>`<ellipse cx="${215+k*28}" cy="${140-j*7}" rx="12" ry="4.5" fill="#f2c14e" stroke="#c9952a" stroke-width="1.4"/>`).join('')}</g>`).join('')}</svg>`,
+  market: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><rect x="56" y="38" width="8" height="112" fill="#9a5a34"/><rect x="256" y="38" width="8" height="112" fill="#9a5a34"/><rect x="46" y="22" width="228" height="22" fill="#e8794a"/>${range(8).map(i=>`<path d="M${46+i*28.5} 44 a14.25 14.25 0 0 0 28.5 0Z" fill="${i%2?'#e8794a':'var(--white)'}"/><rect x="${46+i*28.5}" y="22" width="14.25" height="22" fill="var(--white)" opacity=".85"/>`).join('')}<rect x="70" y="128" width="180" height="20" rx="4" fill="#b37a4c"/>${[[100,1],[160,1.15],[220,1]].map(([x,s])=>`<g transform="translate(${x} 130) scale(${s})"><path d="M-26 0 C-30 -30 -22 -46 -14 -48 H14 C22 -46 30 -30 26 0Z" fill="#ead6ae"/><ellipse cx="0" cy="-48" rx="15" ry="6" fill="var(--grain)"/></g>`).join('')}<g class="ptag" style="transform-origin:200px 60px"><path d="M200 60 L200 74" stroke="#6e3a1b" stroke-width="1.5"/><rect x="176" y="74" width="48" height="22" rx="5" fill="var(--white)" stroke="#e8794a" stroke-width="2"/><text x="200" y="89.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b5482a" font-family="Inter,sans-serif">₹/q</text></g></svg>`,
+  transport: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><circle cx="262" cy="34" r="14" fill="var(--sun)"/><path d="M0 104 C60 86 120 96 180 88 C240 80 280 92 320 86 V130 H0Z" fill="var(--hillT)"/><g class="roll">${range(8).map(i=>`<g transform="translate(${i*80+20} 100)"><path d="M0 0 C1 -16 3 -28 6 -38" stroke="#8a6a4a" stroke-width="3" fill="none"/><path d="M6 -38 q-16 -2 -22 8 M6 -38 q16 -4 22 6 M6 -38 q-6 -12 -18 -12 M6 -38 q6 -12 18 -10" stroke="var(--stalk)" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('')}</g><rect x="0" y="122" width="320" height="38" fill="var(--road)"/><path class="dash" d="M0 141 H320" stroke="#f4f1e6" stroke-width="3"/><g class="bob"><rect x="86" y="72" width="112" height="46" rx="5" fill="var(--green)"/>${range(4).map(i=>`<path d="M${96+i*25} 72 c0 -12 4 -16 10 -16 h4 c6 0 10 4 10 16z" fill="#ead6ae"/>`).join('')}<path d="M198 84 H226 Q236 84 240 94 L246 106 V118 H198Z" fill="#f2c14e"/><path d="M204 90 H224 Q230 90 233 98 L235 104 H204Z" fill="var(--glass)"/></g>${[118,222].map(x=>`<g class="wh"><circle cx="${x}" cy="122" r="12" fill="#222"/><circle cx="${x}" cy="122" r="5" fill="#bbb"/><path d="M${x-9} 122 H${x+9} M${x} 113 V131" stroke="#555" stroke-width="2"/></g>`).join('')}</svg>`,
+  weather: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><circle cx="80" cy="44" r="20" fill="var(--sun)" opacity=".8"/><g class="drift"><path d="M110 70 a22 22 0 0 1 6 -43 a32 32 0 0 1 60 -4 a24 24 0 0 1 34 22 a20 20 0 0 1 -4 25z" fill="var(--white)"/></g>${range(14).map(i=>`<path class="drop" d="M${120+i*7} 74 l-3 10" stroke="#4d8cc0" stroke-width="2.4" stroke-linecap="round" style="animation-delay:${(-(i*37%10)/10).toFixed(2)}s;animation-duration:${(.8+(i%3)*.15).toFixed(2)}s"/>`).join('')}<path d="M0 132 C80 124 240 126 320 120 V160 H0Z" fill="var(--field)"/>${range(3).map(i=>`<ellipse class="ripple" cx="${140+i*36}" cy="142" rx="16" ry="4" fill="none" stroke="#4d8cc0" stroke-width="1.5" style="animation-delay:${i*.5}s"/>`).join('')}</svg>`,
+  harvest: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice"><circle cx="250" cy="44" r="22" fill="var(--sun)"/><path d="M0 120 C100 110 220 116 320 108 V160 H0Z" fill="var(--hground)"/>${range(11).map(i=>{const x=18+i*27,h=60+(i*13%24),l=(i%2?8:-6);return `<g class="st" style="--dl:${(-i*.37).toFixed(2)}s;--a:4deg;--d:4.5s"><path d="M${x} 132 C${x} ${132-h*.5} ${x+l*.3} ${132-h*.8} ${x+l} ${132-h}" stroke="var(--hstalk)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${range(5).map(k=>`<ellipse cx="${x+l+(l>0?1:-1)*k*2.6}" cy="${132-h+k*5}" rx="2.6" ry="4.6" fill="var(--grain)" transform="rotate(${l>0?30:-30} ${x+l+(l>0?1:-1)*k*2.6} ${132-h+k*5})"/>`).join('')}</g>`;}).join('')}</svg>`,
+  insights: () => `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">${range(4).map(i=>`<path d="M40 ${40+i*26} H290" stroke="var(--gridl)" stroke-width="1.5"/>`).join('')}<path class="draw" pathLength="1" d="M120 124 L160 110 L195 116 L230 84 L270 52" stroke="var(--green)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 150 L46 118 H102 L96 150Z" fill="#c2703f"/><rect x="42" y="112" width="64" height="10" rx="3" fill="#a55a2f"/><path d="M74 112 V84" stroke="var(--stalk)" stroke-width="3" stroke-linecap="round"/><path class="popl" d="M74 96 C60 96 52 86 52 72 C66 72 74 82 74 96Z" fill="var(--leaf)" style="transform-origin:74px 96px"/><path class="popl" d="M74 88 C86 88 96 80 96 66 C84 66 74 74 74 88Z" fill="var(--green)" style="transform-origin:74px 88px;animation-delay:.25s"/></svg>`
+};
+const fcards = [['farm','voice','Speak your dialect','Kappa, kolli or poola: say it your way, check it, save.'],['records','records','Records and stock','A diary and a stock list that keep themselves.'],['money','ledger','Money in and out','Profit by month and where the money went.'],['market','market','Market prices','For every crop: which market leaves you the most.'],['truck','transport','Share a truck','Split the truck cost fairly with neighbours.'],['weather','weather','Weather and safety','Forecast and spray waiting times per field.'],['harvest','harvest','Harvest plan','The best day to cut and where to sell.'],['tips','insights','Tips for you','Suggestions from your own past records.']];
+$('#rtrack').innerHTML = fcards.map(([r,s,h,p])=>`<a class="fcard" href="#${r}"><div class="sbox s-${s}">${SC[s]()}</div><div class="tx"><h3>${h}</h3><p>${p}</p></div></a>`).join('');
+const stalk = (x, base, h, sc) => {
+  const lean=rnd(-14,18), dir=lean>=0?1:-1;
+  let s=`<path d="M0 0 C-6 ${-h*.3} -18 ${-h*.45} -26 ${-h*.5} C-14 ${-h*.38} -4 ${-h*.25} 0 0Z" fill="var(--stalk)" opacity=".85"/><path d="M0 0 C6 ${-h*.25} 16 ${-h*.36} 24 ${-h*.38} C12 ${-h*.3} 4 ${-h*.18} 0 0Z" fill="var(--leaf)" opacity=".9"/><path d="M0 0 C0 ${-h*.45} ${lean*.3} ${-h*.8} ${lean} ${-h}" stroke="var(--stalk)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  for(let k=0;k<7;k++){const gx=lean+dir*k*3.2, gy=-h+k*5.5; s+=`<ellipse cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" rx="2.6" ry="4.4" transform="rotate(${dir*35} ${gx.toFixed(1)} ${gy.toFixed(1)})" fill="var(--grain)"/>`;}
+  return `<g transform="translate(${x.toFixed(1)} ${base.toFixed(1)}) scale(${sc})"><g class="push"><g class="st" style="--d:${rnd(3.5,6.5).toFixed(2)}s;--dl:${(-rnd(0,6)).toFixed(2)}s;--a:${rnd(2,5).toFixed(1)}deg">${s}</g></g></g>`;
+};
+let sh=''; const pushers=[];
+[[300,.45,60],[330,.65,46],[372,.9,34],[430,1.15,26]].forEach(([b,sc,n])=>{for(let i=0;i<n;i++){const x=(i+rnd(.1,.9))*(1200/n);pushers.push([x,sc]);sh+=stalk(x,b+rnd(-4,6),rnd(70,110),sc);}});
+$('#stalks').innerHTML=sh;
+const pushEls=$$('#stalks .push');
+$('#rows').innerHTML = range(14).map(i=>{const y=272+i*i+i*4;return `<path d="M0 ${y} C400 ${y-3} 800 ${y+3} 1200 ${y-2}" fill="none"/>`;}).join('');
+const palm = (x,base,h,bend,sc) => {
+  const tx=x+bend, ty=base-h;
+  let s=`<path d="M${x-4} ${base} C${x-2} ${base-h*.5} ${x+bend*.4} ${base-h*.85} ${tx-2} ${ty} L${tx+2} ${ty} C${x+bend*.4+5} ${base-h*.85} ${x+4} ${base-h*.5} ${x+4} ${base}Z" fill="var(--soil)" opacity=".75"/>`;
+  [[-150,1],[-120,1],[-60,1],[-30,1],[10,.9],[200,.8],[160,1]].forEach(([a,l],i)=>{const L=70*sc*l,r=a*Math.PI/180,ex=tx+Math.cos(r)*L,ey=ty+Math.sin(r)*L*.6+L*.35,mx=tx+Math.cos(r)*L*.5,my=ty+Math.sin(r)*L*.6-10*sc;
+    s+=`<g class="frond" style="animation-delay:${-i*.7}s;animation-duration:${5+i%3}s"><path d="M${tx} ${ty} Q${mx} ${my} ${ex} ${ey} Q${mx} ${my+8*sc} ${tx} ${ty+4}Z" fill="${i%2?'var(--green)':'var(--stalk)'}" opacity=".92"/></g>`;});
+  return s+`<circle cx="${tx}" cy="${ty+4}" r="${4*sc}" fill="var(--soil)"/><circle cx="${tx+6*sc}" cy="${ty+6}" r="${3.6*sc}" fill="var(--soil)"/>`;
+};
+$('#palms').innerHTML = palm(120,262,160,-18,1.05)+palm(190,258,120,14,.85)+palm(1040,250,180,22,1.15)+palm(1110,252,130,-10,.9)+palm(700,232,70,6,.55);
+const bird = (x,y,s,d) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 0 Q0 6 16 -1 Q6 4 -14 0Z" fill="var(--white)" stroke="var(--bline)" stroke-width=".8"/><path d="M16 -1 q6 -6 4 -12" stroke="var(--bline)" stroke-width="1.6" fill="none"/><path class="wing" style="animation-delay:${d}s" d="M-4 0 Q0 -14 -12 -20 Q2 -16 6 0Z" fill="var(--white)" stroke="var(--bline)" stroke-width=".8"/></g>`;
+$('#birds').innerHTML = `<g class="flock">${bird(40,70,1.2,0)+bird(90,50,.95,.2)+bird(130,80,.85,.35)}</g><g class="flock" style="animation-delay:-17s;animation-duration:44s">${bird(30,40,.75,.1)+bird(70,30,.65,.3)}</g>`;
+if (fine && !reduce){
+  const svg=$('#scape'); let raf=0, mx=-999;
+  $('#hero').addEventListener('pointermove', e=>{
+    const r=svg.getBoundingClientRect(), s=Math.max(r.width/1200,r.height/440);
+    mx=(e.clientX-r.left-(r.width-1200*s)/2)/s;
+    if(!raf) raf=requestAnimationFrame(()=>{raf=0;pushers.forEach(([x,sc],i)=>{const d=x-mx;const f=Math.abs(d)<120?(1-Math.abs(d)/120)*Math.sign(d)*16*sc:0;pushEls[i].style.transform=`rotate(${f.toFixed(1)}deg)`;});});
+  });
+  $('#hero').addEventListener('pointerleave',()=>pushEls.forEach(el=>el.style.transform=''));
+}
+$('#fstalks').innerHTML = range(150).map(i=>{const x=i*8+rnd(0,6),h=rnd(120,240),l=rnd(-14,14);
+  return `<g class="st" style="--dl:${(-rnd(0,5)).toFixed(2)}s;--a:${rnd(2,4).toFixed(1)}deg"><path d="M${x.toFixed(1)} 300 Q${x.toFixed(1)} ${300-h*.6} ${(x+l).toFixed(1)} ${300-h}" stroke="${i%3?'#6f9a45':'#5a8a3a'}" stroke-width="2" fill="none"/><ellipse cx="${(x+l).toFixed(1)}" cy="${300-h+6}" rx="3" ry="7" fill="#d9a83a"/><ellipse cx="${(x+l+3).toFixed(1)}" cy="${300-h+16}" rx="2.6" ry="6" fill="#d9a83a"/></g>`;}).join('');
+const ba = [['paper','Notes on scraps of paper, often lost','mic','Say it once, it is saved'],['market','Sell to whoever comes to the farm','market','See which market pays the most'],['rain','Rain spoils cut paddy in the field','weather','Forecast checked before harvest'],['q','No idea if the season made money','money','Profit shown every month'],['truck','Hire a full truck alone','truck','Share a truck, split the cost'],['shield','Forget the spray waiting time','shield','Told when each field is safe']];
+const layer = (cls,title,sub,i0) => `<div class="layer ${cls}"${cls==='after'?' id="after"':''}><div class="hd"><b>${title}</b><span>${sub}</span></div><div class="rows">${ba.map(r=>`<div class="r">${I[r[i0]]}<span>${r[i0+1]}</span></div>`).join('')}</div></div>`;
+$('#baw').innerHTML = layer('before','Without KrishiOne','A season of guessing',0) + layer('after','With KrishiOne','The same season, remembered',2) + `<div class="divi" id="divi"><i>${I.tips}</i></div>`;
+{ const el=$('#aimtext'); let out='';
+  el.childNodes.forEach(n=>{const key=n.nodeName==='K'; n.textContent.split(/(\s+)/).forEach(w=>{ if(!w.trim()) out+=w; else out+=`<span${key?' class="key"':''}>${w}</span>`; });});
+  el.innerHTML=out; }
+const aimWords=$$('#aimtext span');
+const leafDefs=[[400,-1,.7],[350,1,.8],[300,-1,.9],[250,1,1],[205,-1,.95]];
+$('#leaves').innerHTML = leafDefs.map(([y,d,s],i)=>{const x=150;
+  const p = d<0 ? `M${x} ${y} C${x-30*s} ${y-10} ${x-70*s} ${y-40*s} ${x-96*s} ${y-90*s} C${x-50*s} ${y-60*s} ${x-18*s} ${y-36*s} ${x} ${y-8}Z` : `M${x} ${y} C${x+30*s} ${y-10} ${x+70*s} ${y-40*s} ${x+96*s} ${y-90*s} C${x+50*s} ${y-60*s} ${x+18*s} ${y-36*s} ${x} ${y-8}Z`;
+  return `<path class="lf" d="${p}" fill="${i%2?'var(--green)':'var(--leaf)'}" style="transform-box:fill-box;transform-origin:${d<0?'100% 100%':'0% 100%'};transform:scale(0)"/>`;}).join('');
+$('#panicle').innerHTML = `<path d="M176 86 C192 100 204 130 206 178" stroke="var(--stalk)" stroke-width="2.5" fill="none" stroke-linecap="round" id="pstem" style="opacity:0"/>` + [[176,86],[186,98],[194,112],[200,128],[204,144],[206,160],[205,176],[170,96],[180,110],[186,126]].map(([x,y],i)=>`<ellipse class="gr" cx="${x}" cy="${y}" rx="5" ry="9" transform="rotate(${-20+i*4} ${x} ${y})" fill="var(--leaf)" style="opacity:0"/>`).join('');
+const stem=$('#stem'), slen=stem.getTotalLength(); stem.style.strokeDasharray=slen; stem.style.strokeDashoffset=slen;
+const roots=$$('#roots path'); roots.forEach(r=>{const l=r.getTotalLength();r.dataset.l=l;r.style.strokeDasharray=l;r.style.strokeDashoffset=l;});
+const leafEls=$$('#leaves .lf'), grains=$$('#panicle .gr'), pstem=$('#pstem'), plantEl=$('#pl'), stages=$$('#stages .stage'), tbars=$$('#track b');
+let curStage=0;
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+const drawPlant = p => {
+  roots.forEach((r,i)=>r.style.strokeDashoffset=r.dataset.l*(1-seg(p,.03+i*.02,.2)));
+  stem.style.strokeDashoffset=slen*(1-seg(p,.22,.62));
+  leafEls.forEach((l,i)=>l.style.transform=`scale(${seg(p,.3+i*.07,.4+i*.07)})`);
+  pstem.style.opacity=seg(p,.66,.7);
+  grains.forEach((g,i)=>g.style.opacity=seg(p,.68+i*.012,.72+i*.012));
+  plantEl.classList.toggle('ripe',p>.86);
+  const st=Math.min(3,Math.floor(p*4));
+  if(st!==curStage){stages[curStage].classList.remove('on');stages[st].classList.add('on');curStage=st;}
+  tbars.forEach((b,i)=>b.style.transform=`scaleX(${clamp(p*4-i)})`);
+};
+const nav=$('#nav'), htext=$('#htext'), psun=$('#psun'), ph1=$('#ph1'), ph2=$('#ph2'), ph3=$('#ph3');
+const aim=$('#aim'), baSec=$('#ba'), after=$('#after'), divi=$('#divi'), grow=$('#grow'), ride=$('#ride'), rtrack=$('#rtrack'), rbar=$('#rbar');
+const prog = el => { const r=el.getBoundingClientRect(); return clamp(-r.top/(r.height-innerHeight)); };
+let ticking=false;
+const onScroll = () => {
+  ticking=false;
+  if (route!=='home') return;
+  nav.classList.toggle('on', scrollY>30);
+  if (reduce) return;
+  const h=clamp(scrollY/innerHeight);
+  htext.style.transform=`translateY(${-h*90}px)`; htext.style.opacity=1-h*1.3;
+  psun.style.transform=`translateY(${-h*120}px)`;
+  ph1.style.transform=`translateY(${h*20}px)`; ph2.style.transform=`translateY(${h*45}px)`; ph3.style.transform=`translateY(${h*80}px)`;
+  const a=prog(aim); aimWords.forEach((w,i)=>w.classList.toggle('lit', i/aimWords.length < a*1.15));
+  const b=clamp(prog(baSec)*1.25-.1);
+  after.style.clipPath=`inset(0 ${(100-b*100).toFixed(2)}% 0 0)`; divi.style.left=(b*100).toFixed(2)+'%'; divi.style.opacity = b>0&&b<1?1:0;
+  drawPlant(prog(grow));
+  const rp=prog(ride), dist=rtrack.scrollWidth-innerWidth;
+  rtrack.style.transform=`translateX(${-Math.max(0,dist)*rp}px)`; rbar.style.transform=`scaleX(${rp})`;
+};
+addEventListener('scroll',()=>{ if(!ticking){ticking=true;requestAnimationFrame(onScroll);} },{passive:true});
+addEventListener('resize',onScroll);
+$$('[data-to]').forEach(b=>b.addEventListener('click',()=>{
+  const el=document.getElementById(b.dataset.to);
+  const extra={aim:.9,ba:.6,grow:.2,ride:.2}[b.dataset.to]*innerHeight;
+  scrollTo({top:el.offsetTop+(reduce?0:extra),behavior:reduce?'auto':'smooth'});
+}));
+if (reduce){ drawPlant(1); stages.forEach(s=>s.classList.add('on')); aimWords.forEach(w=>w.classList.add('lit')); }
+
+/* ================= ROUTING ================= */
+const valid = new Set(pages);
+const apply = r => {
+  route = r;
+  const home = r==='home';
+  $('#site').hidden = !home; $('#app').hidden = home;
+  if (!home) {
+    $$('.pg').forEach(p=>p.classList.toggle('on', p.dataset.pg===r));
+    markNav(); render();
+    document.title = r==='farm' ? 'KrishiOne' : t('n_'+r)+' · KrishiOne';
+    if (r==='farm' && !S.prefs.guided && !S.entries.length) setTimeout(openGuide, reduce?0:500);
+  } else document.title = 'KrishiOne';
+  scrollTo(0,0); onScroll();
+};
+const target = () => { const h = location.hash.slice(1); return h==='dashboard' ? 'farm' : valid.has(h) ? h : 'home'; };
+const strips = $$('#wipe i');
+let busy = false;
+const go = async () => {
+  const r = target();
+  if (r===route) return;
+  const crossing = (r==='home') !== (route==='home');
+  if (reduce || !route || busy || !strips[0].animate || !crossing) { apply(r); return; }
+  busy = true;
+  const ez = 'cubic-bezier(.7,0,.25,1)';
+  await Promise.all(strips.map((s,i)=>{s.style.transformOrigin='left';return s.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:360,delay:i*40,easing:ez,fill:'forwards'}).finished;}));
+  apply(target());
+  await new Promise(res=>setTimeout(res,120));
+  await Promise.all(strips.map((s,i)=>{s.getAnimations().forEach(a=>a.cancel());s.style.transform='scaleX(1)';s.style.transformOrigin='right';return s.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:400,delay:(strips.length-1-i)*40,easing:ez,fill:'forwards'}).finished;}));
+  strips.forEach(s=>{s.getAnimations().forEach(a=>a.cancel());s.style.transform='';});
+  busy = false;
+  if (target()!==route) go();
+};
+addEventListener('hashchange', go);
+
+/* cursor: a small grain dot with a soft ring that follows */
+function sow(sx,sy){
+  if (reduce || (sow.live||0)>8) return;
+  sow.live=(sow.live||0)+1;
+  const d=document.createElement('div'), tl=rnd(-25,25).toFixed(0);
+  d.className='seed'; d.style.transform=`translate(${sx}px,${sy}px)`;
+  d.innerHTML=`<svg viewBox="0 0 22 26" width="20" height="24"><g class="s2"><g transform="rotate(${tl} 11 26)"><path d="M11 26 V15" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round"/><path d="M11 18 C6 18 3 14.5 3 9.5 C8 9.5 11 13 11 18Z" fill="var(--leaf)"/><path d="M11 15.5 C15.5 15.5 19 12.5 19 7.5 C14.5 7.5 11 10.5 11 15.5Z" fill="var(--green)"/></g></g></svg>`;
+  document.body.appendChild(d); setTimeout(()=>{d.remove();sow.live--;},1400);
+}
+const burst = el => { if (!el?.getBoundingClientRect) return; const r=el.getBoundingClientRect(); range(3).forEach(i=>setTimeout(()=>sow(r.left+r.width/2+rnd(-16,16), r.top+4), i*90)); };
+if (fine && !reduce){
+  document.body.classList.add('kc');
+  const cur=$('#cur'), dot=cur.querySelector('.dot'), ring=cur.querySelector('.ring');
+  let x=-100,y=-100,rx=x,ry=y,shown=false,raf=0;
+  const loop=()=>{ rx+=(x-rx)*.2; ry+=(y-ry)*.2; ring.style.transform=`translate(${rx.toFixed(1)}px,${ry.toFixed(1)}px)`; raf = (Math.abs(x-rx)+Math.abs(y-ry) > .3) ? requestAnimationFrame(loop) : 0; };
+  addEventListener('pointermove',e=>{ if (e.pointerType!=='mouse') return; x=e.clientX; y=e.clientY; if(!shown){cur.style.opacity=1;shown=true;rx=x;ry=y;} dot.style.transform=`translate(${x}px,${y}px)`; if(!raf) raf=requestAnimationFrame(loop); },{passive:true});
+  document.addEventListener('pointerleave',()=>{cur.style.opacity=0;shown=false;});
+  addEventListener('pointerdown',()=>cur.classList.add('down'));
+  addEventListener('pointerup',()=>cur.classList.remove('down'));
+  document.addEventListener('pointerover',e=>{cur.classList.toggle('hov',!!e.target.closest('a,button,label,select,[data-done]')); cur.classList.toggle('txt',!!e.target.closest('input:not([type=checkbox]),textarea'));});
+}
+
+/* start */
+applyLang();
+apply(target());
+if (route!=='home') $('#intro').remove();
+capsInit();
+cloudInit();
+}
+</script>
+</body>
+</html>
