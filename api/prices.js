@@ -7,9 +7,9 @@ const BASE = `https://api.data.gov.in/resource/${RESOURCE}`;
 
 // Agmarknet commodity names for each KrishiOne crop key
 const NAMES = {
-  paddy: /paddy|dhan/i, tapioca: /tapioca|cassava/i, banana: /banana|plantain/i, coconut: /^coconut|copra/i,
+  paddy: /paddy|dhan/i, tapioca: /tapioca|cassava/i, banana: /banana|plantain/i, coconut: /^coconut$/i,
   arecanut: /arecanut|betelnut|supari/i, pepper: /pepper/i, rubber: /rubber/i, cashew: /cashew/i,
-  ginger: /ginger/i, turmeric: /turmeric/i, yam: /yam|suran/i, colocasia: /colacasia|colocasia|arvi/i,
+  ginger: /ginger ?\(green\)|^ginger$/i, turmeric: /turmeric/i, yam: /yam|suran/i, colocasia: /colacasia|colocasia|arvi/i,
   urad: /black gram|urd/i, cowpea: /cowpea|cow pea|long ?beans?|yard ?long/i, okra: /bhindi|ladies ?finger|okra/i,
   bittergourd: /bitter ?gourd/i, snakegourd: /snake ?g(ou|ua)rd/i, amaranth: /amaranth/i, chilli: /green chilli|chilly|chilli/i,
   cucumber: /cucumb/i, pumpkin: /pumpkin/i, ashgourd: /ash ?gourd|ash ?pumpkin|white pumpkin/i,
@@ -19,7 +19,8 @@ let cache = { at: 0, rows: [] }; // one fetch per hour per warm instance
 
 async function keralaRows(key) {
   if (Date.now() - cache.at < 3600e3 && cache.rows.length) return cache.rows;
-  const tries = ["filters%5Bstate.keyword%5D=Kerala", "filters%5Bstate%5D=Kerala"];
+  // the dataset renamed the state from "Kerala" to "Keralam"; try both
+  const tries = ["Keralam", "Kerala"].flatMap((st) => [`filters%5Bstate.keyword%5D=${st}`, `filters%5Bstate%5D=${st}`]);
   for (const f of tries) {
     const rows = [];
     for (let offset = 0; offset < 3000; offset += 1000) {
@@ -45,6 +46,14 @@ export default async function handler(req, res) {
   res.setHeader("content-type", "application/json");
   const key = (process.env.DATA_GOV_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) return res.status(503).send(JSON.stringify({ error: "no_key" }));
+  if (req.query?.check === "1") { // what the dataset holds: counts only, never the key
+    const r = await fetch(`${BASE}?api-key=${encodeURIComponent(key)}&format=json&limit=1000`);
+    const j = await r.json().catch(() => ({}));
+    const recs = j.records || [], states = {};
+    recs.forEach((o) => { const st = o.state || o.State || "?"; states[st] = (states[st] || 0) + 1; });
+    const kc = {}; (await keralaRows(key)).forEach((o) => { kc[o.commodity] = (kc[o.commodity] || 0) + 1; });
+    return res.status(200).send(JSON.stringify({ keralaCommodities: kc, status: r.status, total: j.total, fields: (j.field || []).map((f) => f.id || f.name), sample: recs[0], states, updated: j.updated_date }));
+  }
   const crop = String(req.query?.crop || "");
   const re = NAMES[crop];
   if (!re) return res.status(400).send(JSON.stringify({ error: "crop" }));
