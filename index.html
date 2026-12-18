@@ -1209,7 +1209,7 @@ const bananaName = text => /ചെറുപഴം/.test(text || '') ? ['Small ba
 const itemName = e => {
   const variety = e.crop === 'banana' && bananaName(e.said || e.item_ml);
   if (variety && ['sow','harvest','sale'].includes(e.type)) return variety[ML()?1:0];
-  if (!['purchase','use'].includes(e.type)) { const c = cropOf(e.crop); if (c) return ML()?c.ml:c.en; }
+  if (!['purchase','use','spray'].includes(e.type)) { const c = cropOf(e.crop); if (c) return ML()?c.ml:c.en; }
   if (ML() && e.item_ml) return e.item_ml;
   const i = INPUTS.find(x=>lc(x.en)===lc(e.item)); if (i) return ML()?i.ml:i.en;
   if (!ML() && e.item) return e.item;
@@ -1634,11 +1634,11 @@ const sentence = e => {
   const it = itemName(e), fld = e.field ? fieldName(e.field) : '', amt = num(e.amount)!=null ? rs(e.amount) : '';
   if (ML()) {
     const where = fld ? `${fld}: ` : '';
-    const base = {purchase:`${q} ${it} വാങ്ങി`, use:`${q} ${it} ഇട്ടു`, spray:`${it||'മരുന്ന്'} അടിച്ചു`, sow:`${q} ${it} നട്ടു`, harvest:`${q} ${it} വിളവെടുത്തു`, sale:`${q} ${it} വിറ്റു${e.market?' ('+e.market+')':''}`, expense:`${it||'ചെലവ്'}`, income:`${it||'വരവ്'}`, note:it}[e.type] || it;
+    const base = {purchase:`${q} ${it} വാങ്ങി`, use:`${q} ${it} ഇട്ടു`, spray:`${it||'മരുന്ന്'} അടിച്ചു${cropOf(e.crop)?' ('+cropOf(e.crop).ml+')':''}`, sow:`${q} ${it} നട്ടു`, harvest:`${q} ${it} വിളവെടുത്തു`, sale:`${q} ${it} വിറ്റു${e.market?' ('+e.market+')':''}`, expense:`${it||'ചെലവ്'}`, income:`${it||'വരവ്'}`, note:it}[e.type] || it;
     return `${where}${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}${e.unpaid?' · '+t('unpaid'):''}`;
   }
   const where = fld ? ` in ${fld}` : '';
-  const base = {purchase:`Bought ${q} ${it}`, use:`Applied ${q} ${it}${where}`, spray:`Sprayed ${it||'pesticide'}${where}`, sow:`Planted ${q} ${it}${where}`, harvest:`Harvested ${q} ${it}${where}`, sale:`Sold ${q} ${it}${e.market?' at '+e.market:''}`, expense:`Paid for ${it||'expenses'}`, income:`Got ${it||'income'}`, note:it}[e.type] || it;
+  const base = {purchase:`Bought ${q} ${it}`, use:`Applied ${q} ${it}${where}`, spray:`Sprayed ${it||'pesticide'}${cropOf(e.crop)?' on '+cropOf(e.crop).en:''}${where}`, sow:`Planted ${q} ${it}${where}`, harvest:`Harvested ${q} ${it}${where}`, sale:`Sold ${q} ${it}${e.market?' at '+e.market:''}`, expense:`Paid for ${it||'expenses'}`, income:`Got ${it||'income'}`, note:it}[e.type] || it;
   return `${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}${e.unpaid?' · '+t('unpaid'):''}`;
 };
 const R = {};

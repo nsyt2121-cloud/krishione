@@ -175,3 +175,10 @@ test('a spray whose product is a crop name is not accepted', () => {
   const { T } = app({});
   assert.ok([...T.validateRecord({ date: '2026-12-01', type: 'spray', item: 'Paddy', crop: 'paddy' })].includes('sprayItem'));
 });
+
+test('a spray record shows the product name and the crop', () => {
+  const { T } = app({});
+  const e = { date: '2026-12-01', type: 'spray', item: 'Mancozeb', item_ml: 'മാങ്കോസെബ്', crop: 'paddy', field: 'Field 1' };
+  assert.match(T.sentenceEn(e), /Sprayed Mancozeb on Paddy/);
+  assert.match(T.sentenceMl(e), /മാങ്കോസെബ് അടിച്ചു \(നെല്ല്\)/);
+});
