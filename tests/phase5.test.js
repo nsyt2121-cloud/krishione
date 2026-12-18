@@ -125,3 +125,30 @@ test('official prices are marked as Agmarknet with their date and remembered for
   T.rememberPrices('paddy', [{ market: 'Thrissur', modal: 2850, date: '18/12/2026' }]);
   assert.equal(T.S.prefs.phist.paddy.length, 2);
 });
+
+test('dashboard weather card is never blank: it says the forecast is not loaded', () => {
+  const { T, doc } = app({ now: NOW, prefs: { place: 'Thrissur, Kerala', forecast: null } });
+  T.R.farm(T.facts());
+  assert.match(doc.querySelector('#wxCard').textContent, /Weather not loaded.*rain is unknown/);
+});
+
+test('dashboard weather card shows today\'s rain chance, or "no data", and the next rainy day', () => {
+  const { T, doc } = app({ now: NOW, prefs: { place: 'Thrissur, Kerala', forecast: wx([day('2026-12-18', null, null), day('2026-12-19', 80, 12)]) } });
+  T.R.farm(T.facts());
+  const tx = doc.querySelector('#wxCard').textContent;
+  assert.match(tx, /Rain chance today: no data/);
+  assert.match(tx, /Rain likely/);
+});
+
+test('Today lists open plot jobs and heavy-rain warnings; crops card shows progress', () => {
+  const plot = { id: 'p1', name: 'North plot', aliases: [], crop: 'banana', planted: '2026-06-01', tasks: [{ id: 't1', text: 'Prop the bunches', done: false }, { id: 't2', text: 'Done job', done: true }] };
+  const { T, doc } = app({ now: NOW, entries: [{ id: 'x', date: '2026-12-01', type: 'expense', item: 'Wages', amount: 100, category: 'labour' }],
+    prefs: { plots: [plot], place: 'Thrissur, Kerala', forecast: wx([day('2026-12-18', 90, 70)]) } });
+  T.R.farm(T.facts());
+  const todo = doc.querySelector('#todo').textContent;
+  assert.match(todo, /North plot: Prop the bunches/);
+  assert.doesNotMatch(todo, /Done job/);
+  assert.match(todo, /heavy rain/);
+  assert.equal(doc.querySelector('#cropCard').hidden, false);
+  assert.match(doc.querySelector('#crops').textContent, /North plot/);
+});

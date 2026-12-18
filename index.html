@@ -623,6 +623,15 @@ button,a,input,select,textarea{touch-action:manipulation}
 .mrow input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;color:var(--ink)}
 .mnet{text-align:right;font-weight:600;white-space:nowrap}
 .mrow .lab2{display:none}
+.wxcard{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.wxcard>svg{width:38px;height:38px;flex:none;color:var(--green)}
+.wxcard div{display:grid;gap:2px;flex:1;min-width:0}.wxcard b{font-size:17px;font-weight:600}.wxcard span{font-size:14.5px;color:var(--mute)}
+.wxcard em{display:flex;align-items:center;gap:6px;font-style:normal;font-size:14px;font-weight:600}.wxcard em svg{width:16px;height:16px;color:var(--gold)}
+.wxcard small{font-size:12.5px;color:var(--mute)}.wxcard .go{flex:none;font-weight:600;color:var(--green)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.crow:first-child{border-top:0}.crow span{display:grid;gap:2px;min-width:0}.crow small{font-size:13.5px;color:var(--mute)}
+.crow .pbar{grid-column:1/-1;grid-row:2;display:block;margin:0;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.crow .pbar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.crow em{grid-column:2;grid-row:1;font-style:normal;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .mcost{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13.5px}
 .mcost label{display:flex;align-items:center;gap:6px;color:var(--mute)}.mcost input{width:84px;min-height:36px}
 .psrc{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
@@ -849,11 +858,13 @@ button,a,input,select,textarea{touch-action:manipulation}
             <datalist id="itemList"></datalist><datalist id="fieldList"></datalist>
             <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="m_save" data-t="save">Save</button><button class="btn ghost" id="m_cancel" data-t="cancel">Cancel</button></div>
           </div>
+          <a class="card wxcard" id="wxCard" href="#weather"></a>
           <div id="emptyHome" class="card" hidden>
             <div class="empty"><b data-t="e_title"></b><span data-t="e_text"></span></div>
             <div style="display:flex;justify-content:center"><button class="btn soft" id="loadSample" data-t="sample">Load a sample season</button></div>
           </div>
           <div class="card todo" id="todoCard"><h2 data-t="t_title">Today</h2><div id="todo" style="margin-top:6px"></div></div>
+          <div class="card" id="cropCard" hidden><h2 data-t="d_crops"></h2><div id="crops" style="margin-top:8px"></div></div>
           <div class="links4" id="glance"></div>
         </div>
       </section>
@@ -1197,6 +1208,11 @@ const W = {
   mk_w_price:['Add a price to compare this market.','ഈ ചന്ത താരതമ്യം ചെയ്യാൻ വില നൽകുക.'], mk_w_qty:['Add how much you will sell (above).','എത്ര വിൽക്കും എന്ന് മുകളിൽ നൽകുക.'], mk_w_truck:['Add the truck cost (0 if none).','വണ്ടിക്കൂലി നൽകുക (ഇല്ലെങ്കിൽ 0).'], mk_w_bad:['Commission must be 0–99% and costs cannot be negative.','കമ്മീഷൻ 0–99% ആകണം, ചെലവ് നെഗറ്റീവ് ആകരുത്.'],
   ph_h:['Prices you have checked','നിങ്ങൾ നോക്കിയ വിലകൾ'], ph_p:['Official Agmarknet prices from the days you tapped Get prices, per quintal. Not a full market history.','"വില നോക്കുക" അമർത്തിയ ദിവസങ്ങളിലെ അഗ്മാർക്ക്നെറ്റ് വില, ക്വിന്റലിന്. മുഴുവൻ ചന്ത ചരിത്രമല്ല.'],
   ph_up:['Going up','കൂടുന്നു'], ph_down:['Going down','കുറയുന്നു'], ph_same:['No change','മാറ്റമില്ല'],
+  mic_proc:['Understanding what you said…','നിങ്ങൾ പറഞ്ഞത് മനസ്സിലാക്കുന്നു…'], mic_saved:['Saved. Tap the green button for the next one.','സേവ് ചെയ്തു. അടുത്തതിന് പച്ച ബട്ടൺ തൊടുക.'], mic_err:['Could not understand that. Tap the green button and try again, or type it.','മനസ്സിലായില്ല. പച്ച ബട്ടൺ തൊട്ട് വീണ്ടും പറയുക, അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.'],
+  d_crops:['Your crops','നിങ്ങളുടെ വിളകൾ'], d_perennial:['Harvested through the year','വർഷം മുഴുവൻ വിളവ്'], d_readyconf:['Ready (you confirmed)','പാകമായി (നിങ്ങൾ പറഞ്ഞത്)'], d_maybe:['May be ready now. Check the crop.','ഇപ്പോൾ പാകമായിരിക്കാം. വിള നോക്കുക.'], d_about:['Could be ready about {d}','ഏകദേശം {d} പാകമാകാം'], d_hold:['harvest on hold (spray)','വിളവെടുപ്പ് തടഞ്ഞു (മരുന്ന്)'],
+  d_wx_none:['Weather not loaded','കാലാവസ്ഥ കിട്ടിയിട്ടില്ല'], d_wx_get:['Tap to get today\'s forecast. Until then, rain is unknown.','ഇന്നത്തെ പ്രവചനത്തിന് തൊടുക. അതുവരെ മഴയുണ്ടോ എന്ന് അറിയില്ല.'], d_wx_place:['Add your place to get the forecast.','പ്രവചനത്തിന് നിങ്ങളുടെ സ്ഥലം നൽകുക.'],
+  d_wx_rain:['Rain chance today {n}%','ഇന്ന് മഴ സാധ്യത {n}%'], d_wx_rainna:['Rain chance today: no data','ഇന്നത്തെ മഴ സാധ്യത: വിവരമില്ല'], d_wx_next:['Rain likely {d}','{d} മഴയ്ക്ക് സാധ്യത'], d_wx_nonext:['No rain in the 16-day forecast','16 ദിവസത്തെ പ്രവചനത്തിൽ മഴയില്ല'], d_wx_nextna:['Some days have no rain data','ചില ദിവസങ്ങളിൽ മഴ വിവരമില്ല'],
+  d_wx_alerts:['{n} weather warning(s), see Today','{n} കാലാവസ്ഥ മുന്നറിയിപ്പ്, താഴെ നോക്കുക'], d_wx_old:['old, refresh','പഴയത്, പുതുക്കുക'],
   sprayunknown:['Safety status unknown. Harvest on hold: check the product label for this crop\'s waiting period, or ask your Krishi Bhavan, then record it.','സുരക്ഷാ നില അറിയില്ല. വിളവെടുപ്പ് മാറ്റിവയ്ക്കുക: ഈ വിളയ്ക്കുള്ള കാത്തിരിപ്പ് സമയം മരുന്നിന്റെ ലേബലിൽ നോക്കുക, അല്ലെങ്കിൽ കൃഷിഭവനിൽ ചോദിക്കുക, എന്നിട്ട് രേഖപ്പെടുത്തുക.'],
   sprayfield:['Unassigned spray','പറമ്പ് ചേർക്കാത്ത മരുന്ന് രേഖ'],
   micstarting:['Opening microphone…','മൈക്ക് തുറക്കുന്നു…'], micempty:['No speech heard. Try again or type your note.','ശബ്ദം കേട്ടില്ല. വീണ്ടും പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.'],
@@ -1787,15 +1803,33 @@ const sentence = e => {
   return `${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}${e.unpaid?' · '+unpaidText(e):''}`;
 };
 const R = {};
+const drawWxCard = () => {
+  const box = $('#wxCard'); if (!box) return;
+  const f = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null, d0 = fc()[0], nw = f?.now;
+  if (!f || !d0) { box.innerHTML = `${I.cloud}<div><b>${esc(t('d_wx_none'))}</b><span>${esc(t(S.prefs.place ? 'd_wx_get' : 'd_wx_place'))}</span></div><span class="go">${esc(t('getwx'))}</span>`; return; }
+  const rain = num(d0.rain), next = fc().find(d => wetDay(d)), al = wxAlerts().filter(a => a[1]!=='wx_unknown');
+  const line = [rain==null ? t('d_wx_rainna') : t('d_wx_rain').replace('{n}', rain), next ? t('d_wx_next').replace('{d}', dayName(next.date)) : fc().some(d=>num(d.rain)==null) ? t('d_wx_nextna') : t('d_wx_nonext')].join(' · ');
+  box.innerHTML = `${I[nw?.sky==='rain' || wetDay(d0) ? 'rain' : (nw?.sky || d0.sky || 'cloud')] || I.cloud}<div><b>${nw?.temp!=null ? Math.round(nw.temp)+'°C · ' : ''}${esc(String(S.prefs.place).split(',')[0])}</b><span>${esc(line)}</span>${al.length ? `<em>${I.warn}${esc(t('d_wx_alerts').replace('{n}', al.length))}</em>` : ''}<small>${esc(t('wx_upd'))} ${esc(tm(f.ts))}${wxOld() ? ' · '+esc(t('d_wx_old')) : ''}</small></div>`;
+};
+const drawCrops = F => {
+  const ps = Object.keys(F.fields).map(n => plan(F, n)).filter(p => p && !p.done && !p.unknown);
+  $('#cropCard').hidden = !ps.length; if (!ps.length) return;
+  ps.sort((a,b) => (a.perennial-b.perennial) || ((a.ready||0)-(b.ready||0)));
+  $('#crops').innerHTML = ps.slice(0,5).map(p => { const cn = ML()?p.crop.ml:p.crop.en, fn = fieldName(p.field);
+    const sub = p.perennial ? t('d_perennial') : p.confirmed ? t('d_readyconf') : p.pct>=1 ? t('d_maybe') : t('d_about').replace('{d}', fd(p.ready, p.ready.getFullYear()===today().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'}));
+    return `<a class="crow" href="#harvest" data-field="${esc(p.field)}"><span><b>${esc(fn.startsWith(cn)?fn:fn+' · '+cn)}</b><small>${esc(sub)}${p.blocked?' · '+esc(t('d_hold')):''}</small></span>${p.perennial?'':`<i class="pbar"><i style="width:${Math.round(p.pct*100)}%"></i></i><em>${Math.round(p.pct*100)}%</em>`}</a>`; }).join('');
+};
 R.farm = F => {
   const h = new Date().getHours();
   const first = String(S.prefs.name || window.K1auth?.user?.name || '').trim().split(/\s+/)[0];
   $('#greet').textContent = t(h<12?'gm':h<17?'ga':'ge') + (first ? ', ' + first : '');
   $('#today').textContent = fd(today(), {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   renderQueue();
+  drawWxCard();
   const empty = F.es.length === 0;
-  $('#emptyHome').hidden = !empty; $('#todoCard').hidden = empty; $('#glance').hidden = empty;
+  $('#emptyHome').hidden = !empty; $('#todoCard').hidden = empty; $('#glance').hidden = empty; $('#cropCard').hidden = true;
   if (empty) return;
+  drawCrops(F);
   const tdy = iso(today()), items = [];
   for (const name in F.fields) {
     const p = plan(F, name); if (!p || p.done || p.perennial || p.unknown) continue;
@@ -1803,6 +1837,8 @@ R.farm = F => {
     if (p.blocked || p.safe && p.safe>today()) items.push(['shield', `${esc(fn)} · ${esc(p.blocked?t('sprayunknown'):t('safe_from')+' '+fd(p.safe))}`, 'weather', 'safe-'+name]);
     if (p.inForecast && diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} വിളവെടുക്കാൻ ${esc(dayName(p.when))} ഉണങ്ങിയ ദിവസമാകാം (പ്രവചനം)` : `${esc(fn)}: ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))} looks dry for harvesting ${esc(cn)} (forecast)`, 'harvest', 'hv-'+name]);
   }
+  for (const a of (S.prefs.forecast?.place===S.prefs.place ? wxAlerts() : [])) if (a[1]!=='wx_unknown') items.push([a[0]==='rain'?'rain':'warn', esc(alertText(a)), 'weather', 'wx-'+a[1]+'-'+(a[2].day||'')]);
+  for (const p of plots()) for (const tk of (p.tasks||[]).filter(x=>!x.done).slice(0,3)) items.push(['rec', `${esc(p.name)}: ${esc(tk.text)}`, 'plots', 'task-'+tk.id]);
   const anyCrop = Object.keys(F.stock).some(k=>k.startsWith('crop:') && F.stock[k].qty>0);
   const rainSoon = fc().find(d => wetDay(d) && diff(parse(d.date), today()) <= 3);
   if (rainSoon && anyCrop) items.push(['rain', ML() ? `${esc(dayName(rainSoon.date))} മഴ: സൂക്ഷിച്ച വിളവ് മൂടി വെക്കുക` : `Rain on ${esc(dayName(rainSoon.date))}: keep your stored crop covered`, 'weather', 'rain-'+rainSoon.date]);
@@ -2325,7 +2361,7 @@ const savePending = async () => {
   if (bad) { drawPending(); const m = t('vr_'+bad[0]); toast(m); if (fromVoice) speak(m); return; }
   const recs = pending.records; pending = null; const n = recs.length;
   await addEntries(recs); showResult(''); setMic(micState);
-  toast(`${t('saved')} · ${n}`); burst($('#send')); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
+  toast(`${t('saved')} · ${n}`); burst($('#send')); micFlash('mic_saved', 5000); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
 };
 const runUnderstand = async (text, extra='') => {
   if (!extra) { const ak = adviceQuery(text); if (ak) { pending = null; await showAdvice(ak, $('#result')); return; } }
@@ -2363,7 +2399,7 @@ const send = async () => {
   if (micState==='listening') { try { await dict.stop(); } catch(e){} }
   const text = $('#note').value.trim(); if (!text) { $('#note').focus(); return; }
   $('#note').value = ''; $('#partial').textContent = '';
-  $('#send').disabled = true;
+  $('#send').disabled = true; micFlash('mic_proc');
   try {
     if (pending) {
       const k = replyKind(text);
@@ -2390,7 +2426,7 @@ const send = async () => {
       return;
     }
     await runUnderstand(text);
-  } finally { $('#send').disabled = false; }
+  } finally { $('#send').disabled = false; const l = $('#miclabel'); if (l?.dataset.st==='mic_proc') { if ($('#result .heard') && !pending) micFlash('mic_err'); else { delete l.dataset.st; setMic(micState); } } }
 };
 $('#result').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2471,10 +2507,13 @@ const setMic = s => {
   $('#mic').classList.toggle('live', live);
   $('#tabSpeak .o')?.classList.toggle('live', live);
   $('#mic').setAttribute('aria-label', live ? t('mic_live') : t('n_speak'));
+  if ($('#miclabel').dataset.st && !live && s!=='starting') return;
+  delete $('#miclabel').dataset.st;
   $('#miclabel').textContent = t(s==='starting' ? 'micstarting' : live ? 'mic_live' : pending ? 'mic_reply' : 'mic_idle');
   $('#speakTitle').textContent = t('c_title');
   $('#kbhint').hidden = !!dict;
 };
+const micFlash = (key, ms) => { const l = $('#miclabel'); if (!l) return; l.textContent = t(key); l.dataset.st = key; clearTimeout(micFlash.t); if (ms) micFlash.t = setTimeout(() => { delete l.dataset.st; setMic(micState); }, ms); };
 const noMic = key => { $('#partial').textContent = t(key); $('#kbhint').hidden = false; $('#note').focus(); };
 const startMic = () => {
   if (!dict) { noMic('nomic'); return; }
@@ -3061,6 +3100,7 @@ document.addEventListener('click', e => {
   S.prefs.place = want; S.prefs.placeGeo = null; b.disabled = true;
   getForecast().then(() => render()).catch(err => { [S.prefs.place, S.prefs.placeGeo] = prev; savePrefs(); toast(t(err?.code==='noplace' ? 'wx_noplace' : 'wx_fail').replace('{p}', want)); });
 });
+document.addEventListener('click', e => { const c = e.target.closest('.crow[data-field]'); if (c) S.ui.field = c.dataset.field; });
 /* events */
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) return removeEntry(d.dataset.del);
