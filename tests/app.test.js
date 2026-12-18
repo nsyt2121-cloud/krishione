@@ -170,3 +170,8 @@ test('the AI never sees an internal crop-cycle key as a field name', () => {
   assert.doesNotMatch(s, /@banana/);
   assert.match(s, /"plants":100/);
 });
+
+test('a spray whose product is a crop name is not accepted', () => {
+  const { T } = app({});
+  assert.ok([...T.validateRecord({ date: '2026-12-01', type: 'spray', item: 'Paddy', crop: 'paddy' })].includes('sprayItem'));
+});

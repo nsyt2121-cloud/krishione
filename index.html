@@ -1489,7 +1489,7 @@ const GENERIC_SPRAY = /^(pesticide|spray|insecticide|fungicide|chemical|medicine
 const validateRecord = e => {
   const p = [];
   if (!types.includes(e.type)) return ['type'];
-  if (e.type==='spray') { if (!e.item || GENERIC_SPRAY.test(String(e.item).trim())) p.push('sprayItem'); if (!cropOf(e.crop)) p.push('sprayCrop'); }
+  if (e.type==='spray') { if (!e.item || GENERIC_SPRAY.test(String(e.item).trim()) || cropOf(e.item)) p.push('sprayItem'); if (!cropOf(e.crop)) p.push('sprayCrop'); }
   if (e.type==='sow' && !cropOf(e.crop) && !cropOf(e.item)) p.push('sowCrop');
   if (['purchase','use','harvest','sale'].includes(e.type) && !e.item && !e.crop) p.push('item');
   const q = num(e.qty), a = num(e.amount);
@@ -2101,7 +2101,7 @@ Reply with JSON only:
  "ask_ml":"","ask_en":"","options_ml":[],"options_en":[],
  "answer_en":"","answer_ml":""}
 Money not received yet for a sale (credit, "paisa kittiyilla", "pinne tharam") = add "unpaid":true to that sale record and do not put 0 as amount. A planting count is the number of plants: unit null, not bunch.
-Rules: purchase = bought (adds stock; amount = money paid). use = applied fertiliser or seed (takes from stock). Bought and applied at once = a purchase and a use with the same qty. spray = sprayed pesticide on a field. sow = planted (crop = the crop). harvest = harvested (crop; qty with unit; 1 quintal = 100 kg). sale = sold (crop, qty, amount received, market if said). Wages or machine/vehicle hire = expense with category. income = subsidy or other money received. Reuse known field names exactly; otherwise name fields like "Field 1" or "North plot". Never invent numbers; use null when not said.
+Rules: purchase = bought (adds stock; amount = money paid). use = applied fertiliser or seed (takes from stock). Bought and applied at once = a purchase and a use with the same qty. spray = sprayed pesticide on a field (item = the product name exactly as said, e.g. Mancozeb; crop = the crop sprayed; never put the crop name in item). sow = planted (crop = the crop). harvest = harvested (crop; qty with unit; 1 quintal = 100 kg). sale = sold (crop, qty, amount received, market if said). Wages or machine/vehicle hire = expense with category. income = subsidy or other money received. Reuse known field names exactly; otherwise name fields like "Field 1" or "North plot". Never invent numbers; use null when not said.
 If one essential thing is truly ambiguous (for example "koduthu" could mean sold or given; a number could be money or quantity), still give your best records AND put one short question in ask_ml / ask_en with 2-3 short options.
 For a question, leave records empty and answer in 1-3 short sentences from the farm data, in English (answer_en) and simple Malayalam (answer_ml). If you cannot tell what was meant, use kind "unclear".`;
   const v = await sJson(prompt, {modelTier:'default'});
