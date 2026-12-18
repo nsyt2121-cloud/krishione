@@ -4,8 +4,16 @@
   "private": true,
   "description": "KrishiOne: AI-powered Malayalam voice farm book for Kerala farmers",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit tests/*.test.js"
   }
 }

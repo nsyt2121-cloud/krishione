@@ -8,7 +8,7 @@ const BASE = `https://api.data.gov.in/resource/${RESOURCE}`;
 // Agmarknet commodity names for each KrishiOne crop key
 const NAMES = {
   paddy: /paddy|dhan/i, tapioca: /tapioca|cassava/i, banana: /banana|plantain/i, coconut: /^coconut$/i,
-  arecanut: /arecanut|betelnut|supari/i, pepper: /pepper/i, rubber: /rubber/i, cashew: /cashew/i,
+  arecanut: /arecanut|betelnut|supari/i, pepper: /^(black )?pepper(?! garbled)/i, rubber: /^rubber/i, cashew: /cashew/i,
   ginger: /ginger ?\(green\)|^ginger$/i, turmeric: /turmeric/i, yam: /yam|suran/i, colocasia: /colacasia|colocasia|arvi/i,
   urad: /black gram|urd/i, cowpea: /cowpea|cow pea|long ?beans?|yard ?long/i, okra: /bhindi|ladies ?finger|okra/i,
   bittergourd: /bitter ?gourd/i, snakegourd: /snake ?g(ou|ua)rd/i, amaranth: /amaranth/i, chilli: /green chilli|chilly|chilli/i,

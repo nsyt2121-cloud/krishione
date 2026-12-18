@@ -494,6 +494,11 @@ button,a,input,select,textarea{touch-action:manipulation}
 .ask .opts{display:flex;flex-wrap:wrap;gap:8px}
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .ctabs{margin-top:0}
+.vbad{display:flex;gap:6px;align-items:flex-start;color:var(--red);font-size:14px;margin-top:4px;line-height:1.4}
+.vbad svg{width:16px;height:16px;flex:none;margin-top:2px}
+.cwarn{display:flex;gap:8px;align-items:flex-start;grid-column:1/-1;background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--red);font-weight:500}
+.cwarn svg{width:18px;height:18px;flex:none;margin-top:2px}
+.ctag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:14px}
 .chat{display:flex;flex-direction:column;gap:14px}
 .compose textarea{width:100%;min-height:96px;resize:vertical;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;color:var(--ink)}
 .compose textarea:focus-visible,.cmtin input:focus-visible{outline:2px solid var(--green);outline-offset:0}
@@ -733,7 +738,7 @@ button,a,input,select,textarea{touch-action:manipulation}
       <a class="logo" href="#farm"><span class="lg"></span>KrishiOne</a>
       <span class="net" id="net" hidden></span>
       <div class="lang" role="group" aria-label="Language"><button data-lang="ml">മലയാളം</button><button data-lang="en">English</button></div>
-      <button class="btn ghost sm hlp" id="helpbtn" aria-label="Help"><span data-t="help">How to use</span></button>
+      <button class="btn ghost sm hlp" id="helpbtn" data-ta="help" aria-label="Help"><span data-t="help">How to use</span></button>
     </div>
     <main class="main">
 
@@ -748,7 +753,7 @@ button,a,input,select,textarea{touch-action:manipulation}
                 <p id="miclabel" class="mute"></p>
               </div>
             </div>
-            <textarea id="note" rows="2" data-tp="c_ph" aria-label="Your note" enterkeyhint="send"></textarea>
+            <textarea id="note" rows="2" data-tp="c_ph" data-ta="a_note" aria-label="Your note" enterkeyhint="send"></textarea>
             <div class="partial" id="partial" aria-live="polite"></div>
             <div class="kbhint" id="kbhint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 15h8"/></svg><span data-t="kbhint"></span></div>
             <div class="bar">
@@ -757,7 +762,7 @@ button,a,input,select,textarea{touch-action:manipulation}
               <button class="btn" id="send"><span data-t="send">Send</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             </div>
           </div>
-          <div class="chips" id="examples" aria-label="Examples"></div>
+          <div class="chips" id="examples" data-ta="ex" aria-label="Examples"></div>
           <div id="result" aria-live="polite"></div>
           <div class="card" id="queueCard" hidden><h2 data-t="q_title"></h2><p data-t="q_text"></p><div id="queue" style="margin-top:8px"></div></div>
           <div class="card" id="manual" hidden>
@@ -854,7 +859,7 @@ button,a,input,select,textarea{touch-action:manipulation}
         <div class="card chat">
           <div class="chatlog" id="chatLog" aria-live="polite"></div>
           <div class="chips" id="chatSugg"></div>
-          <form class="chatin" id="chatForm"><textarea id="chatText" rows="1" maxlength="1500" data-tp="ask_ph" aria-label="Message"></textarea><button class="btn" type="submit" id="chatSend" aria-label="Send"></button></form>
+          <form class="chatin" id="chatForm"><textarea id="chatText" rows="1" maxlength="1500" data-tp="ask_ph" data-ta="ask_ph" aria-label="Message"></textarea><button class="btn" type="submit" id="chatSend" data-ta="a_send" aria-label="Send"></button></form>
           <div class="chatfoot"><span data-t="ask_note"></span><button type="button" class="lnk" id="chatClear" data-t="ask_clear"></button></div>
         </div>
       </section>
@@ -979,6 +984,30 @@ const W = {
   cm_now:['just now','ഇപ്പോൾ'], cm_m:['min ago','മിനിറ്റ് മുൻപ്'], cm_h:['h ago','മണിക്കൂർ മുൻപ്'], cm_d:['d ago','ദിവസം മുൻപ്'], cm_you:['You','നിങ്ങൾ'],
   cm_rules:['Be kind. Do not share phone numbers or bank details here.','മാന്യമായി പെരുമാറുക. ഫോൺ നമ്പറോ ബാങ്ക് വിവരങ്ങളോ ഇവിടെ പങ്കുവെക്കരുത്.'],
   ask_fail:['Could not get an answer just now. Please try again.','ഇപ്പോൾ ഉത്തരം കിട്ടിയില്ല. ഒന്നുകൂടി ശ്രമിക്കുക.'],
+  net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'], a_note:['Your note','നിങ്ങളുടെ കുറിപ്പ്'], a_send:['Send','അയയ്ക്കുക'], a_done:['Done','ചെയ്തു'], a_inen:['In English','ഇംഗ്ലീഷിൽ'], delete:['Delete','മായ്ക്കുക'],
+  net_note:['Money spent before harvest is not a loss. Profit or loss is known only after you sell the crop.','വിളവെടുപ്പിന് മുൻപുള്ള ചെലവ് നഷ്ടമല്ല. വിള വിറ്റ ശേഷമേ ലാഭമോ നഷ്ടമോ അറിയൂ.'],
+  g_items:['items','ഇനങ്ങൾ'], g_item:['item','ഇനം'], g_ready:['ready about','പാകമാകുന്നത് ഏകദേശം'], g_stock_none:['Nothing in stock','സ്റ്റോക്കില്ല'], g_addprice:['Add a price','വില ചേർക്കുക'], g_plant:['Record a planting','നട്ടത് ചേർക്കുക'], g_checkwx:['Check weather','കാലാവസ്ഥ നോക്കുക'],
+  nofield:['plot not named','സ്ഥലം പറഞ്ഞിട്ടില്ല'], cropunknown:['Crop not known. Edit the planting record and choose the crop.','വിള ഏതെന്ന് അറിയില്ല. നട്ട രേഖ തിരുത്തി വിള തിരഞ്ഞെടുക്കുക.'],
+  vr_type:['Choose what was done.','എന്ത് ചെയ്തു എന്ന് തിരഞ്ഞെടുക്കുക.'],
+  vr_sprayItem:['Which pesticide was sprayed? Write the product name from the label.','ഏത് മരുന്നാണ് അടിച്ചത്? ലേബലിലെ പേര് എഴുതുക.'],
+  vr_sprayCrop:['On which crop was it sprayed?','ഏത് വിളയിലാണ് മരുന്ന് അടിച്ചത്?'],
+  vr_sowCrop:['Which crop was planted?','ഏത് വിളയാണ് നട്ടത്?'],
+  vr_item:['What was it? Write the crop or item name.','എന്തായിരുന്നു? വിളയുടെയോ സാധനത്തിന്റെയോ പേര് എഴുതുക.'],
+  vr_negative:['Amounts and quantities cannot be below zero.','അളവും തുകയും പൂജ്യത്തിൽ താഴെ ആകരുത്.'],
+  vr_zero:['Quantity cannot be zero. Leave it empty if you do not know.','അളവ് പൂജ്യം ആകരുത്. അറിയില്ലെങ്കിൽ ഒഴിച്ചിടുക.'],
+  vr_date:['Check the date: it is in the future or not valid.','തീയതി നോക്കുക: ഭാവിയിലെ തീയതിയോ തെറ്റായ തീയതിയോ ആണ്.'],
+  vr_fix:['Fix this before saving','സേവ് ചെയ്യും മുൻപ് ഇത് ശരിയാക്കുക'],
+  v_neg:['Enter a number that is zero or more.','പൂജ്യമോ അതിൽ കൂടുതലോ ഉള്ള സംഖ്യ നൽകുക.'],
+  v_empty:['Fill in the boxes above to see the result.','ഫലം കാണാൻ മുകളിലെ കള്ളികൾ പൂരിപ്പിക്കുക.'],
+  v_zero:['This value must be more than zero.','ഈ അളവ് പൂജ്യത്തിൽ കൂടുതലായിരിക്കണം.'],
+  v_big:['That number is too large to be right. Check it.','ഈ സംഖ്യ വളരെ വലുതാണ്. ഒന്ന് പരിശോധിക്കുക.'],
+  v_germ:['Germination must be between 1 and 100%.','മുളയ്ക്കൽ 1 മുതൽ 100% വരെ ആയിരിക്കണം.'],
+  v_math:['Calculation only','കണക്ക് മാത്രം'],
+  off_none_today:['No Kerala market reported this crop to Agmarknet in the latest data.','ഏറ്റവും പുതിയ Agmarknet വിവരത്തിൽ ഈ വിളയ്ക്ക് കേരളത്തിലെ ഒരു ചന്തയിലും വില രേഖപ്പെടുത്തിയിട്ടില്ല.'],
+  off_paddy:['Most Kerala paddy is sold to Supplyco at the government procurement price, so markets rarely report it. Enter the price you were offered below.','കേരളത്തിലെ നെല്ല് കൂടുതലും സപ്ലൈകോ സംഭരണ വിലയ്ക്കാണ് വിൽക്കുന്നത്, അതിനാൽ ചന്തകളിൽ വില വരാറില്ല. കിട്ടിയ വില താഴെ ചേർക്കുക.'],
+  off_checked:['Checked','പരിശോധിച്ചത്'], off_manual:['Enter a price you know in the table below.','അറിയാവുന്ന വില താഴെ പട്ടികയിൽ ചേർക്കുക.'],
+  off_fail:['The official price service did not answer. Try again, or enter a price you know below.','ഔദ്യോഗിക വില ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ അറിയാവുന്ന വില താഴെ ചേർക്കുക.'],
+  off_last:['Last reported','അവസാനം രേഖപ്പെടുത്തിയത്'],
   p_calc:['Work out the right amount before you buy or spray.','വാങ്ങുന്നതിനും തളിക്കുന്നതിനും മുൻപ് ശരിയായ അളവ് കണക്കാക്കുക.'],
   c_fert:['Fertilizer','വളം'], c_spray:['Spray mix','മരുന്ന് കലക്കൽ'], c_plants:['Plant count','ചെടികളുടെ എണ്ണം'], c_seed:['Seed','വിത്ത്'], c_land:['Land units','സ്ഥല അളവ്'],
   c_area:['Land area','സ്ഥലം'], c_preset:['Crop','വിള'], c_own:['Type my own','സ്വയം നൽകുക'], c_basis:['Dose given per','അളവ് ഏതിന്'],
@@ -1128,7 +1157,7 @@ const lc = s => String(s||'').toLowerCase();
 const findBest = (list, text) => { const s = lc(text); let best = null, bl = 0; for (const c of list) for (const w of c.syn) if (w.length > bl && s.includes(w)) { best = c; bl = w.length; } return best; };
 const cropOf = s => s ? (CROPS.find(c=>c.k===s) || findBest(CROPS, s)) : null;
 const inputOf = s => s ? (INPUTS.find(c=>c.k===s) || findBest(INPUTS, s)) : null;
-const fieldName = f => { if (!f || !ML()) return f||''; let m = /^Field (\d+)$/.exec(f); if (m && ORDML[+m[1]]) return ORDML[+m[1]]+' കണ്ടം'; m = /^(North|South|East|West) plot$/.exec(f); if (m) return DIRML[m[1]]+' പറമ്പ്'; return f; };
+const fieldName = f => { if (f && f[0]==='@') { const c = cropOf(f.slice(1)); return c ? `${ML()?c.ml:c.en} (${t('nofield')})` : t('nofield'); } if (!f || !ML()) return f||''; let m = /^Field (\d+)$/.exec(f); if (m && ORDML[+m[1]]) return ORDML[+m[1]]+' കണ്ടം'; m = /^(North|South|East|West) plot$/.exec(f); if (m) return DIRML[m[1]]+' പറമ്പ്'; return f; };
 const bananaName = text => /ചെറുപഴം/.test(text || '') ? ['Small banana', 'ചെറുപഴം'] : null;
 const itemName = e => {
   const variety = e.crop === 'banana' && bananaName(e.said || e.item_ml);
@@ -1291,6 +1320,8 @@ const flushOut = async () => {
   flushing = false; render(); netUI();
 };
 const addEntries = async list => {
+  const have = new Set(allEntries().map(e=>e.id));
+  list = list.filter(e => !e.id || !have.has(e.id)); if (!list.length) return [];
   const rows = list.map(e => { const {offline, ...r} = e; return {...r, en: r.en || sentenceEn(r), said_en: r.said_en || '', id: r.id || uidGen(), at: r.at || Date.now()}; });
   if (mode === 'cloud') { S.out.push(...rows); lsSet('k1out', S.out); render(); await flushOut(); }
   else { S.entries.push(...rows); lsSet('k1e', S.entries); render(); }
@@ -1353,6 +1384,22 @@ const stockKey = e => {
   return e.item ? 'x:'+lc(e.item).trim() : null;
 };
 const stockName = (key, e) => { const [kind,k] = key.split(':'); if (kind==='crop') { const c = cropOf(k); return ML()?c.ml:c.en; } if (kind==='in') { const i = INPUTS.find(x=>x.k===k); return ML()?i.ml:i.en; } if (kind==='seed') { const c = cropOf(k); return ML()?c.ml+' വിത്ത്':c.en+' seed'; } return e ? itemName(e) : k; };
+// "running low" means something different for bags, kilos and litres; unknown units never alarm
+const LOW = {bag:1, kg:5, litre:1, quintal:0.5};
+const lowStock = s => !s.key.startsWith('crop:') && LOW[s.unit] != null && s.qty > 0 && s.qty <= LOW[s.unit];
+const GENERIC_SPRAY = /^(pesticide|spray|insecticide|fungicide|chemical|medicine|മരുന്ന്|കീടനാശിനി|വിഷം)$/i;
+const validateRecord = e => {
+  const p = [];
+  if (!types.includes(e.type)) return ['type'];
+  if (e.type==='spray') { if (!e.item || GENERIC_SPRAY.test(String(e.item).trim())) p.push('sprayItem'); if (!cropOf(e.crop)) p.push('sprayCrop'); }
+  if (e.type==='sow' && !cropOf(e.crop) && !cropOf(e.item)) p.push('sowCrop');
+  if (['purchase','use','harvest','sale'].includes(e.type) && !e.item && !e.crop) p.push('item');
+  const q = num(e.qty), a = num(e.amount);
+  if ((q!=null && q<0) || (a!=null && a<0)) p.push('negative');
+  else if (q===0) p.push('zero');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date||'') || isNaN(parse(e.date)) || diff(parse(e.date), today()) > 1) p.push('date');
+  return p;
+};
 const facts = () => {
   const es = allEntries().sort((a,b)=> a.date===b.date ? (b.at||0)-(a.at||0) : (a.date<b.date?1:-1));
   let inn = 0, out = 0; const byCat = {}, stock = {}, months = {}, fields = {}, unassignedSprays = [];
@@ -1371,8 +1418,10 @@ const facts = () => {
         stock[bucket].qty += (['purchase','harvest'].includes(e.type) ? q : -q) * (convertQty(1, e.unit || '', unit) ?? 1);
       }
     }
-    if (e.field) {
-      const f = fields[e.field] ||= {name:e.field};
+    const ec = cropOf(e.crop) || (e.type==='sow' ? cropOf(e.item) : null);
+    const fk = e.field || (ec && (e.type==='sow' || (e.type==='harvest' && fields['@'+ec.k])) ? '@'+ec.k : null);
+    if (fk) {
+      const f = fields[fk] ||= {name:fk};
       if (e.type==='sow') { f.sow = e; f.sprays = (f.sprays||[]).filter(s=>s.date>=e.date); f.harvest = null; }
       if (e.type==='spray') (f.sprays ||= []).push(e);
       if (e.type==='harvest') f.harvest = e;
@@ -1411,7 +1460,8 @@ const sprayEnd = e => {
 };
 const plan = (F, field) => {
   const f = F.fields[field]; if (!f || !f.sow) return null;
-  const crop = cropOf(f.sow.crop) || cropOf(f.sow.item) || CROPS[0];
+  const crop = cropOf(f.sow.crop) || cropOf(f.sow.item);
+  if (!crop) return {field, f, unknown:true, crop:null};
   if (f.harvest) return {field, done:true, f, crop};
   if (!crop.days) return {field, perennial:true, f, crop};
   const sowD = parse(f.sow.date), days = crop.days;
@@ -1448,6 +1498,7 @@ const applyLang = () => {
   document.documentElement.lang = ML() ? 'ml' : 'en';
   $$('[data-t]').forEach(el=>el.textContent = t(el.dataset.t));
   $$('[data-tp]').forEach(el=>el.placeholder = t(el.dataset.tp));
+  $$('[data-ta]').forEach(el=>el.setAttribute('aria-label', t(el.dataset.ta)));
   $$('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===S.prefs.lang));
   const keep = id => $(id).value;
   const ty = keep('#m_type'), ca = keep('#m_cat'), un = keep('#m_unit');
@@ -1473,11 +1524,11 @@ const sentence = e => {
   const it = itemName(e), fld = e.field ? fieldName(e.field) : '', amt = num(e.amount)!=null ? rs(e.amount) : '';
   if (ML()) {
     const where = fld ? `${fld}: ` : '';
-    const base = {purchase:`${q} ${it} വാങ്ങി`, use:`${q} ${it} ഇട്ടു`, spray:`${it||'മരുന്ന്'} അടിച്ചു`, sow:`${it} നട്ടു / വിതച്ചു`, harvest:`${q} ${it} വിളവെടുത്തു`, sale:`${q} ${it} വിറ്റു${e.market?' ('+e.market+')':''}`, expense:`${it||'ചെലവ്'}`, income:`${it||'വരവ്'}`, note:it}[e.type] || it;
+    const base = {purchase:`${q} ${it} വാങ്ങി`, use:`${q} ${it} ഇട്ടു`, spray:`${it||'മരുന്ന്'} അടിച്ചു`, sow:`${q} ${it} നട്ടു`, harvest:`${q} ${it} വിളവെടുത്തു`, sale:`${q} ${it} വിറ്റു${e.market?' ('+e.market+')':''}`, expense:`${it||'ചെലവ്'}`, income:`${it||'വരവ്'}`, note:it}[e.type] || it;
     return `${where}${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}`;
   }
   const where = fld ? ` in ${fld}` : '';
-  const base = {purchase:`Bought ${q} ${it}`, use:`Applied ${q} ${it}${where}`, spray:`Sprayed ${it||'pesticide'}${where}`, sow:`Planted ${it}${where}`, harvest:`Harvested ${q} ${it}${where}`, sale:`Sold ${q} ${it}${e.market?' at '+e.market:''}`, expense:`Paid for ${it||'expenses'}`, income:`Got ${it||'income'}`, note:it}[e.type] || it;
+  const base = {purchase:`Bought ${q} ${it}`, use:`Applied ${q} ${it}${where}`, spray:`Sprayed ${it||'pesticide'}${where}`, sow:`Planted ${q} ${it}${where}`, harvest:`Harvested ${q} ${it}${where}`, sale:`Sold ${q} ${it}${e.market?' at '+e.market:''}`, expense:`Paid for ${it||'expenses'}`, income:`Got ${it||'income'}`, note:it}[e.type] || it;
   return `${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}`;
 };
 const R = {};
@@ -1492,7 +1543,7 @@ R.farm = F => {
   if (empty) return;
   const tdy = iso(today()), items = [];
   for (const name in F.fields) {
-    const p = plan(F, name); if (!p || p.done || p.perennial) continue;
+    const p = plan(F, name); if (!p || p.done || p.perennial || p.unknown) continue;
     const fn = fieldName(name), cn = ML()?p.crop.ml:p.crop.en;
     if (p.blocked || p.safe && p.safe>today()) items.push(['shield', `${esc(fn)} · ${esc(p.blocked?t('sprayunknown'):t('safe_from')+' '+fd(p.safe))}`, 'weather', 'safe-'+name]);
     if (p.inForecast && diff(p.when, today()) <= 7) items.push(['harvest', ML() ? `${esc(fn)}: ${esc(cn)} ${esc(dayName(p.when))} വിളവെടുക്കുക` : `Harvest ${esc(cn)} in ${esc(fn)} on ${esc(dayName(p.when))}, ${esc(fd(p.when,{day:'numeric',month:'short'}))}`, 'harvest', 'hv-'+name]);
@@ -1500,29 +1551,31 @@ R.farm = F => {
   const anyCrop = Object.keys(F.stock).some(k=>k.startsWith('crop:') && F.stock[k].qty>0);
   const rainSoon = fc().find(d => wetDay(d) && diff(parse(d.date), today()) <= 3);
   if (rainSoon && anyCrop) items.push(['rain', ML() ? `${esc(dayName(rainSoon.date))} മഴ: സൂക്ഷിച്ച വിളവ് മൂടി വെക്കുക` : `Rain on ${esc(dayName(rainSoon.date))}: keep your stored crop covered`, 'weather', 'rain-'+rainSoon.date]);
-  for (const k in F.stock) { const s = F.stock[k]; if (!k.startsWith('crop:') && s.qty > 0 && s.qty <= 1) items.push(['market', ML() ? `${esc(s.name)} തീരാറായി: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} ബാക്കി` : `${esc(s.name)} is low: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} left`, 'records', 'buy-'+k]); }
+  for (const k in F.stock) { const s = F.stock[k]; if (lowStock(s)) items.push(['market', ML() ? `${esc(s.name)} തീരാറായി: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} ബാക്കി` : `${esc(s.name)} is low: ${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))} left`, 'records', 'buy-'+k]); }
   for (const [k,s] of Object.entries(F.stock)) { if (!s.key.startsWith('crop:')) continue; const ck = s.key.slice(5); if (s.qty > 0 && S.prefs.priceDay[ck] !== tdy) items.push(['money', ML() ? `${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} ${esc(s.name)} കയ്യിലുണ്ട്: ഇന്നത്തെ വില നോക്കുക` : `You have ${esc(+s.qty.toFixed(1))} ${esc(uName(s.unit))} of ${esc(s.name)}: check today's prices`, 'market', 'price-'+k, ck, s.unit]); }
-  $('#todo').innerHTML = items.length ? items.map(([ic,txt,r,key,ck,unit])=>{const k=key+'@'+tdy;return `<div class="row"><input type="checkbox" data-done="${esc(k)}" ${S.prefs.done[k]?'checked':''} aria-label="Done"><div class="t"><b>${txt}</b></div><a href="#${r}" ${ck?`data-mcrop="${esc(ck)}" data-munit="${esc(unit || '')}"`:''}>${esc(t('open'))}</a></div>`;}).join('') : `<p class="mute" style="padding:8px 0">${esc(t('nothing'))}</p>`;
+  $('#todo').innerHTML = items.length ? items.map(([ic,txt,r,key,ck,unit])=>{const k=key+'@'+tdy;return `<div class="row"><input type="checkbox" data-done="${esc(k)}" ${S.prefs.done[k]?'checked':''} aria-label="${esc(t('a_done'))}"><div class="t"><b>${txt}</b></div><a href="#${r}" ${ck?`data-mcrop="${esc(ck)}" data-munit="${esc(unit || '')}"`:''}>${esc(t('open'))}</a></div>`;}).join('') : `<p class="mute" style="padding:8px 0">${esc(t('nothing'))}</p>`;
   const pr = F.inn - F.out;
   const nextP = Object.keys(F.fields).map(n=>plan(F,n)).filter(p=>p?.inForecast).sort((a,b)=>a.when-b.when)[0];
   const best = markets(F, nextP?.crop.k || S.prefs.mcrop).find(m=>m.net!=null);
   const cs = Object.keys(F.stock).filter(k=>k.startsWith('crop:')&&F.stock[k].qty>0).map(k=>F.stock[k]);
+  const inStock = Object.values(F.stock).filter(s=>s.qty>0).length;
+  const growing = Object.keys(F.fields).map(n=>plan(F,n)).filter(p=>p && p.ready && !p.done).sort((a,b)=>a.ready-b.ready)[0];
   $('#glance').innerHTML = [
-    ['money','money', t(pr>=0?'profit':'loss'), rs(Math.abs(pr))],
-    ['records','rec', t('stock'), cs.length ? `${+cs[0].qty.toFixed(1)} ${uName(cs[0].unit)}` : String(Object.keys(F.stock).length)],
-    ['market','market', t('n_market'), best ? best.n : '—'],
-    ['harvest','harvest', t('n_harvest'), nextP ? fd(nextP.when,{day:'numeric',month:'short'}) : '—']
+    ['money','money', t('net'), (pr<0?'−':'')+rs(Math.abs(pr))],
+    ['records','rec', t('stock'), cs.length ? `${+cs[0].qty.toFixed(1)} ${uName(cs[0].unit)} ${cs[0].name}` : inStock ? `${inStock} ${t(inStock===1?'g_item':'g_items')}` : t('g_stock_none')],
+    ['market','market', t('n_market'), best ? best.n : t('g_addprice')],
+    ['harvest','harvest', t('n_harvest'), nextP ? fd(nextP.when,{day:'numeric',month:'short'}) : growing ? `${ML()?growing.crop.ml:growing.crop.en} · ${t('g_ready')} ${fd(growing.ready,{day:'numeric',month:'short'})}` : Object.keys(F.fields).length ? t('g_checkwx') : t('g_plant')]
   ].map(([r,ic,l,v])=>`<a class="lk" href="#${r}">${I[ic]}<span>${esc(l)}</span><b>${esc(v)}</b></a>`).join('');
 };
 R.records = F => {
   const st = Object.values(F.stock);
-  $('#stock').innerHTML = st.length ? st.map(s=>{const crop = s.key.startsWith('crop:'); const status = s.qty<0 ? (ML()?'രേഖപ്പെടുത്തിയ ഉപയോഗം സ്റ്റോക്കിനെക്കാൾ കൂടുതലാണ്':'Recorded outflow exceeds stock in this unit') : t(!crop&&s.qty<=1?'low':'ok'); return row(crop?'harvest':'market', esc(s.name), esc(status), `<span class="r">${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))}</span>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  $('#stock').innerHTML = st.length ? st.map(s=>{const crop = s.key.startsWith('crop:'); const status = s.qty<0 ? (ML()?'രേഖപ്പെടുത്തിയ ഉപയോഗം സ്റ്റോക്കിനെക്കാൾ കൂടുതലാണ്':'Recorded outflow exceeds stock in this unit') : t(lowStock(s)?'low':'ok'); return row(crop?'harvest':'market', esc(s.name), esc(status), `<span class="r">${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))}</span>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
   const outIds = new Set(S.out.map(e=>e.id));
-  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', `<button class="x" data-del="${esc(e.id)}" aria-label="Remove">${I.x}</button>`+(e.type==='spray'?`<button class="btn soft sm" data-edit-spray="${esc(e.id)}">${esc(t('edit'))}</button>`:''));}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', `<button class="btn soft sm" data-edit="${esc(e.id)}">${esc(t('edit'))}</button><button class="x" data-del="${esc(e.id)}" aria-label="${esc(t('delete'))}">${I.x}</button>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
 };
 R.money = F => {
   const pr = F.inn - F.out;
-  $('#kpi').innerHTML = `<div><span>${esc(t('in'))}</span><div class="num pos">${rs(F.inn)}</div></div><div><span>${esc(t('out'))}</span><div class="num">${rs(F.out)}</div></div><div><span>${esc(t(pr>=0?'profit':'loss'))}</span><div class="num ${pr>=0?'pos':'neg'}">${rs(Math.abs(pr))}</div></div>`;
+  $('#kpi').innerHTML = `<div><span>${esc(t('in'))}</span><div class="num pos">${rs(F.inn)}</div></div><div><span>${esc(t('out'))}</span><div class="num">${rs(F.out)}</div></div><div><span>${esc(t('net'))}</span><div class="num ${pr>=0?'pos':''}">${pr<0?'−':''}${rs(Math.abs(pr))}</div></div>` + (pr<0 ? `<p class="small" style="grid-column:1/-1;margin:0">${esc(t('net_note'))}</p>` : '');
   const ms = range(6).map(i=>{const d=new Date(today().getFullYear(), today().getMonth()-5+i, 1); return [iso(d).slice(0,7), d.toLocaleDateString(loc(),{month:'short'})];});
   const mx = Math.max(1, ...ms.map(([k])=>Math.max(F.months[k]?.in||0, F.months[k]?.out||0)));
   $('#bars').innerHTML = ms.map(([k,l],i)=>`<div><div class="col"><i class="in" style="height:${(F.months[k]?.in||0)/mx*100}%;animation-delay:${i*.06}s" title="${rs(F.months[k]?.in||0)}"></i><i class="ex" style="height:${(F.months[k]?.out||0)/mx*100}%;animation-delay:${i*.06+.03}s" title="${rs(F.months[k]?.out||0)}"></i></div><small>${esc(l)}</small></div>`).join('');
@@ -1530,7 +1583,7 @@ R.money = F => {
   $('#cats').innerHTML = cs.length ? cs.map(([c,v],i)=>`<div class="hb"><span>${esc(t('ca_'+c))}</span><i style="width:${v/cm*100}%;animation-delay:${i*.06}s"></i><em>${rs(v)}</em></div>`).join('') : `<div class="empty">${esc(t('none'))}</div>`;
   const a = num(S.prefs.acres) || 0;
   $('#acreNote').textContent = a ? `${a} ${ML()?'ഏക്കർ':'acre'}` : '';
-  $('#acre').innerHTML = a ? [['in',F.inn,''],['out',F.out,''],[pr>=0?'profit':'loss',Math.abs(pr),pr>=0?'pos':'neg']].map(([k,v,c])=>`<div><span>${esc(t(k))}</span><div class="num ${c}" style="font-size:22px">${rs(v/a)}</div></div>`).join('') : '';
+  $('#acre').innerHTML = a ? [['in',F.inn,''],['out',F.out,''],['net',pr,pr>=0?'pos':'']].map(([k,v,c])=>`<div><span>${esc(t(k))}</span><div class="num ${c}" style="font-size:22px">${v<0?'−':''}${rs(Math.abs(v)/a)}</div></div>`).join('') : '';
 };
 R.market = F => {
   const crops = cropsInUse(F); if (!crops.includes(S.prefs.mcrop)) crops.push(S.prefs.mcrop);
@@ -1545,7 +1598,7 @@ R.market = F => {
     ms.forEach(m=>{ const el = box.querySelector(`[data-net="${m.i}"]`); if (el) { el.textContent = m.net!=null?rs(m.net):'—'; el.closest('.mrow').classList.toggle('best', m.i===bestI); } });
   } else {
     box.dataset.crop = key;
-    box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(mm.p??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):'—'}</span></div><button class="x" data-delmk="${i}" aria-label="Remove">${I.x}</button></div>`;}).join('');
+    box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(mm.p??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):'—'}</span></div><button class="x" data-delmk="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`;}).join('');
   }
   const day = S.prefs.priceDay[c.k], src = S.prefs.priceSrc[c.k] || [];
   $('#offp').innerHTML = offHtml(c,unit);
@@ -1554,11 +1607,12 @@ R.market = F => {
 R.harvest = F => {
   const names = Object.keys(F.fields).filter(n=>F.fields[n].sow);
   if (!names.length) { $('#harvestBox').innerHTML = `<div class="card"><div class="empty">${esc(t('plan_none'))}</div></div>`; return; }
-  const order = names.map(n=>plan(F,n)).sort((a,b)=>(a.done?2:a.perennial?1:0)-(b.done?2:b.perennial?1:0) || (a.when||0)-(b.when||0));
+  const order = names.map(n=>plan(F,n)).sort((a,b)=>(a.done?3:a.unknown?2:a.perennial?1:0)-(b.done?3:b.unknown?2:b.perennial?1:0) || (a.when||0)-(b.when||0));
   const sel = names.includes(S.ui.field) ? S.ui.field : order[0].field;
-  const p = plan(F, sel), ml = ML(), cn = ml?p.crop.ml:p.crop.en, fn = fieldName(sel);
+  const p = plan(F, sel), ml = ML(), cn = p.crop ? (ml?p.crop.ml:p.crop.en) : '', fn = fieldName(sel);
   let main = '';
-  if (p.done) main = `<div class="card"><div class="empty"><b>${esc(t('harvested'))}</b>${esc(cn)} · ${esc(fd(p.f.harvest.date))}</div></div>`;
+  if (p.unknown) main = `<div class="card"><div class="empty"><b>${esc(fn)}</b>${esc(t('cropunknown'))}</div></div>`;
+  else if (p.done) main = `<div class="card"><div class="empty"><b>${esc(t('harvested'))}</b>${esc(cn)} · ${esc(fd(p.f.harvest.date))}</div></div>`;
   else if (p.perennial) main = `<div class="card"><div class="empty"><b>${esc(cn)}</b>${esc(t('perennial'))}</div></div>`;
   else {
     const day = `${dayName(p.when)}, ${fd(p.when,{day:'numeric',month:'short'})}`;
@@ -1567,7 +1621,7 @@ R.harvest = F => {
       ? (ml ? `${fn}: ${cn} ${day} വിളവെടുക്കുക.${sell}` : `Harvest ${cn} in ${fn} on ${day}.${sell}`)
       : (ml ? `${fn}: ${cn} വിളവെടുപ്പിന് ${day} മുതൽ കാലാവസ്ഥ പരിശോധിക്കുക.` : `${fn}: check for a dry harvest day for ${cn} from ${day}.`);
     S.ui.say = head;
-    const why = [['ok', ml ? `${cn} ${Math.round(p.pct*100)}% പാകം (${p.age}/${p.days} ദിവസം). പൂർണ്ണ പാകം ${fd(p.ready)}.` : `${cn} is ${Math.round(p.pct*100)}% ready: day ${p.age} of about ${p.days}. Fully ready ${fd(p.ready)}.`]];
+    const why = [['ok', ml ? `${cn} ${Math.round(p.pct*100)}% പാകം (${p.age}/${p.days} ദിവസം). ഏകദേശം ${fd(p.ready)} പാകമാകും.` : `${cn} is ${Math.round(p.pct*100)}% ready: day ${p.age} of about ${p.days}. Ready about ${fd(p.ready)} (crop timing varies).`]];
     if (!p.blocked && p.safe) why.push([p.safe>today()?'warn':'ok', p.safe>today() ? `${t('safe_from')} ${fd(p.safe)}.` : t('safe_now')]);
     if (!p.hasFc) why.push(['warn', ml?'കാലാവസ്ഥ നോക്കിയിട്ടില്ല. കാലാവസ്ഥ പേജിൽ തിരയുക.':'No forecast yet. Get it on the Weather page to pick a dry day.']);
     else if (p.inForecast) why.push(['ok', ml?`${dayName(p.when)} മഴ സാധ്യത കുറവ്.`:`Low chance of rain on ${dayName(p.when)}.`]);
@@ -1578,7 +1632,7 @@ R.harvest = F => {
     main = `<div class="plan"><span class="k">${esc(ml?'പ്ലാൻ':'The plan')}</span><h2>${esc(head)}</h2><div class="meter"><i style="width:${Math.round(p.pct*100)}%"></i></div>${tts?`<div class="acts"><button class="btn gold sm" id="sayPlan">${I.speak}${esc(t('readaloud'))}</button></div>`:''}</div>
       <div class="card"><ul class="why">${why.map(([ic,tx])=>`<li class="${ic==='warn'?'warn':''}">${I[ic]}<span>${esc(tx)}</span></li>`).join('')}</ul></div>`;
   }
-  $('#harvestBox').innerHTML = (names.length>1 ? `<div><label class="small" style="display:inline-grid;gap:4px">${esc(t('field'))}<select class="fsel" id="fieldSel">${order.map(o=>`<option value="${esc(o.field)}" ${o.field===sel?'selected':''}>${esc(fieldName(o.field))} · ${esc(ML()?o.crop.ml:o.crop.en)}</option>`).join('')}</select></label></div>` : '') + main;
+  $('#harvestBox').innerHTML = (names.length>1 ? `<div><label class="small" style="display:inline-grid;gap:4px">${esc(t('field'))}<select class="fsel" id="fieldSel">${order.map(o=>`<option value="${esc(o.field)}" ${o.field===sel?'selected':''}>${esc(fieldName(o.field))}${o.crop && !o.field.startsWith('@') ? ' · '+esc(ML()?o.crop.ml:o.crop.en) : ''}</option>`).join('')}</select></label></div>` : '') + main;
 };
 R.weather = F => {
   const pl = $('#place'); if (document.activeElement !== pl) pl.value = S.prefs.place || '';
@@ -1636,7 +1690,7 @@ const kgTxt = kg => kg>=1 ? `${fmt(kg,1)} ${t('c_unitk')}` : `${fmt(kg*1000,0)} 
 const bagTxt = (kg, size) => { if (!(kg>0)) return ''; const b = Math.floor(kg/size+1e-9), r = kg-b*size; return b ? `${b} × ${size} kg ${t('c_bags')}${r>=0.5?' + '+fmt(r,1)+' kg':''}` : ''; };
 const opt = (v, cur, label) => `<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(label)}</option>`;
 const unitSel = (id, cur, keys) => `<select data-c="${id}">${keys.map(k=>opt(k,cur,t('u_'+k))).join('')}</select>`;
-const fld = (id, label, val, extra='') => `<label>${esc(label)}<input data-c="${id}" type="number" min="0" step="any" inputmode="decimal" value="${esc(val??'')}" ${extra}></label>`;
+const fld = (id, label, val, extra='') => `<label>${esc(label)}<input data-c="${id}" type="number" min="0" max="10000000" step="any" inputmode="decimal" value="${esc(val??'')}" ${extra}></label>`;
 const areaFld = c => `<label>${esc(t('c_area'))}<span class="pair"><input data-c="area" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.area??'')}">${unitSel('areaUnit', c.areaUnit, ['cent','acre','ha'])}</span></label>`;
 const outBox = (label, value, sub='') => `<div><span>${esc(label)}</span><b>${esc(value)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
 const calcForm = c => {
@@ -1664,7 +1718,26 @@ const calcForm = c => {
   return `<div class="cform">${fld('lv', t('c_value'), c.lv)}<label>${esc(t('c_from'))}${unitSel('lu', c.lu, Object.keys(AREA_M2))}</label></div>
     <div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_landnote'))}</p>`;
 };
+// which boxes each calculator needs, and which of them must be more than zero
+const CALC_NEED = {
+  fert: c => c.basis==='plant' ? {need:['plants'], pos:['plants'], any:['n','p','k']} : {need:['area'], pos:['area'], any:['n','p','k']},
+  spray: () => ({need:['dose','tank','water','area'], pos:['tank','water','area']}),
+  plants: () => ({need:['area','row','gap'], pos:['area','row','gap']}),
+  seed: () => ({need:['area','row','gap','hill','germ'], pos:['area','row','gap','hill','germ']}),
+  land: () => ({need:['lv'], pos:[]}),
+};
+const calcCheck = c => {
+  const R = CALC_NEED[c.tab](c), raw = k => c[k]==null ? '' : String(c[k]).trim();
+  const all = [...R.need, ...(R.any||[])];
+  for (const k of all) { const v = raw(k); if (v!=='' && (!isFinite(+v))) return 'v_empty'; if (v!=='' && +v<0) return 'v_neg'; if (v!=='' && +v>1e7) return 'v_big'; }
+  if (R.need.some(k=>raw(k)==='') || (R.any && R.any.every(k=>raw(k)===''))) return 'v_empty';
+  if (R.pos.some(k=>+raw(k)===0)) return 'v_zero';
+  if (c.tab==='seed' && +raw('germ')>100) return 'v_germ';
+  return null;
+};
 const calcOut = c => {
+  const bad = calcCheck(c);
+  if (bad) return `<div class="cwarn" role="status">${I.warn}<span>${esc(t(bad))}</span></div>`;
   const v = k => num(c[k]) ?? 0;
   if (c.tab==='fert') {
     const per = c.basis==='plant', r = calcFert({n:v('n'), p:v('p'), k:v('k'), basis:c.basis, area:v('area'), areaUnit:c.areaUnit, plants:v('plants'), psrc:c.psrc});
@@ -1693,6 +1766,7 @@ R.calc = () => {
   const box = $('#calcBox');
   if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = calcForm(c); }
   $('#calcOut').innerHTML = calcOut(c);
+  if (!$('#calcBox .ctag')) $('#calcOut').insertAdjacentHTML('afterend', `<span class="ctag">${esc(t('v_math'))}</span>`);
 };
 
 /* AI chat */
@@ -1744,12 +1818,7 @@ const sendChat = async text => {
   if (!online()) { toast(t('nonet')); return; }
   chat.push({r:'me', t:text, at:Date.now()}); chatBusy = true; saveChat(); R.ask();
   try {
-    const p = chatPrompt(text);
-    let res;
-    for (let i = 0; ; i++) { // the free AI tier is sometimes busy for a moment: wait and try again
-      try { res = await sJson(p); break; }
-      catch (e) { if (i>=2 || !['api','failed','offline'].includes(e?.code) && !(e instanceof SyntaxError)) throw e; await new Promise(r=>setTimeout(r, 2500*(i+1))); }
-    }
+    const res = await sJson(chatPrompt(text));
     const reply = typeof res?.reply === 'string' && res.reply.trim() ? res.reply.trim() : (res?.kind==='unclear' ? t('ask_off') : null);
     chat.push(reply ? {r:'ai', t:reply, at:Date.now()} : {r:'ai', t:t('ask_fail'), err:true});
   } catch (e) { const m = errMsg(e); chat.push({r:'ai', t: m===t('aifail') ? t('ask_fail') : m, err:true}); }
@@ -1872,14 +1941,14 @@ R.more = () => {
   const th = document.documentElement.dataset.theme || '';
   $$('[data-theme-set]').forEach(b=>b.classList.toggle('on', b.dataset.themeSet===th));
 };
-const render = () => { if (route==='home' || !R[route]) return; const F = facts(); R[route](F); $('#fieldList').innerHTML = Object.keys(F.fields).map(n=>`<option value="${esc(n)}">`).join(''); };
+const render = () => { if (route==='home' || !R[route]) return; const F = facts(); R[route](F); $('#fieldList').innerHTML = Object.keys(F.fields).filter(n=>!n.startsWith('@')).map(n=>`<option value="${esc(n)}">`).join(''); };
 
 /* ================= network state + waiting notes ================= */
 const online = () => navigator.onLine !== false;
 const netUI = () => { const n = $('#net'); if (!n) return; n.hidden = online(); n.textContent = t('offline'); };
 const renderQueue = () => {
   $('#queueCard').hidden = !S.queue.length;
-  $('#queue').innerHTML = S.queue.map((q,i)=>`<div class="row"><span class="ic">${I.clock}</span><div class="t"><b>“${esc(q.text)}”</b><span>${esc(fd(q.date))}</span></div><button class="btn soft sm" data-qcheck="${i}" ${online()&&sample?'':'disabled'}>${esc(t('check'))}</button><button class="x" data-qdel="${i}" aria-label="Remove">${I.x}</button></div>`).join('');
+  $('#queue').innerHTML = S.queue.map((q,i)=>`<div class="row"><span class="ic">${I.clock}</span><div class="t"><b>“${esc(q.text)}”</b><span>${esc(fd(q.date))}</span></div><button class="btn soft sm" data-qcheck="${i}" ${online()&&sample?'':'disabled'}>${esc(t('check'))}</button><button class="x" data-qdel="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`).join('');
 };
 const enqueue = text => { S.queue.push({text, date: iso(today()), at: Date.now()}); lsSet('k1q', S.queue); renderQueue(); };
 addEventListener('online', () => { netUI(); renderQueue(); flushOut(); });
@@ -1887,14 +1956,21 @@ addEventListener('offline', () => { netUI(); renderQueue(); });
 
 /* ================= AI (Claude), dictation, speech ================= */
 let sample = null, dict = null, tts = null;
-const sJson = async (prompt, opts={}) => {
+const sJsonOnce = async (prompt, opts={}) => {
   if (!sample) throw {code:'none'};
   if (typeof sample.json === 'function') return await sample.json(prompt, opts);
   const r = await sample(prompt, opts); const m = (r.text||'').match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : r.text);
 };
+// the free AI tier is sometimes busy for a moment (503): wait and try again before giving up
+const sJson = async (prompt, opts={}) => {
+  for (let i = 0; ; i++) {
+    try { return await sJsonOnce(prompt, opts); }
+    catch (e) { const retry = e instanceof SyntaxError || ['api','failed','server'].includes(e?.code); if (!retry || i >= 2 || !online()) throw e; await new Promise(r=>setTimeout(r, 2000*(i+1))); }
+  }
+};
 const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, moneyIn: F.inn, moneyOut: F.out,
   stock: Object.values(F.stock).map(s=>({item:s.name, qty:+s.qty.toFixed(2), unit:s.unit})),
-  fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p?{field:n, crop:p.crop.k, planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.sprays?.at(-1)?.date||null, harvestHold:!!p.blocked, suggestedHarvest:p.inForecast?iso(p.when):null}:{field:n};}),
+  fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p&&p.crop?{field:n.startsWith('@')?null:n, crop:p.crop.k, plants:num(p.f.sow?.qty), planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.sprays?.at(-1)?.date||null, harvestHold:!!p.blocked, suggestedHarvest:p.inForecast?iso(p.when):null}:{field:n};}),
   markets: S.prefs.markets, forecast: fc().slice(0,7),
   recent: F.es.slice(0,30).map(e=>({date:e.date,type:e.type,crop:e.crop,field:e.field,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,category:e.category}))});
 const GLOSS = `Kerala dialects from Thiruvananthapuram to Kasaragod, Manglish (Malayalam in English letters), English, and speech-recognition mistakes are all normal; read them generously. Same thing, different places: tapioca = kappa/kolli/maracheeni/poola/cheeni/kuchikizhangu; banana = vazha/kaaya/ethakka/nendran/kula (bunch); arecanut = adakka/kavungu/pakku; coconut = thenga/nalikeram (count in nos); pepper = kurumulaku; urad = uzhunnu; long bean = payar/achinga; okra = vendakka; bitter gourd = pavakka/kaipakka. kitti/കിട്ടി (got) with a crop amount and no money = harvested from the farm ("2 കിലോ ഏത്തപ്പഴം കിട്ടി" = harvested 2 kg banana); with money it is income. Banana also = ഏത്തപ്പഴം/ethapazham/ethakka/nendran/poovan/robusta. Verbs: bought = vaangi/vangichu/medichu; sold = vittu, koduthu (to a trader or society); harvested = koythu (paddy), pizhuthu/eduthu (tapioca, ginger, yam), vetti (banana bunch; rubber tapping), ittu/paricchu (coconut, vegetables); sprayed = thalichu/marunnadichu/adichu; planted = nattu/vithachu/njaru nattu/vechu; applied fertiliser = valam ittu; wages = kooli/pani/panikkar/thozhilurappu; sack = chaakku; yesterday = innale; day before yesterday = minnanu/miniyannu/minjanu. Fields: kandam/vayal/padam (paddy field), parambu/thottam (garden); "onnam kandam" = Field 1, "randam kandam" = Field 2, "vadakke parambu" = North plot (also South/East/West plot).`;
@@ -1920,6 +1996,7 @@ For a question, leave records empty and answer in 1-3 short sentences from the f
   const v = await sJson(prompt, {modelTier:'default'});
   const recs = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type)).map(r=>({date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:iso(today()), type:r.type, crop:cropOf(r.crop)?.k||null, item:r.item?String(r.item).slice(0,60):null, item_ml:r.item_ml?String(r.item_ml).slice(0,60):null, field:r.field?String(r.field).slice(0,40):null, qty:num(r.qty), unit:UNITS[r.unit]?r.unit:null, amount:num(r.amount), category:cats.includes(r.category)?r.category:null, market:r.market?String(r.market).slice(0,40):null, note:'', said:String(text).slice(0,200), said_en:String(v?.said_en||'').slice(0,240)}));
   const arr = x => (Array.isArray(x)?x:[]).slice(0,3).map(s=>String(s).slice(0,40));
+  recs.forEach(r => { r.id = uidGen(); r.at = Date.now(); });
   return {kind: ['question','unclear'].includes(v?.kind)?v.kind:'records', records: recs, heard: String(v?.heard_ml||'').slice(0,240), saidEn: String(v?.said_en||'').slice(0,240),
     ask: {ml:String(v?.ask_ml||'').slice(0,160), en:String(v?.ask_en||'').slice(0,160), oml:arr(v?.options_ml), oen:arr(v?.options_en)},
     answer_en:String(v?.answer_en||''), answer_ml:String(v?.answer_ml||'')};
@@ -1935,28 +2012,33 @@ const confirmText = () => pending.records.map(sentence).join('. ');
 const speak = (txt, mine=true) => { if (!tts || !txt) return; tts.speak(txt, mine ? {language: ML()?'ml':'en'} : {}).catch(()=>{}); };
 const drawPending = () => {
   if (!pending || !pending.records.length) { pending = null; showResult(''); setMic(micState); return; }
+  const bad = pending.records.flatMap(validateRecord);
   const P = pending, a = P.ask, askQ = ML() ? (a?.ml||a?.en) : (a?.en||a?.ml), opts = (ML() ? (a?.oml?.length?a.oml:a?.oen) : (a?.oen?.length?a.oen:a?.oml)) || [];
   showResult(`<div class="result">
     ${P.offline?`<span class="badge">${I.clock.replace('<svg','<svg width="14" height="14"')}${esc(t('offlineGuess'))}</span>`:''}
-    <p class="heard">${esc(t('youSaid'))}: <q>${esc(P.heard || P.text)}</q>${P.saidEn?`<br><span class="en">English: ${esc(P.saidEn)}</span>`:''}</p>
+    <p class="heard">${esc(t('youSaid'))}: <q>${esc(P.heard || P.text)}</q>${P.saidEn?`<br><span class="en">${esc(t('a_inen'))}: ${esc(P.saidEn)}</span>`:''}</p>
     <h3>${esc(t('isright'))}</h3>${P.offline!==undefined && !P.ask?.ml ? sugHtml(P.text, 'didYouMean', P.records[0]) : ''}
-    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentenceMl(e))}</b><span class="en">${esc(t('savedAs'))}: ${esc(sentenceEn(e))}</span><span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span></div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="Remove">${I.x}</button></div>`).join('')}</div>
+    <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentenceMl(e))}</b><span class="en">${esc(t('savedAs'))}: ${esc(sentenceEn(e))}</span><span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span>${validateRecord(e).map(k=>`<span class="vbad">${I.warn}${esc(t('vr_'+k))}</span>`).join('')}</div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`).join('')}</div>
     ${askQ?`<div class="ask"><b>${esc(askQ)}</b><div class="opts">${opts.map(o=>`<button class="btn soft sm" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`:''}
-    <div class="acts"><button class="btn" id="okSave">${I.ok}${esc(t('yessave'))}</button><button class="btn ghost" id="dropAll">${esc(t('cancel'))}</button>${tts?`<button class="btn ghost" id="sayConf" aria-label="${esc(t('readaloud'))}">${I.speak}</button>`:''}</div>
+    ${bad.length ? `<p class="vbad" role="alert">${I.warn}${esc(t('vr_fix'))}</p>` : ''}
+    <div class="acts"><button class="btn" id="okSave" ${bad.length?'disabled':''}>${I.ok}${esc(t('yessave'))}</button><button class="btn ghost" id="dropAll">${esc(t('cancel'))}</button>${tts?`<button class="btn ghost" id="sayConf" aria-label="${esc(t('readaloud'))}">${I.speak}</button>`:''}</div>
     ${dict?`<p class="hint">${esc(t('replyHint'))}</p>`:''}
   </div>`);
   setMic(micState);
   $('#result').scrollIntoView({behavior: reduce?'auto':'smooth', block:'nearest'});
 };
 const savePending = async () => {
-  if (!pending) return; const n = pending.records.length;
-  await addEntries(pending.records); pending = null; showResult(''); setMic(micState);
+  if (!pending) return;
+  const bad = pending.records.map(validateRecord).find(p=>p.length);
+  if (bad) { drawPending(); const m = t('vr_'+bad[0]); toast(m); if (fromVoice) speak(m); return; }
+  const recs = pending.records; pending = null; const n = recs.length;
+  await addEntries(recs); showResult(''); setMic(micState);
   toast(`${t('saved')} · ${n}`); burst($('#send')); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
 };
 const runUnderstand = async (text, extra='') => {
   if (!extra) { const ak = adviceQuery(text); if (ak) { pending = null; await showAdvice(ak, $('#result')); return; } }
   // quick path: a short, complete note is understood on the phone at once, no waiting for the AI
-  if (!extra) { const q = localParse(text); if (q && (q.item || q.crop) && (((q.qty != null || q.amount != null) && tokenize(text).length <= 10) || (q.type==='sow' && q.field && tokenize(text).length<=14))) { q.offline = false; pending = {text, records:[q], offline:false}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; } }
+  if (!extra && !(sample && online())) { const q = localParse(text); if (q && (q.item || q.crop) && (((q.qty != null || q.amount != null) && tokenize(text).length <= 10) || (q.type==='sow' && q.field && tokenize(text).length<=14))) { q.offline = false; pending = {text, records:[q], offline:false}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; } }
   thinking(); let failed = false, busyErr = false;
   if (sample && online()) {
     try {
@@ -2056,10 +2138,12 @@ $('#m_save').addEventListener('click', async ev=>{
   const name = $('#m_item').value.trim(), c = cropOf(name), i = inputOf(name), type = $('#m_type').value;
   const prior = manualEntry || {}, spray = type==='spray';
   const fieldInput = $('#m_field').value.trim();
-  const field = Object.keys(facts().fields).find(n=>lc(n)===lc(fieldInput)) || fieldInput || null;
+  const field = Object.keys(facts().fields).filter(n=>!n.startsWith('@')).find(n=>lc(n)===lc(fieldInput)) || fieldInput || null;
   const crop = spray ? $('#m_spray_crop').value || null : (c && !(type==='purchase' && i) ? c.k : null);
   const e = {...prior,date:$('#m_date').value||iso(today()), type, crop, item: name ? (spray?name:(i&&!c)?i.en:(c?c.en:name)) : null, item_ml: name ? (spray?name:(i&&!c)?i.ml:(c?c.ml:name)) : null, field, qty:num($('#m_qty').value), unit:$('#m_unit').value||null, amount:num($('#m_amount').value), category:spray?'spray':$('#m_cat').value, labelInterval:spray?num($('#m_interval').value):null, note:prior.note||'', said:prior.said||''};
   if (!e.item && !e.amount && !e.field) { $('#m_item').focus(); return; }
+  const bad = validateRecord(e);
+  if (bad.length) { toast(t('vr_'+bad[0])); ({sprayItem:$('#m_item'), item:$('#m_item'), sowCrop:$('#m_item'), sprayCrop:$('#m_spray_crop'), date:$('#m_date')})[bad[0]]?.focus(); return; }
   if (spray && !$('#m_interval').reportValidity()) return;
   if (e.labelInterval!=null && !sprayEnd(e)) { toast(t('sprayunknown')); return; }
   const b = ev.currentTarget; b.disabled = true;
@@ -2285,8 +2369,18 @@ const applyOfficial = (c, j, unit) => {
   S.prefs.priceNote[c.k] = rows[0]?.date ? t('offnote')+' · '+rows[0].date : t('offnote');
   return n;
 };
+const offStatus = c => {
+  const ck = S.prefs.offCheck?.[c.k]; if (!ck || (ck.ok && ck.n)) return '';
+  const when = `${t('off_checked')} ${new Date(ck.at).toLocaleString(loc(),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`;
+  const msg = !ck.ok ? t('off_fail') : [t('off_none_today'), c.k==='paddy' ? t('off_paddy') : t('off_manual')].join(' ');
+  return `<div class="cwarn" style="color:var(--ink);font-weight:400">${I.warn}<span>${esc(msg)}<br><small class="mute">${esc(when)} · Agmarknet (data.gov.in)</small></span></div>`;
+};
 const offHtml = (c,unit) => {
-  const o = S.prefs.official?.[c.k]; if (!o || !o.rows?.length) return '';
+  const st = offStatus(c), o = S.prefs.official?.[c.k]; if (!o || !o.rows?.length) return st;
+  if (st) return st + `<p class="small" style="margin-top:10px">${esc(t('off_last'))}: ${esc(o.at ? fd(o.at) : '')}</p>` + offRows(c,unit,o);
+  return offRows(c,unit,o);
+};
+const offRows = (c,unit,o) => {
   const conv = PERQ[unit];
   return `<div class="offp"><h3>${esc(t('offh'))}</h3>${o.rows.map((r,i)=>`<div class="r"><span>${esc(r.market)}<small>${esc([r.district, r.variety, r.date].filter(Boolean).join(' · '))}</small></span><b>${rs(r.modal)}/${esc(uName('quintal'))}${conv&&conv!==1?`<small>${(r.modal*conv).toLocaleString(loc(),{style:'currency',currency:'INR',maximumFractionDigits:2})}/${esc(uName(unit))}</small>`:''}</b>${conv?`<button class="btn soft sm" data-addoff="${i}">${esc(t('offadd'))}</button>`:'<span></span>'}</div>`).join('')}</div>`;
 };
@@ -2309,10 +2403,9 @@ $('#getPrices').addEventListener('click', async e => {
   busyBtn(b, true);
   try {
     const off = await official(c.k);
-    if (!Array.isArray(off?.rows)) {
-      toast(ML()?'ഔദ്യോഗിക വില ലഭ്യമല്ല. അറിയാവുന്ന വില ചേർക്കുക.':'The official price feed is unavailable. Enter any price you can confirm.');
-    } else if (!off.rows.length) toast(t('offnone'));
-    else { applyOfficial(c, off, unit); $('#mkt').innerHTML = ''; savePrefs(); }
+    (S.prefs.offCheck ||= {})[c.k] = {at: Date.now(), ok: Array.isArray(off?.rows), n: off?.rows?.length || 0};
+    if (Array.isArray(off?.rows) && off.rows.length) { applyOfficial(c, off, unit); $('#mkt').innerHTML = ''; }
+    savePrefs();
   } finally { busyBtn(b, false); }
 });
 $('#getWx').addEventListener('click', async e => {
@@ -2355,8 +2448,8 @@ $('#getTips').addEventListener('click', async () => {
 /* events */
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) return removeEntry(d.dataset.del);
-  const edit = e.target.closest('[data-edit-spray]');
-  if (edit) { const entry = allEntries().find(r=>r.id===edit.dataset.editSpray); if (entry) { location.hash='farm'; openManual(entry,true); } return; }
+  const edit = e.target.closest('[data-edit]');
+  if (edit) { const entry = allEntries().find(r=>r.id===edit.dataset.edit); if (entry) { location.hash='farm'; setTimeout(()=>openManual(entry,true), 50); } return; }
   const dm = e.target.closest('[data-delmk]'); if (dm) { S.prefs.markets.splice(+dm.dataset.delmk,1); $('#mkt').innerHTML=''; return savePrefs(); }
   const ct = e.target.closest('[data-ctab]'); if (ct) { CS().tab = ct.dataset.ctab; savePrefs(false); R.calc(); return; }
   const mc = e.target.closest('[data-mcrop]'); if (mc) { S.prefs.mcrop = mc.dataset.mcrop; if (mc.dataset.munit) S.prefs.marketUnits[S.prefs.mcrop] = mc.dataset.munit; $('#mkt').innerHTML=''; savePrefs(false); }
