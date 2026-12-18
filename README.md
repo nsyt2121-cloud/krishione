@@ -25,6 +25,14 @@ An unverified or incomplete spray record puts the affected harvest plan on hold.
 
 Every AI-understood record is confirmed by the farmer before it is saved. The built-in dialect parser handles common notes offline, and unrecognized notes wait in a queue. Without sign-in, records are stored on the current device. Rain alerts refresh in the app while it is open.
 
+## My Farm (plots)
+
+Each plot has a name, location, area (acres, cents or hectares), crop, variety, number of plants, planting date and an optional expected harvest date. A record belongs to a plot when its field name is the plot's name or one of its earlier names, so renaming a plot never rewrites records. When the farmer does not name a plot, the app fills it in only when there is one clear answer (a single plot, or a single plot with that crop); otherwise the voice preview asks which plot. Plots are saved with the farmer's settings and sync with the account.
+
+## Tests
+
+`npm test` runs the automated tests in `tests/`. They load the real `index.html` in jsdom and check records, money, stock, calculators, plots and the pages. Speech recognition, sign-in and the live AI are not covered by these tests.
+
 ## Files
 
 - `index.html` – the whole app (UI, dialect parser, ledger, decision engine).
@@ -32,6 +40,7 @@ Every AI-understood record is confirmed by the farmer before it is saved. The bu
 - `api/ask.js` – Vercel serverless function that calls the AI model (Gemini free tier by default, Claude optional). Keys stay on the server.
 - `login.js`, `firestore.rules`, `firebase-config.json` – sign-in (phone OTP or Google), the per-farmer database and the farmer community.
 - `sw.js`, `manifest.webmanifest`, `icon.svg` – installable app that opens offline.
+- `tests/` – automated tests (`npm test`).
 
 ## Deploy on Vercel
 
