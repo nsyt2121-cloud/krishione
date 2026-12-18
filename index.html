@@ -1971,11 +1971,11 @@ const sJson = async (prompt, opts={}) => {
     catch (e) { const retry = e instanceof SyntaxError || ['api','failed','server'].includes(e?.code); if (!retry || i >= 2 || !online()) throw e; await new Promise(r=>setTimeout(r, 2000*(i+1))); }
   }
 };
-const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, moneyIn: F.inn, moneyOut: F.out,
+const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, moneyIn: F.inn, moneyOut: F.out, moneyStillToReceive: F.due, unpaidSales: F.dueN,
   stock: Object.values(F.stock).map(s=>({item:s.name, qty:+s.qty.toFixed(2), unit:s.unit})),
   fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p&&p.crop?{field:n.startsWith('@')?null:n, crop:p.crop.k, plants:num(p.f.sow?.qty), planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.sprays?.at(-1)?.date||null, harvestHold:!!p.blocked, suggestedHarvest:p.inForecast?iso(p.when):null}:{field:n};}),
   markets: S.prefs.markets, forecast: fc().slice(0,7),
-  recent: F.es.slice(0,30).map(e=>({date:e.date,type:e.type,crop:e.crop,field:e.field,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,category:e.category}))});
+  recent: F.es.slice(0,30).map(e=>({date:e.date,type:e.type,crop:e.crop,field:e.field,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,category:e.category,...(e.unpaid?{moneyNotReceived:true}:{})}))});
 const GLOSS = `Kerala dialects from Thiruvananthapuram to Kasaragod, Manglish (Malayalam in English letters), English, and speech-recognition mistakes are all normal; read them generously. Same thing, different places: tapioca = kappa/kolli/maracheeni/poola/cheeni/kuchikizhangu; banana = vazha/kaaya/ethakka/nendran/kula (bunch); arecanut = adakka/kavungu/pakku; coconut = thenga/nalikeram (count in nos); pepper = kurumulaku; urad = uzhunnu; long bean = payar/achinga; okra = vendakka; bitter gourd = pavakka/kaipakka. kitti/കിട്ടി (got) with a crop amount and no money = harvested from the farm ("2 കിലോ ഏത്തപ്പഴം കിട്ടി" = harvested 2 kg banana); with money it is income. Banana also = ഏത്തപ്പഴം/ethapazham/ethakka/nendran/poovan/robusta. Verbs: bought = vaangi/vangichu/medichu; sold = vittu, koduthu (to a trader or society); harvested = koythu (paddy), pizhuthu/eduthu (tapioca, ginger, yam), vetti (banana bunch; rubber tapping), ittu/paricchu (coconut, vegetables); sprayed = thalichu/marunnadichu/adichu; planted = nattu/vithachu/njaru nattu/vechu; applied fertiliser = valam ittu; wages = kooli/pani/panikkar/thozhilurappu; sack = chaakku; yesterday = innale; day before yesterday = minnanu/miniyannu/minjanu. Fields: kandam/vayal/padam (paddy field), parambu/thottam (garden); "onnam kandam" = Field 1, "randam kandam" = Field 2, "vadakke parambu" = North plot (also South/East/West plot).`;
 const understand = async (text, extra='') => {
   const F = facts();
@@ -1983,7 +1983,7 @@ const understand = async (text, extra='') => {
 ${GLOSS}
 The farmer said:
 """${text}"""${extra?`\n${extra}`:''}
-Today is ${iso(today())} (${today().toLocaleDateString('en-IN',{weekday:'long'})}). Known fields: ${JSON.stringify(Object.keys(F.fields))}. Crop keys: ${CROPS.map(c=>c.k).join(', ')}.
+Today is ${iso(today())} (${today().toLocaleDateString('en-IN',{weekday:'long'})}). Known fields: ${JSON.stringify(Object.keys(F.fields).filter(n=>!n.startsWith('@')))}. Crop keys: ${CROPS.map(c=>c.k).join(', ')}.
 Farm data: ${summary(F)}
 
 Reply with JSON only:
@@ -2003,6 +2003,7 @@ For a question, leave records empty and answer in 1-3 short sentences from the f
   const src = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type));
   recs.forEach((r,i) => {
     r.id = uidGen(); r.at = Date.now();
+    if (r.field && r.field.startsWith('@')) r.field = null;
     if (r.type==='sow' && ['bunch','bag','litre','quintal'].includes(r.unit)) r.unit = null; // "10 vazha" means ten plants
     if (r.type==='sale' && (src[i]?.unpaid===true || src[i]?.unpaid==='true')) { r.unpaid = true; if (!num(r.amount)) r.amount = null; }
   });
@@ -2520,10 +2521,10 @@ const loadSample = async e => {
     E(90,'purchase',{item:'Urea',item_ml:'യൂറിയ',qty:6,unit:'bag',amount:1620,category:'fertiliser'}), E(90,'use',{item:'Urea',item_ml:'യൂറിയ',qty:3,unit:'bag',field:'Field 1'}),
     E(70,'purchase',{item:'Potash',item_ml:'പൊട്ടാഷ്',qty:4,unit:'bag',amount:3600,category:'fertiliser',said:'4 ചാക്ക് പൊട്ടാഷ് 3600 രൂപയ്ക്ക് വാങ്ങി'}), E(70,'use',{item:'Potash',item_ml:'പൊട്ടാഷ്',qty:3,unit:'bag',field:'Field 2'}),
     E(55,'expense',{item:'Machine hire',item_ml:'ട്രാക്ടർ',amount:3000,category:'machinery'}),
-    E(40,'purchase',{item:'Pesticide',item_ml:'മരുന്ന്',qty:1.5,unit:'litre',amount:1650,category:'spray'}),
-    E(34,'spray',{field:'Field 1',item:'Pesticide',item_ml:'മരുന്ന്',qty:.5,unit:'litre'}),
+    E(40,'purchase',{item:'Neem oil',item_ml:'വേപ്പെണ്ണ',qty:1.5,unit:'litre',amount:1650,category:'spray'}),
+    E(34,'spray',{field:'Field 1',crop:'paddy',item:'Neem oil',item_ml:'വേപ്പെണ്ണ',qty:.5,unit:'litre'}),
     E(25,'expense',{item:'Labour',item_ml:'പണിക്കൂലി',amount:3200,category:'labour'}),
-    E(6,'spray',{field:'Field 2',item:'Pesticide',item_ml:'മരുന്ന്',qty:.5,unit:'litre',said:'രണ്ടാം കണ്ടത്തിൽ മരുന്നടിച്ചു'}),
+    E(6,'spray',{field:'Field 2',crop:'paddy',item:'Neem oil',item_ml:'വേപ്പെണ്ണ',qty:.5,unit:'litre',said:'രണ്ടാം കണ്ടത്തിൽ വേപ്പെണ്ണ അടിച്ചു'}),
     E(4,'harvest',{field:'Field 1',crop:'paddy',item:'Paddy',item_ml:'നെല്ല്',qty:18,unit:'quintal',said:'ഒന്നാം കണ്ടം കൊയ്തു, 18 ക്വിന്റൽ'}), E(4,'expense',{item:'Machine hire',item_ml:'കൊയ്ത്ത് യന്ത്രം',amount:2700,category:'machinery'}),
     E(2,'sale',{crop:'paddy',item:'Paddy',item_ml:'നെല്ല്',qty:8,unit:'quintal',amount:22400,market:'Thrissur',said:'8 ക്വിന്റൽ നെല്ല് തൃശ്ശൂരിൽ വിറ്റു, 22400 കിട്ടി'}), E(2,'expense',{item:'Transport',item_ml:'വണ്ടിക്കൂലി',amount:900,category:'transport'})
   ]);

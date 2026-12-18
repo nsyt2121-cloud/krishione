@@ -149,3 +149,24 @@ test('marking an unpaid sale as received moves it into cash received', async () 
   assert.equal(F.inn, 1500);
   assert.equal(F.due, 0);
 });
+
+test('market explains when no Kerala market reported paddy, and when the service failed', () => {
+  const { T, doc } = app({});
+  T.S.prefs.mcrop = 'paddy';
+  T.S.prefs.offCheck = { paddy: { at: Date.now(), ok: true, n: 0 } };
+  T.R.market(T.facts());
+  const txt = doc.querySelector('[data-pg="market"]').textContent;
+  assert.match(txt, /No Kerala market reported/);
+  assert.match(txt, /Supplyco/);
+  T.S.prefs.offCheck = { paddy: { at: Date.now(), ok: false, n: 0 } };
+  T.R.market(T.facts());
+  assert.match(doc.querySelector('[data-pg="market"]').textContent, /did not answer/);
+});
+
+test('the AI never sees an internal crop-cycle key as a field name', () => {
+  const { T } = app({ entries: [sow()] });
+  T.S.entries.length; // loaded
+  const s = T.summary(T.facts());
+  assert.doesNotMatch(s, /@banana/);
+  assert.match(s, /"plants":100/);
+});
