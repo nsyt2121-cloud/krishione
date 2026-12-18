@@ -221,7 +221,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rail .grow2{flex:1}
 .sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:8px 12px;line-height:1.4}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
-.sync.ok i{background:var(--green)}.sync.load i{background:var(--gold);animation:blink 1s infinite}
+.sync.ok i{background:var(--green)}.sync.bad i{background:var(--red,#b3261e)}.sync .linkbtn{background:none;border:0;padding:4px 2px;font:inherit;font-weight:600;color:var(--green);text-decoration:underline;cursor:pointer;min-height:32px}.sync.load i{background:var(--gold);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.3}}
 .topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:18px clamp(18px,4vw,48px) 0}
 .topbar .logo{display:none;margin-right:auto}
@@ -557,6 +557,8 @@ button,a,input,select,textarea{touch-action:manipulation}
 .vbad svg{width:16px;height:16px;flex:none;margin-top:2px}
 .cwarn{display:flex;gap:8px;align-items:flex-start;grid-column:1/-1;background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--red);font-weight:500}
 .cwarn svg{width:18px;height:18px;flex:none;margin-top:2px}
+.ctag.rec{margin-left:8px;color:var(--gold);border-color:currentColor}
+.cfrom{grid-column:1/-1;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;font-size:15px}.cfrom ul{margin:6px 0 10px 18px;padding:0;display:grid;gap:4px}
 .ctag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:14px}
 .chat{display:flex;flex-direction:column;gap:14px}
 .compose textarea{width:100%;min-height:96px;resize:vertical;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;color:var(--ink)}
@@ -1156,6 +1158,20 @@ const W = {
   off_fail:['The official price service did not answer. Try again, or enter a price you know in the market table.','ഔദ്യോഗിക വില ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ അറിയാവുന്ന വില ചന്ത പട്ടികയിൽ ചേർക്കുക.'],
   off_last:['Last reported','അവസാനം രേഖപ്പെടുത്തിയത്'],
   p_calc:['Work out the right amount before you buy or spray.','വാങ്ങുന്നതിനും തളിക്കുന്നതിനും മുൻപ് ശരിയായ അളവ് കണക്കാക്കുക.'],
+  c_yield:['Harvest estimate','വിളവ് കണക്ക്'], c_trans:['Transport','വണ്ടിക്കൂലി'], c_cost:['Cost per plant / kg','ചെലവ് (ചെടിക്ക് / കിലോയ്ക്ക്)'],
+  c_yhow:['Work it out','എങ്ങനെ കണക്കാക്കണം'], c_yplant:['per plant','ഒരു ചെടിക്ക്'], c_yarea:['per acre','ഒരു ഏക്കറിന്'],
+  c_yper:['Your expected yield per plant (kg)','ഒരു ചെടിയിൽ നിന്ന് പ്രതീക്ഷിക്കുന്ന വിളവ് (കിലോ)'], c_yacre:['Your expected yield per acre (kg)','ഒരു ഏക്കറിൽ നിന്ന് പ്രതീക്ഷിക്കുന്ന വിളവ് (കിലോ)'],
+  c_ytotal:['Expected harvest','പ്രതീക്ഷിക്കുന്ന വിളവ്'], c_yieldnote:['Only multiplies the yield you type. Real yield depends on variety, weather and care.','നിങ്ങൾ നൽകുന്ന വിളവിനെ ഗുണിക്കുന്നു മാത്രം. യഥാർത്ഥ വിളവ് ഇനം, കാലാവസ്ഥ, പരിചരണം എന്നിവയെ ആശ്രയിക്കും.'],
+  c_tqty:['Produce to send','അയക്കേണ്ട ഉൽപ്പന്നം'], c_tcap:['One vehicle carries','ഒരു വണ്ടിയിൽ കൊള്ളുന്നത്'], c_trate:['Charge per trip (₹)','ഒരു ട്രിപ്പിന് കൂലി (₹)'], c_tload:['Loading charge per kg (₹, optional)','കയറ്റുകൂലി കിലോയ്ക്ക് (₹, വേണമെങ്കിൽ)'],
+  c_trips:['Trips needed','വേണ്ട ട്രിപ്പുകൾ'], c_tcost:['Transport cost','വണ്ടിക്കൂലി ആകെ'], c_tperq:['Per quintal','ഒരു ക്വിന്റലിന്'], c_transnote:['Uses only the charges you type.','നിങ്ങൾ നൽകുന്ന കൂലി മാത്രം ഉപയോഗിക്കുന്നു.'],
+  c_ccrop:['Crop (to use your records)','വിള (രേഖകൾ ഉപയോഗിക്കാൻ)'], c_cspend:['Money spent (₹)','ചെലവായ തുക (₹)'], c_ckg:['Harvest (kg)','വിളവ് (കിലോ)'], c_cprice:['Selling price per kg (₹, optional)','കിലോയ്ക്ക് വില്പന വില (₹, വേണമെങ്കിൽ)'],
+  c_fromrec:['From your records for {c}:','{c} — നിങ്ങളുടെ രേഖകളിൽ നിന്ന്:'], c_recspend:['₹{n} spent on this crop.','ഈ വിളയ്ക്ക് ₹{n} ചെലവായി.'], c_recfarm:['₹{n} more was spent with no crop named; it is not included.','വിള പറയാതെ ₹{n} കൂടി ചെലവായി; അത് ഉൾപ്പെടുത്തിയിട്ടില്ല.'],
+  c_reckg:['{n} kg harvested.','{n} കിലോ വിളവെടുത്തു.'], c_reckg0:['Harvest quantity not recorded.','വിളവിന്റെ അളവ് രേഖപ്പെടുത്തിയിട്ടില്ല.'], c_recother:['Some harvests are in bunches or nuts and are not counted in kg.','ചില വിളവുകൾ കുല/എണ്ണത്തിലാണ്; കിലോയിൽ കൂട്ടിയിട്ടില്ല.'],
+  c_recplants:['{n} plants recorded.','{n} ചെടികൾ രേഖപ്പെടുത്തി.'], c_recplants0:['Number of plants not recorded.','ചെടികളുടെ എണ്ണം രേഖപ്പെടുത്തിയിട്ടില്ല.'], c_userec:['Use these numbers','ഈ കണക്കുകൾ ഉപയോഗിക്കുക'],
+  c_perplantc:['Cost per plant','ഒരു ചെടിക്ക് ചെലവ്'], c_perkgc:['Cost per kg','ഒരു കിലോയ്ക്ക് ചെലവ്'], c_margin:['Left after cost','ചെലവ് കഴിഞ്ഞ് ബാക്കി'], c_loss:['Loss','നഷ്ടം'],
+  c_costnote:['Spending ÷ plants or ÷ kg. Only as complete as your records.','ചെലവ് ÷ ചെടികൾ അല്ലെങ്കിൽ ÷ കിലോ. രേഖകൾ എത്ര പൂർണമാണോ അത്ര മാത്രം ശരി.'],
+  v_bad:['That is not a number. Use digits and a dot, for example 2.5.','ഇത് സംഖ്യയല്ല. അക്കങ്ങളും കുത്തും ഉപയോഗിക്കുക, ഉദാ: 2.5.'], v_rec:['Recommended values, KAU / common practice','ശുപാർശ ചെയ്ത അളവ്, KAU / പതിവ് രീതി'],
+  u_kg:['kg','കിലോ'], u_quintal:['quintal','ക്വിന്റൽ'], u_tonne:['tonne','ടൺ'],
   c_fert:['Fertilizer','വളം'], c_spray:['Spray mix','മരുന്ന് കലക്കൽ'], c_plants:['Plant count','ചെടികളുടെ എണ്ണം'], c_seed:['Seed','വിത്ത്'], c_land:['Land units','സ്ഥല അളവ്'],
   c_area:['Land area','സ്ഥലം'], c_preset:['Crop','വിള'], c_own:['Type my own','സ്വയം നൽകുക'], c_basis:['Dose given per','അളവ് ഏതിന്'],
   c_perplant:['plant / palm','ചെടി / തെങ്ങ്'], c_plantsn:['Number of plants','ചെടികളുടെ എണ്ണം'],
@@ -1165,7 +1181,7 @@ const W = {
   c_fertnote:['Crop values are general KAU Package of Practices doses. Your soil test or Krishi Bhavan advice comes first. Give organic manure and lime as advised.','വിള തിരഞ്ഞെടുക്കുമ്പോൾ വരുന്നത് KAU പാക്കേജ് ഓഫ് പ്രാക്ടീസസിലെ പൊതുവായ അളവാണ്. മണ്ണ് പരിശോധനയോ കൃഷിഭവൻ നിർദേശമോ ഉണ്ടെങ്കിൽ അതാണ് ആദ്യം. ജൈവവളവും കുമ്മായവും നിർദേശം പോലെ നൽകുക.'],
   c_extran:['The phosphorus fertilizer already gives more nitrogen than needed, so no urea.','ഫോസ്ഫറസ് വളത്തിൽ നിന്ന് തന്നെ ആവശ്യത്തിലധികം നൈട്രജൻ കിട്ടും, യൂറിയ വേണ്ട.'],
   c_mode:['Label dose','ലേബലിലെ അളവ്'], c_perl:['per litre of water','ഒരു ലിറ്റർ വെള്ളത്തിന്'], c_peracre:['per acre','ഒരു ഏക്കറിന്'],
-  c_dose:['Dose','അളവ്'], c_tank:['Sprayer tank (litres)','സ്പ്രേയർ ടാങ്ക് (ലിറ്റർ)'], c_water:['Water per acre (litres)','ഒരു ഏക്കറിന് വെള്ളം (ലിറ്റർ)'],
+  c_dose:['Dose written on the product label','ഉൽപ്പന്നത്തിന്റെ ലേബലിൽ എഴുതിയ അളവ്'], c_tank:['Sprayer tank (litres)','സ്പ്രേയർ ടാങ്ക് (ലിറ്റർ)'], c_water:['Water per acre (litres)','ഒരു ഏക്കറിന് വെള്ളം (ലിറ്റർ)'],
   c_pertank:['In one tank','ഒരു ടാങ്കിൽ'], c_tanks:['Tanks needed','വേണ്ട ടാങ്ക്'], c_total:['Total to buy','ആകെ വാങ്ങേണ്ടത്'], c_totw:['Total water','ആകെ വെള്ളം'],
   c_spraynote:['Always follow the label: wear gloves and a mask, and keep the waiting time before harvest.','ലേബൽ നിർദേശം പാലിക്കുക: കയ്യുറയും മാസ്കും ധരിക്കുക, വിളവെടുപ്പിന് മുൻപുള്ള കാത്തിരിപ്പ് സമയം പാലിക്കുക.'],
   c_row:['Row to row','വരി തമ്മിൽ'], c_gap:['Plant to plant','ചെടി തമ്മിൽ'], c_sunit:['Spacing in','അകലം'],
@@ -1199,7 +1215,11 @@ const W = {
   plant_go:['Check','നോക്കൂ'], plant_ai:['Ask the AI for more detail','AI-യോട് വിശദമായി ചോദിക്കൂ'],
   queued:['No internet. Your note is kept safely and will be understood when the internet is back.','ഇന്റർനെറ്റ് ഇല്ല. കുറിപ്പ് സൂക്ഷിച്ചിട്ടുണ്ട്; ഇന്റർനെറ്റ് വരുമ്പോൾ മനസ്സിലാക്കും.'],
   q_title:['Notes waiting for internet','ഇന്റർനെറ്റിനായി കാത്തിരിക്കുന്ന കുറിപ്പുകൾ'], q_text:['These were said without internet. Check each one when you are online.','ഇന്റർനെറ്റ് ഇല്ലാത്തപ്പോൾ പറഞ്ഞവ. ഓൺലൈൻ ആകുമ്പോൾ ഓരോന്നും നോക്കുക.'], check:['Check','നോക്കുക'],
-  offline:['Offline · notes are kept','ഓഫ്‌ലൈൻ · കുറിപ്പുകൾ സൂക്ഷിക്കും'], pendingSync:['waiting to upload','അപ്‌ലോഡ് കാത്തിരിക്കുന്നു'],
+  offline:['Offline · notes are kept','ഓഫ്‌ലൈൻ · കുറിപ്പുകൾ സൂക്ഷിക്കും'], saved_local:['Saved on this phone','ഈ ഫോണിൽ സേവ് ചെയ്തു'], saved_up:['Saved · uploading to your account','സേവ് ചെയ്തു · അക്കൗണ്ടിലേക്ക് അയക്കുന്നു'], saved_off:['Saved on this phone · will upload when online','ഈ ഫോണിൽ സേവ് ചെയ്തു · ഇന്റർനെറ്റ് വരുമ്പോൾ അപ്‌ലോഡ് ചെയ്യും'],
+  up_wait:['{n} waiting to upload','{n} എണ്ണം അപ്‌ലോഡ് കാത്തിരിക്കുന്നു'], up_fail:['{n} could not upload. Kept on this phone.','{n} എണ്ണം അപ്‌ലോഡ് ആയില്ല. ഈ ഫോണിൽ സൂക്ഷിച്ചിട്ടുണ്ട്.'],
+  up_slow:['Account is slow to answer. Records are kept on this phone.','അക്കൗണ്ട് മറുപടി വൈകുന്നു. രേഖകൾ ഈ ഫോണിൽ സൂക്ഷിച്ചിട്ടുണ്ട്.'], up_err:['Cannot reach your account. Records are kept on this phone.','അക്കൗണ്ടിൽ എത്താനായില്ല. രേഖകൾ ഈ ഫോണിൽ സൂക്ഷിച്ചിട്ടുണ്ട്.'],
+  retry:['Try again','വീണ്ടും ശ്രമിക്കുക'], failSync:['could not upload','അപ്‌ലോഡ് ആയില്ല'],
+  pendingSync:['waiting to upload','അപ്‌ലോഡ് കാത്തിരിക്കുന്നു'],
   searching:['Searching','തിരയുന്നു'], nonet:['Web search is not available here. Type the numbers yourself.','ഇവിടെ തിരയൽ ലഭ്യമല്ല. സ്വയം ചേർക്കുക.'], noprice:['No prices found. Please type them in.','വില കണ്ടെത്തിയില്ല. സ്വയം ചേർക്കുക.'],
   low:['Running low','തീരാറായി'], ok:['In stock','ഉണ്ട്'], none:['Nothing yet','ഇതുവരെ ഒന്നുമില്ല'],
   ty_expense:['Paid','ചെലവ്'], ty_sale:['Sold','വിറ്റു'], ty_harvest:['Harvested','വിളവെടുത്തു'], ty_purchase:['Bought','വാങ്ങി'], ty_use:['Applied','ഇട്ടു / ഉപയോഗിച്ചു'], ty_sow:['Planted','നട്ടു / വിതച്ചു'], ty_spray:['Sprayed','മരുന്നടിച്ചു'], ty_income:['Other income','മറ്റു വരവ്'], ty_note:['Note','കുറിപ്പ്'],
@@ -1475,24 +1495,45 @@ const prefPath = () => `data/users/${uid}/settings/main`;
 const allEntries = () => { const have = new Set(S.entries.map(e=>e.id)); return S.entries.concat(S.out.filter(e=>!have.has(e.id))); };
 const clean = o => JSON.parse(JSON.stringify(o));
 
-let flushing = false;
-const flushOut = async () => {
-  if (mode !== 'cloud' || flushing || !S.out.length) return;
-  flushing = true;
-  for (const r of [...S.out]) { const {id, ...data} = r; try { await db.doc(entryPath(id)).set(clean(data)); S.out = S.out.filter(x=>x.id!==id); lsSet('k1out', S.out); } catch(e) { break; } }
-  flushing = false; render(); netUI();
+// upload: every waiting record is sent at once (the database keeps its own queue while offline).
+// A record leaves S.out only when the server has it. A refused record is kept and marked failed.
+const FAIL_CODES = ['permission-denied', 'invalid-argument', 'unauthenticated', 'failed-precondition', 'resource-exhausted', 'out-of-range'];
+S.fail = lsGet('k1fail', {});
+const inflight = new Set();
+let retryT = 0, retryN = 0;
+const upState = () => {
+  if (mode !== 'cloud') return {st:'local', wait:0, fail:0};
+  const fail = S.out.filter(e => S.fail[e.id]).length, wait = S.out.length - fail;
+  return {st: syncState==='err' ? 'err' : syncState==='load' || syncState==='slow' ? syncState : fail ? 'fail' : wait || S.prefsWait ? 'wait' : 'ok', wait, fail};
+};
+const flushOut = async (force=false) => {
+  if (mode !== 'cloud' || !S.out.length) return;
+  if (force) { S.fail = {}; lsSet('k1fail', S.fail); retryN = 0; }
+  for (const r of [...S.out]) {
+    if (inflight.has(r.id) || S.fail[r.id]) continue;
+    inflight.add(r.id); const {id, ...data} = r;
+    Promise.resolve().then(() => db.doc(entryPath(id)).set(clean(data))).then(() => {
+      S.out = S.out.filter(x=>x.id!==id); lsSet('k1out', S.out); delete S.fail[id]; lsSet('k1fail', S.fail); retryN = 0;
+    }, err => {
+      const code = String(err?.code||'').replace(/^firestore\//,'');
+      if (FAIL_CODES.includes(code)) { S.fail[id] = code; lsSet('k1fail', S.fail); }
+      else { clearTimeout(retryT); retryT = setTimeout(flushOut, Math.min(300000, 15000 * 2**retryN++)); }
+      console.warn('upload', code || err);
+    }).finally(() => { inflight.delete(id); setSync(syncState); render(); });
+  }
+  setSync(syncState); render();
 };
 const addEntries = async list => {
   const have = new Set(allEntries().map(e=>e.id));
   list = list.filter(e => !e.id || !have.has(e.id)); if (!list.length) return [];
   const rows = list.map(e => { const {offline, ...r} = e; return {...r, en: r.en || sentenceEn(r), said_en: r.said_en || '', id: r.id || uidGen(), at: r.at || Date.now()}; });
-  if (mode === 'cloud') { S.out.push(...rows); lsSet('k1out', S.out); render(); await flushOut(); }
+  if (mode === 'cloud') { S.out.push(...rows); lsSet('k1out', S.out); render(); flushOut(); }
   else { S.entries.push(...rows); lsSet('k1e', S.entries); render(); }
   return rows;
 };
 const removeEntry = async id => {
   const e = allEntries().find(x=>x.id===id); if (!e) return;
-  if (S.out.some(x=>x.id===id)) { S.out = S.out.filter(x=>x.id!==id); lsSet('k1out', S.out); render(); }
+  if (S.out.some(x=>x.id===id)) { S.out = S.out.filter(x=>x.id!==id); lsSet('k1out', S.out); delete S.fail[id]; lsSet('k1fail', S.fail); render(); if (inflight.has(id) && mode==='cloud') db.doc(entryPath(id)).delete().catch(()=>{}); }
   else if (mode === 'cloud') { try { await db.doc(entryPath(id)).delete(); } catch(err){ toast(t('aifail')); return; } }
   else { S.entries = S.entries.filter(x=>x.id!==id); lsSet('k1e', S.entries); render(); }
   toast(t('deleted'), t('undo'), () => addEntries([e]));
@@ -1502,15 +1543,20 @@ const flushPrefs = async () => {
   if (mode !== 'cloud' || !prefsReady) return;
   if (pWriting) { pAgain = true; return; }
   pWriting = true;
-  try { await db.doc(prefPath()).set(clean(S.prefs)); } catch(e) {}
-  pWriting = false;
+  S.prefsWait = true; setSync(syncState);
+  try { await db.doc(prefPath()).set(clean(S.prefs)); S.prefsWait = false; S.prefsFail = false; }
+  catch(e) { S.prefsFail = true; console.warn('settings upload', e?.code||e); clearTimeout(pTimer); pTimer = setTimeout(flushPrefs, 30000); }
+  pWriting = false; setSync(syncState);
   if (pAgain) { pAgain = false; flushPrefs(); }
 };
 const savePrefs = (rerender=true) => { lsSet('k1p', S.prefs); clearTimeout(pTimer); pTimer = setTimeout(flushPrefs, 500); if (rerender) render(); };
 const setSync = s => {
   syncState = s; const el = $('#sync'); if (!el) return;
-  el.className = 'sync ' + (s==='ok'?'ok':s==='load'?'load':'');
-  el.querySelector('span').textContent = s==='load' ? t('loading')+'…' : (mode==='cloud'? t('cloud') : t('local'));
+  const u = upState(), st = S.prefsFail && u.st==='ok' ? 'fail' : u.st;
+  el.className = 'sync ' + ({ok:'ok', load:'load', wait:'load', slow:'bad', err:'bad', fail:'bad'}[st] || '');
+  el.querySelector('span').textContent = st==='load' ? t('loading')+'…' : st==='local' ? t('local') : st==='ok' ? t('cloud')
+    : st==='wait' ? t('up_wait').replace('{n}', u.wait || 1) : st==='fail' ? t('up_fail').replace('{n}', u.fail || 1) : st==='slow' ? t('up_slow') : t('up_err');
+  let b = el.querySelector('button'); if (st==='fail' || st==='err') { if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'syncRetry'; b.className = 'linkbtn'; el.append(b); } b.textContent = t('retry'); } else b?.remove();
 
 };
 const cloudInit = async () => {
@@ -1993,6 +2039,13 @@ const calcPlants = ({row=0, gap=0, sunit='m', area=0, areaUnit='acre'}) => {
 };
 const calcSeed = ({count=0, hill=1, germ=100, w1000=0}) => { const seeds = germ>0 ? Math.ceil(count*hill*100/germ) : 0; return {seeds, kg: w1000>0 ? seeds*w1000/1e6 : null}; };
 const calcLand = (v, u) => Object.fromEntries(Object.keys(AREA_M2).map(k=>[k, v*AREA_M2[u]/AREA_M2[k]]));
+const calcYield = ({how='plant', plants=0, perPlant=0, area=0, areaUnit='acre', perAcre=0}) =>
+  how==='plant' ? {kg: plants*perPlant} : {kg: area*AREA_M2[areaUnit]/AREA_M2.acre*perAcre};
+const calcTrans = ({qty=0, qunit='kg', cap=0, capunit='kg', rate=0, load=0}) => {
+  const M = {kg:1, quintal:100, tonne:1000}, kg = qty*(M[qunit]||1), capKg = cap*(M[capunit]||1), trips = capKg>0 ? Math.ceil(kg/capKg - 1e-9) : 0, cost = trips*rate + kg*load;
+  return {kg, trips, cost, perKg: kg>0 ? cost/kg : null, perQ: kg>0 ? cost/kg*100 : null};
+};
+const calcCost = ({spend=0, plants=0, kg=0, price=0}) => ({perPlant: plants>0 ? spend/plants : null, perKg: kg>0 ? spend/kg : null, margin: kg>0 && price>0 ? price - spend/kg : null});
 /* /CALC-MATH */
 const FERT_PRESETS = [
   {k:'rice', en:'Rice (medium duration)', ml:'നെല്ല് (മധ്യകാല ഇനം)', n:90, p:45, k2:45, basis:'ha'},
@@ -2004,17 +2057,17 @@ const SPACE_PRESETS = [
   {k:'arecanut', en:'Arecanut', ml:'കമുക്', row:2.7, gap:2.7, sunit:'m'},
   {k:'banana', en:'Banana (Nendran)', ml:'നേന്ത്രവാഴ', row:2, gap:2, sunit:'m'},
   {k:'tapioca', en:'Tapioca', ml:'കപ്പ', row:90, gap:90, sunit:'cm'}];
-const CALC_TABS = ['fert','spray','plants','seed','land'];
+const CALC_TABS = ['fert','spray','plants','seed','yield','trans','cost','land'];
 const calcDefaults = () => ({tab:'fert', area:1, areaUnit:'acre', fpreset:'', n:'', p:'', k:'', basis:'acre', plants:'', psrc:'factamfos',
-  smode:'perL', dose:'', tank:16, water:200, spreset:'', row:'', gap:'', sunit:'m', hill:1, germ:90, w1000:'', lv:1, lu:'acre'});
+  smode:'perL', dose:'', dunit:'ml', tank:16, water:200, yhow:'plant', yplants:'', yper:'', yacre:'', tqty:'', tqunit:'quintal', tcap:'', tcapunit:'quintal', trate:'', tload:'', ccrop:'', cspend:'', cplants:'', ckg:'', cprice:'', spreset:'', row:'', gap:'', sunit:'m', hill:1, germ:90, w1000:'', lv:1, lu:'acre'});
 const CS = () => (S.prefs.calc = {...calcDefaults(), ...(S.prefs.calc||{})});
 const fmt = (v, d=1) => v==null || !isFinite(v) ? '—' : (+v.toFixed(d)).toLocaleString(ML()?'en-IN':'en-IN');
 const kgTxt = kg => kg>=1 ? `${fmt(kg,1)} ${t('c_unitk')}` : `${fmt(kg*1000,0)} ${t('c_unitg')}`;
 const bagTxt = (kg, size) => { if (!(kg>0)) return ''; const b = Math.floor(kg/size+1e-9), r = kg-b*size; return b ? `${b} × ${size} kg ${t('c_bags')}${r>=0.5?' + '+fmt(r,1)+' kg':''}` : ''; };
 const opt = (v, cur, label) => `<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(label)}</option>`;
 const unitSel = (id, cur, keys) => `<select data-c="${id}">${keys.map(k=>opt(k,cur,t('u_'+k))).join('')}</select>`;
-const fld = (id, label, val, extra='') => `<label>${esc(label)}<input data-c="${id}" type="number" min="0" max="10000000" step="any" inputmode="decimal" value="${esc(val??'')}" ${extra}></label>`;
-const areaFld = c => `<label>${esc(t('c_area'))}<span class="pair"><input data-c="area" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.area??'')}">${unitSel('areaUnit', c.areaUnit, ['cent','acre','ha'])}</span></label>`;
+const fld = (id, label, val, extra='') => `<label>${esc(label)}<input data-c="${id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(val??'')}" ${extra}></label>`;
+const areaFld = c => `<label>${esc(t('c_area'))}<span class="pair"><input data-c="area" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(c.area??'')}">${unitSel('areaUnit', c.areaUnit, ['cent','acre','ha'])}</span></label>`;
 const outBox = (label, value, sub='') => `<div><span>${esc(label)}</span><b>${esc(value)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
 const calcForm = c => {
   const L = x => ML()?x.ml:x.en;
@@ -2030,7 +2083,7 @@ const calcForm = c => {
   }
   if (c.tab==='spray') return `<div class="cform">
       <label>${esc(t('c_mode'))}<select data-c="smode">${opt('perL',c.smode,t('c_perl'))}${opt('perAcre',c.smode,t('c_peracre'))}</select></label>
-      ${fld('dose', t('c_dose')+' (ml / g)', c.dose)}${fld('tank', t('c_tank'), c.tank)}${fld('water', t('c_water'), c.water)}${areaFld(c)}
+      <label>${esc(t('c_dose'))}<span class="pair"><input data-c="dose" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(c.dose??'')}">${unitSel('dunit', c.dunit, ['ml','g'])}</span></label>${fld('tank', t('c_tank'), c.tank)}${fld('water', t('c_water'), c.water)}${areaFld(c)}
     </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_spraynote'))}</p>`;
   if (c.tab==='plants' || c.tab==='seed') return `<div class="cform">
       <label>${esc(t('c_preset'))}<select data-c="spreset">${opt('',c.spreset,t('c_own'))}${SPACE_PRESETS.map(p=>opt(p.k,c.spreset,L(p))).join('')}</select></label>
@@ -2038,21 +2091,51 @@ const calcForm = c => {
       <label>${esc(t('c_sunit'))}${unitSel('sunit', c.sunit, ['cm','m','ft'])}</label>
       ${c.tab==='seed' ? fld('hill', t('c_hill'), c.hill)+fld('germ', t('c_germ'), c.germ)+fld('w1000', t('c_w1000'), c.w1000) : ''}
     </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t(c.tab==='seed'?'c_seednote':'c_spacingnote'))}</p>`;
+  if (c.tab==='yield') return `<div class="cform">
+      <label>${esc(t('c_yhow'))}<select data-c="yhow">${opt('plant',c.yhow,t('c_yplant'))}${opt('area',c.yhow,t('c_yarea'))}</select></label>
+      ${c.yhow==='plant' ? fld('yplants', t('c_plantsn'), c.yplants)+fld('yper', t('c_yper'), c.yper) : areaFld(c)+fld('yacre', t('c_yacre'), c.yacre)}
+    </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_yieldnote'))}</p>`;
+  if (c.tab==='trans') return `<div class="cform">
+      <label>${esc(t('c_tqty'))}<span class="pair"><input data-c="tqty" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(c.tqty??'')}">${unitSel('tqunit', c.tqunit, ['kg','quintal','tonne'])}</span></label>
+      <label>${esc(t('c_tcap'))}<span class="pair"><input data-c="tcap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(c.tcap??'')}">${unitSel('tcapunit', c.tcapunit, ['kg','quintal','tonne'])}</span></label>
+      ${fld('trate', t('c_trate'), c.trate)}${fld('tload', t('c_tload'), c.tload)}
+    </div><div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_transnote'))}</p>`;
+  if (c.tab==='cost') { const rc = c.ccrop ? recCost(c.ccrop) : null;
+    const used = [...new Set(facts().es.map(e => (cropOf(e.crop) || (['sow','harvest','sale'].includes(e.type) ? cropOf(e.item) : null))?.k).filter(Boolean))];
+    return `<div class="cform">
+      <label>${esc(t('c_ccrop'))}<select data-c="ccrop">${opt('',c.ccrop,t('c_own'))}${CROPS.filter(x=>used.includes(x.k)).map(x=>opt(x.k,c.ccrop,L(x))).join('')}</select></label>
+      ${fld('cspend', t('c_cspend'), c.cspend)}${fld('cplants', t('c_plantsn'), c.cplants)}${fld('ckg', t('c_ckg'), c.ckg)}${fld('cprice', t('c_cprice'), c.cprice)}
+    </div>${rc ? `<div class="cfrom"><p>${esc(t('c_fromrec').replace('{c}', L(cropOf(c.ccrop))))}</p><ul>
+        <li>${esc(t('c_recspend').replace('{n}', fmt(rc.spend,0)))}${rc.farm ? ' '+esc(t('c_recfarm').replace('{n}', fmt(rc.farm,0))) : ''}</li>
+        <li>${esc(rc.kg>0 ? t('c_reckg').replace('{n}', fmt(rc.kg,1)) : t('c_reckg0'))}${rc.other ? ' '+esc(t('c_recother')) : ''}</li>
+        <li>${esc(rc.plants>0 ? t('c_recplants').replace('{n}', fmt(rc.plants,0)) : t('c_recplants0'))}</li></ul>
+      <button class="btn ghost sm" type="button" id="useRec">${esc(t('c_userec'))}</button></div>` : ''}
+    <div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_costnote'))}</p>`; }
   return `<div class="cform">${fld('lv', t('c_value'), c.lv)}<label>${esc(t('c_from'))}${unitSel('lu', c.lu, Object.keys(AREA_M2))}</label></div>
     <div class="cout" id="calcOut"></div><p class="cnote">${esc(t('c_landnote'))}</p>`;
 };
 // which boxes each calculator needs, and which of them must be more than zero
+const recCost = k => {
+  const F = facts(), g = groupMoney(F, 'crop'), spend = g.find(x=>x.k===k)?.out || 0, farm = g.find(x=>x.k==='~farm')?.out || 0;
+  const isCrop = e => (cropOf(e.crop) || cropOf(e.item))?.k === k, M = {kg:1, quintal:100};
+  let kg = 0, other = false; for (const e of F.es.filter(e => e.type==='harvest' && isCrop(e))) { const q = num(e.qty); if (q==null) continue; if (M[e.unit]) kg += q*M[e.unit]; else other = true; }
+  const plants = plots().filter(p => p.crop===k).reduce((a,p) => a + (num(p.plants)||0), 0) || F.es.filter(e => e.type==='sow' && isCrop(e) && e.unit!=='kg').reduce((a,e) => a + (num(e.qty)||0), 0);
+  return {spend, farm, kg, other, plants};
+};
 const CALC_NEED = {
   fert: c => c.basis==='plant' ? {need:['plants'], pos:['plants'], any:['n','p','k']} : {need:['area'], pos:['area'], any:['n','p','k']},
   spray: () => ({need:['dose','tank','water','area'], pos:['tank','water','area']}),
   plants: () => ({need:['area','row','gap'], pos:['area','row','gap']}),
   seed: () => ({need:['area','row','gap','hill','germ'], pos:['area','row','gap','hill','germ']}),
   land: () => ({need:['lv'], pos:[]}),
+  yield: c => c.yhow==='plant' ? {need:['yplants','yper'], pos:['yplants','yper']} : {need:['area','yacre'], pos:['area','yacre']},
+  trans: () => ({need:['tqty','tcap','trate'], pos:['tqty','tcap']}),
+  cost: () => ({need:['cspend'], pos:[], any:['cplants','ckg']}),
 };
 const calcCheck = c => {
   const R = CALC_NEED[c.tab](c), raw = k => c[k]==null ? '' : String(c[k]).trim();
   const all = [...R.need, ...(R.any||[])];
-  for (const k of all) { const v = raw(k); if (v!=='' && (!isFinite(+v))) return 'v_empty'; if (v!=='' && +v<0) return 'v_neg'; if (v!=='' && +v>1e7) return 'v_big'; }
+  for (const k of all) { if (c._bad?.[k]) return 'v_bad'; const v = raw(k); if (v.startsWith('-') && /^-\d*\.?\d+$/.test(v)) return 'v_neg'; if (v!=='' && (!/^\d*\.?\d*$/.test(v) || v==='.')) return 'v_bad'; if (v!=='' && +v<0) return 'v_neg'; if (v!=='' && +v>1e7) return 'v_big'; }
   if (R.need.some(k=>raw(k)==='') || (R.any && R.any.every(k=>raw(k)===''))) return 'v_empty';
   if (R.pos.some(k=>+raw(k)===0)) return 'v_zero';
   if (c.tab==='seed' && +raw('germ')>100) return 'v_germ';
@@ -2072,7 +2155,8 @@ const calcOut = c => {
   }
   if (c.tab==='spray') {
     const r = calcSpray({mode:c.smode, dose:v('dose'), tank:v('tank'), water:v('water'), area:v('area'), areaUnit:c.areaUnit});
-    return outBox(t('c_pertank'), `${fmt(r.perTank,1)} ml / g`) + outBox(t('c_tanks'), fmt(Math.ceil(r.tanks-1e-9),0), `${fmt(r.tanks,1)}`) + outBox(t('c_total'), `${fmt(r.total,0)} ml / g`) + outBox(t('c_totw'), `${fmt(r.totW,0)} ${t('u_l')}`);
+    const du = t('u_'+(c.dunit||'ml'));
+    return outBox(t('c_pertank'), `${fmt(r.perTank,1)} ${du}`) + outBox(t('c_tanks'), fmt(Math.ceil(r.tanks-1e-9),0), `${fmt(r.tanks,1)}`) + outBox(t('c_total'), `${fmt(r.total,0)} ${du}`) + outBox(t('c_totw'), `${fmt(r.totW,0)} ${t('u_l')}`);
   }
   if (c.tab==='plants' || c.tab==='seed') {
     const r = calcPlants({row:v('row'), gap:v('gap'), sunit:c.sunit, area:v('area'), areaUnit:c.areaUnit});
@@ -2080,16 +2164,23 @@ const calcOut = c => {
     const sd = calcSeed({count:r.count, hill:v('hill'), germ:v('germ'), w1000:v('w1000')});
     return outBox(t('c_plantsfit'), fmt(r.count,0)) + outBox(t('c_seeds'), fmt(sd.seeds,0)) + (sd.kg!=null ? outBox(t('c_seedkg'), kgTxt(sd.kg)) : '');
   }
+  if (c.tab==='yield') { const r = calcYield({how:c.yhow, plants:v('yplants'), perPlant:v('yper'), area:v('area'), areaUnit:c.areaUnit, perAcre:v('yacre')});
+    return outBox(t('c_ytotal'), kgTxt(r.kg), r.kg>=100 ? fmt(r.kg/100,2)+' '+t('u_quintal') : ''); }
+  if (c.tab==='trans') { const r = calcTrans({qty:v('tqty'), qunit:c.tqunit, cap:v('tcap'), capunit:c.tcapunit, rate:v('trate'), load:v('tload')});
+    return outBox(t('c_trips'), fmt(r.trips,0)) + outBox(t('c_tcost'), '₹'+fmt(r.cost,0)) + outBox(t('c_tperq'), r.perQ==null ? '—' : '₹'+fmt(r.perQ,1), r.perKg==null ? '' : '₹'+fmt(r.perKg,2)+' / kg'); }
+  if (c.tab==='cost') { const r = calcCost({spend:v('cspend'), plants:v('cplants'), kg:v('ckg'), price:v('cprice')});
+    return (r.perPlant!=null ? outBox(t('c_perplantc'), '₹'+fmt(r.perPlant,1)) : '') + (r.perKg!=null ? outBox(t('c_perkgc'), '₹'+fmt(r.perKg,2)) : '')
+      + (r.margin!=null ? outBox(t(r.margin>=0 ? 'c_margin' : 'c_loss'), '₹'+fmt(Math.abs(r.margin),2)+' / kg') : ''); }
   const r = calcLand(v('lv'), c.lu);
   return Object.keys(AREA_M2).filter(k=>k!==c.lu).map(k=>outBox(t('u_'+k), fmt(r[k], r[k]<10?3:1))).join('');
 };
 R.calc = () => {
-  const c = CS(), key = c.tab+'|'+S.prefs.lang+'|'+c.basis+'|'+c.fpreset+'|'+c.spreset;
+  const c = CS(), key = c.tab+'|'+S.prefs.lang+'|'+c.basis+'|'+c.fpreset+'|'+c.spreset+'|'+c.yhow+'|'+c.ccrop+'|'+(c._rk||0);
   $('#calcTabs').innerHTML = CALC_TABS.map(k=>`<button type="button" role="tab" aria-selected="${c.tab===k}" class="${c.tab===k?'on':''}" data-ctab="${k}">${esc(t('c_'+k))}</button>`).join('');
   const box = $('#calcBox');
   if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = calcForm(c); }
   $('#calcOut').innerHTML = calcOut(c);
-  if (!$('#calcBox .ctag')) $('#calcOut').insertAdjacentHTML('afterend', `<span class="ctag">${esc(t('v_math'))}</span>`);
+  if (!$('#calcBox .ctag')) $('#calcOut').insertAdjacentHTML('afterend', `<span class="ctag">${esc(t('v_math'))}</span>${(c.tab==='fert' && c.fpreset) || ((c.tab==='plants'||c.tab==='seed') && c.spreset) ? `<span class="ctag rec">${esc(t('v_rec'))}</span>` : ''}`);
 };
 
 /* AI chat */
@@ -2316,13 +2407,15 @@ const render = () => { if (route==='home' || !R[route]) return; const F = facts(
 
 /* ================= network state + waiting notes ================= */
 const online = () => navigator.onLine !== false;
+const savedWhere = () => mode!=='cloud' ? 'saved_local' : online() ? 'saved_up' : 'saved_off';
 const netUI = () => { const n = $('#net'); if (!n) return; n.hidden = online(); n.textContent = t('offline'); };
 const renderQueue = () => {
   $('#queueCard').hidden = !S.queue.length;
   $('#queue').innerHTML = S.queue.map((q,i)=>`<div class="row"><span class="ic">${I.clock}</span><div class="t"><b>“${esc(q.text)}”</b><span>${esc(fd(q.date))}</span></div><button class="btn soft sm" data-qcheck="${i}" ${online()&&sample?'':'disabled'}>${esc(t('check'))}</button><button class="x" data-qdel="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`).join('');
 };
 const enqueue = text => { S.queue.push({text, date: iso(today()), at: Date.now()}); lsSet('k1q', S.queue); renderQueue(); };
-addEventListener('online', () => { netUI(); renderQueue(); flushOut(); });
+addEventListener('online', () => { netUI(); renderQueue(); retryN = 0; flushOut(); if (S.prefsFail) flushPrefs(); });
+document.addEventListener('click', e => { if (e.target.closest('#syncRetry')) { setSync(syncState==='err'?'load':syncState); flushOut(true); flushPrefs(); } });
 addEventListener('offline', () => { netUI(); renderQueue(); });
 
 /* ================= AI (Claude), dictation, speech ================= */
@@ -2414,7 +2507,7 @@ const savePending = async () => {
   if (bad) { drawPending(); const m = t('vr_'+bad[0]); toast(m); if (fromVoice) speak(m); return; }
   const recs = pending.records; pending = null; const n = recs.length;
   await addEntries(recs); showResult(''); setMic(micState);
-  toast(`${t('saved')} · ${n}`); burst($('#send')); micFlash('mic_saved', 5000); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
+  toast(`${t(savedWhere())} · ${n}`); burst($('#send')); micFlash('mic_saved', 5000); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
 };
 const runUnderstand = async (text, extra='') => {
   if (!extra) { const ak = adviceQuery(text); if (ak) { pending = null; await showAdvice(ak, $('#result')); return; } }
@@ -2545,7 +2638,7 @@ $('#m_save').addEventListener('click', async ev=>{
   try {
     if (editingEntry) await updateEntry(e);
     else await addEntries([e]);
-    $('#manual').hidden = true; toast(t('saved')); burst(b);
+    $('#manual').hidden = true; toast(t(savedWhere())); burst(b);
   } catch(e) { toast(errMsg(e)); }
   finally { b.disabled = false; }
 });
@@ -3055,12 +3148,12 @@ const drawFilters = F => {
 };
 const drawDiary = F => {
   const rf = RF(), list = filterRecords(F.es, rf), m = sumMoney(list), on = !!(rf.q||rf.type||rf.plot||rf.month);
-  const outIds = new Set(S.out.map(e=>e.id));
+  const outIds = new Set(S.out.filter(e=>!S.fail[e.id]).map(e=>e.id)), failIds = new Set(S.out.filter(e=>S.fail[e.id]).map(e=>e.id));
   $('#rsum').innerHTML = F.es.length ? `<span>${on ? `${list.length} / ${F.es.length}` : F.es.length} ${esc(t('rf_records'))}</span><span>${esc(t('in'))} ${rs(m.in)}</span><span>${esc(t('out'))} ${rs(m.out)}</span>${m.due?`<span>${esc(t('receivable'))} ${rs(m.due)}</span>`:''}${on?`<button class="btn ghost sm" id="rfClear">${esc(t('rf_clear'))}</button>`:''}` : '';
   $('#rexport').hidden = !list.length;
   $('#diary').innerHTML = list.length ? list.map(e=>{
     const amt=num(e.amount), inc=e.type==='sale'||e.type==='income';
-    const sub = [fd(e.date), e.unpaid && num(e.received) > 0 ? unpaidText(e) : '', e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · ');
+    const sub = [fd(e.date), e.unpaid && num(e.received) > 0 ? unpaidText(e) : '', e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', failIds.has(e.id) ? t('failSync') : mode==='cloud' && outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · ');
     const warn = validateRecord(e).map(k=>`<span class="vbad">${I.warn}${esc(t('vr_'+k))}</span>`).join('');
     return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})) + warn, sub, '', `<div class="ract">${amt?`<span class="r ${inc&&!e.unpaid?'in':''}">${e.unpaid?'':inc?'+':'−'}${rs(amt)}</span>`:''}`+(e.unpaid?`<button class="btn soft sm" data-paid="${esc(e.id)}">${esc(t('markpaid'))}</button>`:'')+`<button class="btn soft sm" data-edit="${esc(e.id)}">${esc(t('edit'))}</button><button class="x" data-del="${esc(e.id)}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`);
   }).join('') : `<div class="empty">${esc(t(F.es.length ? 'rf_none' : 'none'))}</div>`;
@@ -3162,6 +3255,7 @@ document.addEventListener('click', e => {
   const edit = e.target.closest('[data-edit]');
   if (edit) { const entry = allEntries().find(r=>r.id===edit.dataset.edit); if (entry) { location.hash='farm'; setTimeout(()=>openManual(entry,true), 50); } return; }
   const dm = e.target.closest('[data-delmk]'); if (dm) { S.prefs.markets.splice(+dm.dataset.delmk,1); $('#mkt').innerHTML=''; return savePrefs(); }
+  if (e.target.closest('#useRec')) { const c = CS(), r = recCost(c.ccrop); Object.assign(c, {cspend: r.spend ? String(Math.round(r.spend)) : '', ckg: r.kg ? String(+r.kg.toFixed(1)) : '', cplants: r.plants ? String(r.plants) : '', _bad:{}, _rk:(c._rk||0)+1}); savePrefs(false); R.calc(); return; }
   const ct = e.target.closest('[data-ctab]'); if (ct) { CS().tab = ct.dataset.ctab; savePrefs(false); R.calc(); return; }
   const mc = e.target.closest('[data-mcrop]'); if (mc) { S.prefs.mcrop = mc.dataset.mcrop; if (mc.dataset.munit) S.prefs.marketUnits[S.prefs.mcrop] = mc.dataset.munit; $('#mkt').innerHTML=''; savePrefs(false); }
   const lg = e.target.closest('[data-lang]'); if (lg) { S.prefs.lang = lg.dataset.lang; savePrefs(false); applyLang(); $('#mkt').innerHTML=''; if (pending) drawPending(); render(); }
@@ -3170,7 +3264,7 @@ $('#addMkt').addEventListener('click', ()=>{ S.prefs.markets.push({n:'',truck:nu
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.mk != null) { const m = S.prefs.markets[+el.dataset.mk]; if (el.dataset.k==='n') m.n = el.value; else if (el.dataset.k==='p') { const c = cropOf(S.prefs.mcrop), k = quoteKey(c,marketUnit(facts(),c)); m.prices[k] = num(el.value); (m.src ||= {})[k] = {t:'manual', d: iso(today())}; } else if (el.dataset.k==='comm') m.comm = num(el.value); else if (el.dataset.k==='other') m.other = num(el.value); else m.truck = num(el.value); savePrefs(); }
-  else if (el.dataset.c != null && el.tagName==='INPUT') { CS()[el.dataset.c] = el.value; savePrefs(false); R.calc(); }
+  else if (el.dataset.c != null && el.tagName==='INPUT') { const c = CS(); c[el.dataset.c] = el.value; c._bad = {...(c._bad||{}), [el.dataset.c]: !!el.validity?.badInput}; savePrefs(false); R.calc(); }
   else if (el.id==='sellq') { const c = cropOf(S.prefs.mcrop); S.prefs.sellQty[quoteKey(c,marketUnit(facts(),c))] = num(el.value); savePrefs(); }
   else if (el.id==='place') { S.prefs.place = el.value; savePrefs(false); }
   else if (el.id==='s_acres') { S.prefs.acres = num(el.value); savePrefs(false); }

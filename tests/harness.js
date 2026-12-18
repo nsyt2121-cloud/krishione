@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const EXPOSE = ['S', 'facts', 'plan', 'sentence', 'sentenceEn', 'sentenceMl', 'localParse', 'validateRecord', 'cropOf', 'inputOf',
-  'calcFert', 'calcSpray', 'calcPlants', 'calcSeed', 'calcLand', 'calcCheck', 'money', 'lowStock', 'fieldName', 'W', 't', 'iso', 'today',
-  'addEntries', 'updateEntry', 'removeEntry', 'render', 'R', 'stockUnitLabel', 'priceStatus', 'sJson', 'summary', 'SAMPLE', 'plots', 'plotByName', 'autoPlot', 'plotCheck', 'plotAcres', 'areaText', 'stageOf', 'drawPending', 'plotChips', 'closeWord', 'INPUTS', 'filterRecords', 'CM', 'drawFeed', 'farmFacts', 'chatPrompt', 'markets', 'quoteSrc', 'netWhy', 'applyOfficial', 'rememberPrices', 'wxAlerts', 'wxOld', 'rainBand', 'alertText', 'plan', 'recordsCSV', 'cropOn', 'csvCell', 'drawFilters', 'sumMoney', 'groupMoney', 'stockShort', 'plotFromSpeech', 'confirmAsk', 'needsPlot', 'drawDiary', 'setPending', 'unpaidText'];
+  'calcFert', 'calcSpray', 'calcPlants', 'calcSeed', 'calcLand', 'calcCheck', 'calcYield', 'calcTrans', 'calcCost', 'recCost', 'money', 'lowStock', 'fieldName', 'W', 't', 'iso', 'today',
+  'addEntries', 'updateEntry', 'removeEntry', 'render', 'R', 'stockUnitLabel', 'priceStatus', 'sJson', 'summary', 'SAMPLE', 'plots', 'plotByName', 'autoPlot', 'plotCheck', 'plotAcres', 'areaText', 'stageOf', 'drawPending', 'plotChips', 'closeWord', 'INPUTS', 'filterRecords', 'upState', 'flushOut', 'savedWhere', 'CM', 'drawFeed', 'farmFacts', 'chatPrompt', 'markets', 'quoteSrc', 'netWhy', 'applyOfficial', 'rememberPrices', 'wxAlerts', 'wxOld', 'rainBand', 'alertText', 'plan', 'recordsCSV', 'cropOn', 'csvCell', 'drawFilters', 'sumMoney', 'groupMoney', 'stockShort', 'plotFromSpeech', 'confirmAsk', 'needsPlot', 'drawDiary', 'setPending', 'unpaidText'];
 
-export function load({ lang = 'en', entries = [], prefs = {}, now } = {}) {
+export function load({ lang = 'en', entries = [], prefs = {}, now, claude } = {}) {
   // drop external scripts (shim, login) and the network; keep the app script
   let html = HTML.replace(/<script[^>]*src=[^>]*><\/script>/g, '');
   // the app runs inside one block { ... }: add the hook just before the block closes
@@ -35,6 +35,7 @@ export function load({ lang = 'en', entries = [], prefs = {}, now } = {}) {
       w.fetch = async () => { throw new Error('no network in tests'); };
       w.navigator.serviceWorker = undefined;
       w.scrollTo = () => {};
+      if (claude) w.claude = claude;
       if (now) { const N = new Date(now).getTime(); const D = w.Date; w.Date = class extends D { constructor(...a) { super(...(a.length ? a : [N])); } static now() { return N; } }; }
     },
   });
