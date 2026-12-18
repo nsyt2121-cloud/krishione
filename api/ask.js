@@ -143,7 +143,13 @@ export default async function handler(req, res) {
 
   try {
     let out;
-    if (process.env.GEMINI_API_KEY) out = await askGemini(prompt, webSearch);
+    if (process.env.GEMINI_API_KEY) {
+      out = await askGemini(prompt, webSearch);
+      if (webSearch && out.status === 429) { // free key: Google Search quota is tiny or none
+        out = await askGemini(prompt + "\n\nNote: live web search is not available right now. Answer from general knowledge and the facts given. Do not invent current prices: use null for any price you do not know.", false);
+        if (out.status === 200) out.body.searched = false;
+      }
+    }
     else if (process.env.ANTHROPIC_API_KEY) out = await askClaude(prompt, webSearch);
     else return json(res, 503, { error: "no_key" });
     return json(res, out.status, out.body);

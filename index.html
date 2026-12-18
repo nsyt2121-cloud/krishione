@@ -869,6 +869,7 @@ const W = {
   readaloud:['Read aloud','ഉറക്കെ വായിക്കുക'], answer:['Answer','മറുപടി'],
   aifail:['Could not understand that. Say it again a little differently, or fill the form.','മനസ്സിലായില്ല. കുറച്ചു മാറ്റി വീണ്ടും പറയുക, അല്ലെങ്കിൽ ഫോം വഴി ചേർക്കുക.'],
   busy:['The free AI is busy right now. Your notes still save; try this search again in a minute.','സൗജന്യ AI ഇപ്പോൾ തിരക്കിലാണ്. കുറിപ്പുകൾ സാധാരണ പോലെ സേവ് ചെയ്യാം; ഈ തിരയൽ ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും നോക്കൂ.'],
+  nolive:['Live price search is not available on the free AI key. Type today\'s prices in the table.','സൗജന്യ AI-യിൽ ഇപ്പോൾ ഓൺലൈൻ വില തിരയൽ ലഭ്യമല്ല. ഇന്നത്തെ വില പട്ടികയിൽ ടൈപ്പ് ചെയ്യുക.'], nolive_note:['Answered without a live web search (free AI limit), from the forecast and season facts above.','ഓൺലൈൻ തിരയൽ ഇല്ലാതെ (സൗജന്യ AI പരിധി), മുകളിലെ കാലാവസ്ഥയും കൃഷിക്കാലവും നോക്കി പറഞ്ഞത്.'],
   place_ph:['Type a place: Kollam, Thrissur…','സ്ഥലം ടൈപ്പ് ചെയ്യൂ: കൊല്ലം, തൃശ്ശൂർ…'], noplace:['Place not found. Try the town or district name.','സ്ഥലം കണ്ടില്ല. പട്ടണത്തിന്റെയോ ജില്ലയുടെയോ പേര് നോക്കൂ.'],
   wxfree:['Forecast from Open-Meteo (free, updated hourly)','Open-Meteo-ൽ നിന്നുള്ള പ്രവചനം (സൗജന്യം, മണിക്കൂർ തോറും പുതുക്കുന്നു)'],
   plant_h:['Is now a good time to plant?','ഇപ്പോൾ നടാൻ പറ്റിയ സമയമാണോ?'], plant_p:['Checks the season, the next 16 days of weather at your place, and market prices.','കൃഷിക്കാലം, നിങ്ങളുടെ സ്ഥലത്തെ അടുത്ത 16 ദിവസത്തെ കാലാവസ്ഥ, ചന്ത വില എന്നിവ നോക്കി പറയും.'],
@@ -1461,7 +1462,7 @@ For a question, leave records empty and answer in 1-3 short sentences from the f
     ask: {ml:String(v?.ask_ml||'').slice(0,160), en:String(v?.ask_en||'').slice(0,160), oml:arr(v?.options_ml), oen:arr(v?.options_en)},
     answer_en:String(v?.answer_en||''), answer_ml:String(v?.answer_ml||'')};
 };
-const errMsg = e => e?.code==='rate_limited' ? t('busy') : t('aifail');
+const errMsg = e => e?.code==='rate_limited' ? t('busy') : e?.code==='nolive' ? t('nolive') : t('aifail');
 
 /* ---------- speak → confirm → save ---------- */
 let pending = null;   // {text, records, offline, ask}
@@ -1763,7 +1764,7 @@ Facts already worked out: ${A.reasons.map(r=>r[1]).join(' | ')}
 16-day forecast (date: mm rain): ${fc().map(d=>d.date.slice(5)+':'+d.mm).join(', ')}.
 Search for this season's ${c.en} price trend in Kerala and any planting advice from Kerala Agricultural University. Then give a short, practical answer: plant now or wait, why, and 2-3 things to do. Reply with JSON only: {"answer_ml":"4-6 short sentences in simple Malayalam","answer_en":"the same in English","sources":[{"title":string,"url":string}]}`, {webSearch:true});
     const ans = ML() ? (v?.answer_ml || v?.answer_en) : (v?.answer_en || v?.answer_ml);
-    out.innerHTML = `${esc(ans||t('aifail'))}${srcs(v?.sources).map(x=>` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}`;
+    out.innerHTML = `${esc(ans||t('aifail'))}${v?._searched===false?`<br><small class="mute">${esc(t('nolive_note'))}</small>`:''}${srcs(v?.sources).map(x=>` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}`;
   } catch(err) { out.textContent = errMsg(err); }
   b.disabled = false;
 });
@@ -1778,6 +1779,7 @@ $('#getPrices').addEventListener('click', async e => {
   try {
     const names = S.prefs.markets.map(m=>m.n).filter(Boolean);
     const v = await sJson(`Find the most recent farm-gate or wholesale price of ${c.en} (${c.ml}) in Kerala, India, per ${c.unit}, for these markets: ${JSON.stringify(names)}. If there is a Kerala government procurement or support price for it, give that too. If a market has no published price, use null. Reply with JSON only: {"markets":[{"name":string,"price":number|null}],"procurement":number|null,"note":"one short sentence on how current and reliable these figures are","sources":[{"title":string,"url":string}]}`, {webSearch:true});
+    if (v?._searched === false) { toast(t('nolive')); busyBtn(b, false); return; }
     let n = 0;
     (v?.markets||[]).forEach(r=>{ const m = S.prefs.markets.find(x=>lc(x.n)===lc(r?.name)); const p = num(r?.price); if (m && p && p>0 && p<1e6) { m.prices[c.k] = Math.round(p); n++; } });
     const pc = num(v?.procurement);
@@ -1797,6 +1799,7 @@ $('#getWx').addEventListener('click', async e => {
   try {
     const place = (S.prefs.place || 'Thrissur, Kerala').slice(0,80);
     const v = await sJson(`Find the daily weather forecast for ${place}, India for the 7 days starting ${iso(today())}. Reply with JSON only: {"days":[{"date":"YYYY-MM-DD","rain":chance of rain 0-100,"max":max temperature in C,"sky":"sun"|"cloud"|"rain"}],"sources":[{"title":string,"url":string}]}`, {webSearch:true});
+    if (v?._searched === false) throw {code:'nolive'};
     const days = (Array.isArray(v?.days)?v.days:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d?.date)).map(d=>({date:d.date, rain:Math.round(clamp(num(d.rain)||0,0,100)), max:num(d.max), sky:['sun','cloud','rain'].includes(d.sky)?d.sky:'cloud'})).slice(0,10);
     if (!days.length) throw {code:'empty'};
     S.prefs.forecast = {at: iso(today()), place, days, sources: srcs(v?.sources)};

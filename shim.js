@@ -35,6 +35,7 @@
     if (!m) throw { code: 'bad_json' };
     const v = JSON.parse(m[0]);
     if (v && typeof v === 'object' && !Array.isArray(v.sources) && d.sources && d.sources.length) v.sources = d.sources;
+    if (v && typeof v === 'object' && d.searched === false) { v._searched = false; v.sources = []; }
     return v;
   };
   sample.limits = async () => ({ webSearch: true });
