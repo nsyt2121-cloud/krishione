@@ -2467,12 +2467,15 @@ Rules: purchase = bought (adds stock; amount = money paid). use = applied fertil
 If one essential thing is truly ambiguous (for example "koduthu" could mean sold or given; a number could be money or quantity), still give your best records AND put one short question in ask_ml / ask_en with 2-3 short options.
 For a question, leave records empty and answer in 1-3 short sentences from the farm data, in English (answer_en) and simple Malayalam (answer_ml). If you cannot tell what was meant, use kind "unclear".`;
   const v = await sJson(prompt, {modelTier:'default'});
+  const FOREIGN_SCRIPT = /[\u0900-\u0CFF\u0D80-\u0DFF]/;
   const recs = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type)).map(r=>({date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:iso(today()), type:r.type, crop:cropOf(r.crop)?.k||null, item:r.item?String(r.item).slice(0,60):null, item_ml:r.item_ml?String(r.item_ml).slice(0,60):null, field:r.field?String(r.field).slice(0,40):null, qty:num(r.qty), unit:UNITS[r.unit]?r.unit:null, amount:num(r.amount), category:cats.includes(r.category)?r.category:null, market:r.market?String(r.market).slice(0,40):null, note:'', said:String(text).slice(0,200), said_en:String(v?.said_en||'').slice(0,240)}));
   const arr = x => (Array.isArray(x)?x:[]).slice(0,3).map(s=>String(s).slice(0,40));
   const src = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type));
   recs.forEach((r,i) => {
     r.id = uidGen(); r.at = Date.now();
     if (r.field && r.field.startsWith('@')) r.field = null;
+    // the AI sometimes writes a Malayalam word in another Indian script (Tamil, Kannada…): never keep that
+    for (const k of ['field','item_ml','market']) if (r[k] && FOREIGN_SCRIPT.test(r[k])) r[k] = k==='field' ? (plotFromSpeech(text)?.name || null) : null;
     if (r.type==='sow' && ['bunch','bag','litre','quintal'].includes(r.unit)) r.unit = null; // "10 vazha" means ten plants
     if (r.type==='sale' && (src[i]?.unpaid===true || src[i]?.unpaid==='true')) { r.unpaid = true; if (!num(r.amount)) r.amount = null; const rc = num(src[i]?.received); if (rc > 0 && (r.amount==null || rc < r.amount)) r.received = rc; }
   });

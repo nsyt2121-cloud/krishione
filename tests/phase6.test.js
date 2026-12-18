@@ -107,3 +107,14 @@ test('the calculator page draws every tab without errors, with a calculation tag
   }
   assert.deepEqual(errors, []);
 });
+
+test('a plot or item name the AI wrote in another script (Tamil) is not kept', async () => {
+  const fake = { json: async () => ({ kind: 'records', said_en: 'Paid wages', records: [{ type: 'expense', item: 'Wages', item_ml: 'கூலி', field: 'வாழத்தோட்டம்', amount: 2400, category: 'labour', date: '2026-12-17' }] }) };
+  const { T } = load({ now: '2026-12-18T10:00:00', claude: { use: async k => k === 'sample' ? fake : null } });
+  await tick(20);
+  const r = await T.understand('ഇന്നലെ 3 പണിക്കാർക്ക് 2400 രൂപ കൂലി കൊടുത്തു');
+  const rec = r.records[0];
+  assert.equal(rec.amount, 2400);
+  assert.equal(rec.field, null);
+  assert.equal(rec.item_ml, null);
+});
