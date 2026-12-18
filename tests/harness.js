@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const EXPOSE = ['S', 'facts', 'plan', 'sentence', 'sentenceEn', 'sentenceMl', 'localParse', 'validateRecord', 'cropOf', 'inputOf',
   'calcFert', 'calcSpray', 'calcPlants', 'calcSeed', 'calcLand', 'calcCheck', 'money', 'lowStock', 'fieldName', 'W', 't', 'iso', 'today',
-  'addEntries', 'removeEntry', 'render', 'R', 'stockUnitLabel', 'priceStatus', 'sJson'];
+  'addEntries', 'updateEntry', 'removeEntry', 'render', 'R', 'stockUnitLabel', 'priceStatus', 'sJson'];
 
 export function load({ lang = 'en', entries = [], prefs = {}, now } = {}) {
   // drop external scripts (shim, login) and the network; keep the app script

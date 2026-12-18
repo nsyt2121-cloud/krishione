@@ -126,3 +126,26 @@ test('saving the same record twice keeps one copy', async () => {
   await T.addEntries([r]);
   assert.equal(T.facts().es.filter(e => e.id === 'dup1').length, 1);
 });
+
+test('a sale whose money has not come is kept apart from cash received', () => {
+  const { T, doc } = app({ entries: [
+    { id: 'u1', date: '2026-12-10', type: 'sale', crop: 'tapioca', item: 'Tapioca', qty: 50, unit: 'kg', amount: 1500, unpaid: true },
+    { id: 'p1', date: '2026-12-11', type: 'sale', crop: 'coconut', item: 'Coconut', qty: 20, unit: 'nut', amount: 400 } ] });
+  const F = T.facts();
+  assert.equal(F.inn, 400);
+  assert.equal(F.due, 1500);
+  assert.match(T.sentenceEn(F.es.find(e => e.id === 'u1')), /money not received yet/);
+  T.R.money(F);
+  assert.match(doc.querySelector('#kpi').textContent, /Still to receive/);
+  T.R.records(F);
+  assert.equal(doc.querySelectorAll('#diary [data-paid]').length, 1);
+});
+
+test('marking an unpaid sale as received moves it into cash received', async () => {
+  const { T } = app({ entries: [{ id: 'u1', date: '2026-12-10', type: 'sale', crop: 'tapioca', item: 'Tapioca', qty: 50, unit: 'kg', amount: 1500, unpaid: true }] });
+  const { unpaid, ...rest } = T.facts().es[0];
+  await T.updateEntry(rest);
+  const F = T.facts();
+  assert.equal(F.inn, 1500);
+  assert.equal(F.due, 0);
+});

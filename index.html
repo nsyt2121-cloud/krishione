@@ -494,6 +494,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 .ask .opts{display:flex;flex-wrap:wrap;gap:8px}
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .ctabs{margin-top:0}
+.chk{flex-direction:row!important;align-items:center;gap:10px}.chk input{width:22px;height:22px}
 .vbad{display:flex;gap:6px;align-items:flex-start;color:var(--red);font-size:14px;margin-top:4px;line-height:1.4}
 .vbad svg{width:16px;height:16px;flex:none;margin-top:2px}
 .cwarn{display:flex;gap:8px;align-items:flex-start;grid-column:1/-1;background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--red);font-weight:500}
@@ -777,6 +778,7 @@ button,a,input,select,textarea{touch-action:manipulation}
               <label><span data-t="f_amount">Money (₹)</span><input id="m_amount" type="number" inputmode="numeric" min="0" step="any"></label>
               <label><span data-t="f_cat">Money type</span><select id="m_cat"></select></label>
               <label id="m_spray_crop_row" hidden><span data-t="crop"></span><select id="m_spray_crop"></select></label>
+              <label id="m_unpaid_row" class="chk" hidden><input type="checkbox" id="m_unpaid"><span data-t="m_unpaid"></span></label>
               <label id="m_interval_row" hidden><span data-t="labelinterval"></span><input id="m_interval" type="number" min="0" step="1" inputmode="numeric"></label>
             </div>
             <datalist id="itemList"></datalist><datalist id="fieldList"></datalist>
@@ -984,7 +986,7 @@ const W = {
   cm_now:['just now','ഇപ്പോൾ'], cm_m:['min ago','മിനിറ്റ് മുൻപ്'], cm_h:['h ago','മണിക്കൂർ മുൻപ്'], cm_d:['d ago','ദിവസം മുൻപ്'], cm_you:['You','നിങ്ങൾ'],
   cm_rules:['Be kind. Do not share phone numbers or bank details here.','മാന്യമായി പെരുമാറുക. ഫോൺ നമ്പറോ ബാങ്ക് വിവരങ്ങളോ ഇവിടെ പങ്കുവെക്കരുത്.'],
   ask_fail:['Could not get an answer just now. Please try again.','ഇപ്പോൾ ഉത്തരം കിട്ടിയില്ല. ഒന്നുകൂടി ശ്രമിക്കുക.'],
-  net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'], a_note:['Your note','നിങ്ങളുടെ കുറിപ്പ്'], a_send:['Send','അയയ്ക്കുക'], a_done:['Done','ചെയ്തു'], a_inen:['In English','ഇംഗ്ലീഷിൽ'], delete:['Delete','മായ്ക്കുക'],
+  net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'], unpaid:['money not received yet','പൈസ കിട്ടാനുണ്ട്'], receivable:['Still to receive','കിട്ടാനുള്ള പൈസ'], m_unpaid:['Money not received yet','പൈസ ഇതുവരെ കിട്ടിയില്ല'], markpaid:['Mark as received','പൈസ കിട്ടി'], a_note:['Your note','നിങ്ങളുടെ കുറിപ്പ്'], a_send:['Send','അയയ്ക്കുക'], a_done:['Done','ചെയ്തു'], a_inen:['In English','ഇംഗ്ലീഷിൽ'], delete:['Delete','മായ്ക്കുക'],
   net_note:['Money spent before harvest is not a loss. Profit or loss is known only after you sell the crop.','വിളവെടുപ്പിന് മുൻപുള്ള ചെലവ് നഷ്ടമല്ല. വിള വിറ്റ ശേഷമേ ലാഭമോ നഷ്ടമോ അറിയൂ.'],
   g_items:['items','ഇനങ്ങൾ'], g_item:['item','ഇനം'], g_ready:['ready about','പാകമാകുന്നത് ഏകദേശം'], g_stock_none:['Nothing in stock','സ്റ്റോക്കില്ല'], g_addprice:['Add a price','വില ചേർക്കുക'], g_plant:['Record a planting','നട്ടത് ചേർക്കുക'], g_checkwx:['Check weather','കാലാവസ്ഥ നോക്കുക'],
   nofield:['plot not named','സ്ഥലം പറഞ്ഞിട്ടില്ല'], cropunknown:['Crop not known. Edit the planting record and choose the crop.','വിള ഏതെന്ന് അറിയില്ല. നട്ട രേഖ തിരുത്തി വിള തിരഞ്ഞെടുക്കുക.'],
@@ -1402,11 +1404,12 @@ const validateRecord = e => {
 };
 const facts = () => {
   const es = allEntries().sort((a,b)=> a.date===b.date ? (b.at||0)-(a.at||0) : (a.date<b.date?1:-1));
-  let inn = 0, out = 0; const byCat = {}, stock = {}, months = {}, fields = {}, unassignedSprays = [];
+  let inn = 0, out = 0, due = 0, dueN = 0; const byCat = {}, stock = {}, months = {}, fields = {}, unassignedSprays = [];
   for (const e of [...es].reverse()) {
     const amt = num(e.amount) || 0, q = num(e.qty) || 0, mk = (e.date||'').slice(0,7);
     months[mk] ||= {in:0,out:0};
-    if (e.type==='sale' || e.type==='income') { inn += amt; months[mk].in += amt; }
+    if (e.type==='sale' && e.unpaid) { due += amt; dueN++; }
+    else if (e.type==='sale' || e.type==='income') { inn += amt; months[mk].in += amt; }
     else if (amt && e.type!=='note') { out += amt; months[mk].out += amt; const c = guessCat(e); byCat[c] = (byCat[c]||0) + amt; }
     if (q && ['purchase','harvest','use','sale','spray'].includes(e.type)) {
       const key = stockKey(e);
@@ -1428,7 +1431,7 @@ const facts = () => {
     } else if (e.type==='spray') unassignedSprays.push(e);
   }
   const cropStock = (k, unit) => Math.max(0, Object.values(stock).filter(s=>s.key==='crop:'+k).reduce((sum,s)=>sum+(convertQty(s.qty, s.unit, unit) ?? 0), 0));
-  return {es, inn, out, byCat, stock, months, fields, cropStock, unassignedSprays};
+  return {es, inn, out, due, dueN, byCat, stock, months, fields, cropStock, unassignedSprays};
 };
 const cropsInUse = F => { const ks = new Set(['paddy']); for (const s of Object.values(F.stock)) if (s.key.startsWith('crop:')) ks.add(s.key.slice(5)); for (const n in F.fields) { const c = cropOf(F.fields[n].sow?.crop) || cropOf(F.fields[n].sow?.item); if (c) ks.add(c.k); } return [...ks]; };
 const marketUnits = c => [...new Set([c.unit, 'kg', 'quintal', 'bunch', 'nut'])];
@@ -1525,11 +1528,11 @@ const sentence = e => {
   if (ML()) {
     const where = fld ? `${fld}: ` : '';
     const base = {purchase:`${q} ${it} വാങ്ങി`, use:`${q} ${it} ഇട്ടു`, spray:`${it||'മരുന്ന്'} അടിച്ചു`, sow:`${q} ${it} നട്ടു`, harvest:`${q} ${it} വിളവെടുത്തു`, sale:`${q} ${it} വിറ്റു${e.market?' ('+e.market+')':''}`, expense:`${it||'ചെലവ്'}`, income:`${it||'വരവ്'}`, note:it}[e.type] || it;
-    return `${where}${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}`;
+    return `${where}${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}${e.unpaid?' · '+t('unpaid'):''}`;
   }
   const where = fld ? ` in ${fld}` : '';
   const base = {purchase:`Bought ${q} ${it}`, use:`Applied ${q} ${it}${where}`, spray:`Sprayed ${it||'pesticide'}${where}`, sow:`Planted ${q} ${it}${where}`, harvest:`Harvested ${q} ${it}${where}`, sale:`Sold ${q} ${it}${e.market?' at '+e.market:''}`, expense:`Paid for ${it||'expenses'}`, income:`Got ${it||'income'}`, note:it}[e.type] || it;
-  return `${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}`;
+  return `${base.replace(/\s+/g,' ').trim()}${amt?' · '+amt:''}${e.unpaid?' · '+t('unpaid'):''}`;
 };
 const R = {};
 R.farm = F => {
@@ -1571,11 +1574,11 @@ R.records = F => {
   const st = Object.values(F.stock);
   $('#stock').innerHTML = st.length ? st.map(s=>{const crop = s.key.startsWith('crop:'); const status = s.qty<0 ? (ML()?'രേഖപ്പെടുത്തിയ ഉപയോഗം സ്റ്റോക്കിനെക്കാൾ കൂടുതലാണ്':'Recorded outflow exceeds stock in this unit') : t(lowStock(s)?'low':'ok'); return row(crop?'harvest':'market', esc(s.name), esc(status), `<span class="r">${esc(+s.qty.toFixed(2))} ${esc(uName(s.unit))}</span>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
   const outIds = new Set(S.out.map(e=>e.id));
-  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', `<button class="btn soft sm" data-edit="${esc(e.id)}">${esc(t('edit'))}</button><button class="x" data-del="${esc(e.id)}" aria-label="${esc(t('delete'))}">${I.x}</button>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
+  $('#diary').innerHTML = F.es.length ? F.es.map(e=>{const amt=num(e.amount), inc=e.type==='sale'||e.type==='income'; const sub = [fd(e.date), e.said ? '“'+e.said+'”' : '', e.sample ? t('samplenote') : '', outIds.has(e.id) ? t('pendingSync') : ''].filter(Boolean).map(esc).join(' · '); return row(tyIcon[e.type]||'rec', esc(sentence({...e, amount:null})), sub, amt?`<span class="r ${inc?'in':''}">${inc?'+':'−'}${rs(amt)}</span>`:'', (e.unpaid?`<button class="btn soft sm" data-paid="${esc(e.id)}">${esc(t('markpaid'))}</button>`:'')+`<button class="btn soft sm" data-edit="${esc(e.id)}">${esc(t('edit'))}</button><button class="x" data-del="${esc(e.id)}" aria-label="${esc(t('delete'))}">${I.x}</button>`);}).join('') : `<div class="empty">${esc(t('none'))}</div>`;
 };
 R.money = F => {
   const pr = F.inn - F.out;
-  $('#kpi').innerHTML = `<div><span>${esc(t('in'))}</span><div class="num pos">${rs(F.inn)}</div></div><div><span>${esc(t('out'))}</span><div class="num">${rs(F.out)}</div></div><div><span>${esc(t('net'))}</span><div class="num ${pr>=0?'pos':''}">${pr<0?'−':''}${rs(Math.abs(pr))}</div></div>` + (pr<0 ? `<p class="small" style="grid-column:1/-1;margin:0">${esc(t('net_note'))}</p>` : '');
+  $('#kpi').innerHTML = `<div><span>${esc(t('in'))}</span><div class="num pos">${rs(F.inn)}</div></div><div><span>${esc(t('out'))}</span><div class="num">${rs(F.out)}</div></div><div><span>${esc(t('net'))}</span><div class="num ${pr>=0?'pos':''}">${pr<0?'−':''}${rs(Math.abs(pr))}</div></div>` + (F.dueN ? `<div style="grid-column:1/-1"><span>${esc(t('receivable'))}</span><div class="num">${F.due?rs(F.due):''} <small class="mute">(${F.dueN} ${esc(t(F.dueN===1?'g_item':'g_items'))})</small></div></div>` : '') + (pr<0 ? `<p class="small" style="grid-column:1/-1;margin:0">${esc(t('net_note'))}</p>` : '');
   const ms = range(6).map(i=>{const d=new Date(today().getFullYear(), today().getMonth()-5+i, 1); return [iso(d).slice(0,7), d.toLocaleDateString(loc(),{month:'short'})];});
   const mx = Math.max(1, ...ms.map(([k])=>Math.max(F.months[k]?.in||0, F.months[k]?.out||0)));
   $('#bars').innerHTML = ms.map(([k,l],i)=>`<div><div class="col"><i class="in" style="height:${(F.months[k]?.in||0)/mx*100}%;animation-delay:${i*.06}s" title="${rs(F.months[k]?.in||0)}"></i><i class="ex" style="height:${(F.months[k]?.out||0)/mx*100}%;animation-delay:${i*.06+.03}s" title="${rs(F.months[k]?.out||0)}"></i></div><small>${esc(l)}</small></div>`).join('');
@@ -1990,13 +1993,19 @@ Reply with JSON only:
  "records":[{"date":"YYYY-MM-DD","type":"purchase|use|spray|sow|harvest|sale|expense|income|note","crop":crop key or null,"item":"standard English name","item_ml":"standard Malayalam name","field":string|null,"qty":number|null,"unit":"bag|kg|quintal|litre|bunch|nut"|null,"amount":number|null,"category":"labour|fertiliser|seed|spray|machinery|transport|other"|null,"market":string|null,"said_as":"the farmer's own word for the item"}],
  "ask_ml":"","ask_en":"","options_ml":[],"options_en":[],
  "answer_en":"","answer_ml":""}
+Money not received yet for a sale (credit, "paisa kittiyilla", "pinne tharam") = add "unpaid":true to that sale record and do not put 0 as amount. A planting count is the number of plants: unit null, not bunch.
 Rules: purchase = bought (adds stock; amount = money paid). use = applied fertiliser or seed (takes from stock). Bought and applied at once = a purchase and a use with the same qty. spray = sprayed pesticide on a field. sow = planted (crop = the crop). harvest = harvested (crop; qty with unit; 1 quintal = 100 kg). sale = sold (crop, qty, amount received, market if said). Wages or machine/vehicle hire = expense with category. income = subsidy or other money received. Reuse known field names exactly; otherwise name fields like "Field 1" or "North plot". Never invent numbers; use null when not said.
 If one essential thing is truly ambiguous (for example "koduthu" could mean sold or given; a number could be money or quantity), still give your best records AND put one short question in ask_ml / ask_en with 2-3 short options.
 For a question, leave records empty and answer in 1-3 short sentences from the farm data, in English (answer_en) and simple Malayalam (answer_ml). If you cannot tell what was meant, use kind "unclear".`;
   const v = await sJson(prompt, {modelTier:'default'});
   const recs = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type)).map(r=>({date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:iso(today()), type:r.type, crop:cropOf(r.crop)?.k||null, item:r.item?String(r.item).slice(0,60):null, item_ml:r.item_ml?String(r.item_ml).slice(0,60):null, field:r.field?String(r.field).slice(0,40):null, qty:num(r.qty), unit:UNITS[r.unit]?r.unit:null, amount:num(r.amount), category:cats.includes(r.category)?r.category:null, market:r.market?String(r.market).slice(0,40):null, note:'', said:String(text).slice(0,200), said_en:String(v?.said_en||'').slice(0,240)}));
   const arr = x => (Array.isArray(x)?x:[]).slice(0,3).map(s=>String(s).slice(0,40));
-  recs.forEach(r => { r.id = uidGen(); r.at = Date.now(); });
+  const src = (Array.isArray(v?.records)?v.records:[]).filter(r=>types.includes(r?.type));
+  recs.forEach((r,i) => {
+    r.id = uidGen(); r.at = Date.now();
+    if (r.type==='sow' && ['bunch','bag','litre','quintal'].includes(r.unit)) r.unit = null; // "10 vazha" means ten plants
+    if (r.type==='sale' && (src[i]?.unpaid===true || src[i]?.unpaid==='true')) { r.unpaid = true; if (!num(r.amount)) r.amount = null; }
+  });
   return {kind: ['question','unclear'].includes(v?.kind)?v.kind:'records', records: recs, heard: String(v?.heard_ml||'').slice(0,240), saidEn: String(v?.said_en||'').slice(0,240),
     ask: {ml:String(v?.ask_ml||'').slice(0,160), en:String(v?.ask_en||'').slice(0,160), oml:arr(v?.options_ml), oen:arr(v?.options_en)},
     answer_en:String(v?.answer_en||''), answer_ml:String(v?.answer_ml||'')};
@@ -2121,6 +2130,13 @@ $('#queue').addEventListener('click', async e=>{
 });
 
 let manualEntry = null, editingEntry = false;
+const updateEntry = async e => {
+  const {id, ...data} = e;
+  if (S.out.some(r=>r.id===id)) { S.out = S.out.map(r=>r.id===id?e:r); lsSet('k1out',S.out); await flushOut(); }
+  else if (mode==='cloud') { await db.doc(entryPath(id)).set(clean({...data,en:sentenceEn(e)})); }
+  else { S.entries = S.entries.map(r=>r.id===id?{...e,en:sentenceEn(e)}:r); lsSet('k1e',S.entries); }
+  render();
+};
 function openManual(e={}, edit=false) {
   manualEntry = e; editingEntry = edit;
   $('#manual').hidden = false;
@@ -2129,11 +2145,12 @@ function openManual(e={}, edit=false) {
   $('#m_amount').value = e.amount ?? ''; $('#m_cat').value = guessCat(e);
   $('#m_interval_row').hidden = $('#m_spray_crop_row').hidden = e.type!=='spray';
   $('#m_spray_crop').value = e.crop || ''; $('#m_interval').value = e.labelInterval ?? '';
+  $('#m_unpaid_row').hidden = (e.type||'purchase')!=='sale'; $('#m_unpaid').checked = !!e.unpaid;
   $('#manual').scrollIntoView({behavior: reduce?'auto':'smooth', block:'center'});
 }
 $('#byhand').addEventListener('click', ()=>openManual());
 $('#m_cancel').addEventListener('click', ()=>{ $('#manual').hidden = true; });
-$('#m_type').addEventListener('change', e=>{ $('#m_interval_row').hidden = $('#m_spray_crop_row').hidden = e.target.value!=='spray'; });
+$('#m_type').addEventListener('change', e=>{ $('#m_interval_row').hidden = $('#m_spray_crop_row').hidden = e.target.value!=='spray'; $('#m_unpaid_row').hidden = e.target.value!=='sale'; });
 $('#m_save').addEventListener('click', async ev=>{
   const name = $('#m_item').value.trim(), c = cropOf(name), i = inputOf(name), type = $('#m_type').value;
   const prior = manualEntry || {}, spray = type==='spray';
@@ -2141,6 +2158,7 @@ $('#m_save').addEventListener('click', async ev=>{
   const field = Object.keys(facts().fields).filter(n=>!n.startsWith('@')).find(n=>lc(n)===lc(fieldInput)) || fieldInput || null;
   const crop = spray ? $('#m_spray_crop').value || null : (c && !(type==='purchase' && i) ? c.k : null);
   const e = {...prior,date:$('#m_date').value||iso(today()), type, crop, item: name ? (spray?name:(i&&!c)?i.en:(c?c.en:name)) : null, item_ml: name ? (spray?name:(i&&!c)?i.ml:(c?c.ml:name)) : null, field, qty:num($('#m_qty').value), unit:$('#m_unit').value||null, amount:num($('#m_amount').value), category:spray?'spray':$('#m_cat').value, labelInterval:spray?num($('#m_interval').value):null, note:prior.note||'', said:prior.said||''};
+  if (type==='sale' && $('#m_unpaid').checked) e.unpaid = true; else delete e.unpaid;
   if (!e.item && !e.amount && !e.field) { $('#m_item').focus(); return; }
   const bad = validateRecord(e);
   if (bad.length) { toast(t('vr_'+bad[0])); ({sprayItem:$('#m_item'), item:$('#m_item'), sowCrop:$('#m_item'), sprayCrop:$('#m_spray_crop'), date:$('#m_date')})[bad[0]]?.focus(); return; }
@@ -2148,13 +2166,8 @@ $('#m_save').addEventListener('click', async ev=>{
   if (e.labelInterval!=null && !sprayEnd(e)) { toast(t('sprayunknown')); return; }
   const b = ev.currentTarget; b.disabled = true;
   try {
-    if (editingEntry) {
-      const {id, ...data} = e;
-      if (S.out.some(r=>r.id===id)) { S.out = S.out.map(r=>r.id===id?e:r); lsSet('k1out',S.out); await flushOut(); }
-      else if (mode==='cloud') { await db.doc(entryPath(id)).set(clean({...data,en:sentenceEn(e)})); }
-      else { S.entries = S.entries.map(r=>r.id===id?{...e,en:sentenceEn(e)}:r); lsSet('k1e',S.entries); }
-      render();
-    } else await addEntries([e]);
+    if (editingEntry) await updateEntry(e);
+    else await addEntries([e]);
     $('#manual').hidden = true; toast(t('saved')); burst(b);
   } catch(e) { toast(errMsg(e)); }
   finally { b.disabled = false; }
@@ -2448,6 +2461,8 @@ $('#getTips').addEventListener('click', async () => {
 /* events */
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) return removeEntry(d.dataset.del);
+  const paid = e.target.closest('[data-paid]');
+  if (paid) { const entry = allEntries().find(r=>r.id===paid.dataset.paid); if (entry) { const {unpaid, ...rest} = entry; if (num(rest.amount)) { updateEntry(rest).then(()=>toast(t("saved")), err=>toast(errMsg(err))); } else { location.hash='farm'; setTimeout(()=>{ openManual(rest,true); $('#m_amount').focus(); }, 50); } } return; }
   const edit = e.target.closest('[data-edit]');
   if (edit) { const entry = allEntries().find(r=>r.id===edit.dataset.edit); if (entry) { location.hash='farm'; setTimeout(()=>openManual(entry,true), 50); } return; }
   const dm = e.target.closest('[data-delmk]'); if (dm) { S.prefs.markets.splice(+dm.dataset.delmk,1); $('#mkt').innerHTML=''; return savePrefs(); }
