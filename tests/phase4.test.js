@@ -103,3 +103,44 @@ test('a spoken plot answer is understood in Malayalam and Manglish', () => {
   assert.equal(T.plotFromSpeech('ഇന്നലെ 10 വാഴ നട്ടു പിന്നെ 3 ചാക്ക് വളം ഇട്ടു'), null);
   assert.equal(T.plotFromSpeech('തെക്കേ പറമ്പ്'), null);
 });
+
+test('money by crop uses the crop planted on the plot at that time', () => {
+  const plot = { ...north, crop: 'banana', planted: null };
+  const es = [
+    { id: 's1', date: '2026-01-10', type: 'sow', crop: 'paddy', item: 'Paddy', field: 'വടക്കേ പറമ്പ്' },
+    { id: 'w1', date: '2026-02-01', type: 'expense', item: 'Wages', amount: 1000, category: 'labour', field: 'വടക്കേ പറമ്പ്' },
+    { id: 's2', date: '2026-09-01', type: 'sow', crop: 'banana', item: 'Banana', qty: 100, field: 'വടക്കേ പറമ്പ്' },
+    { id: 'w2', date: '2026-10-01', type: 'expense', item: 'Wages', amount: 3000, category: 'labour', field: 'വടക്കേ പറമ്പ്' },
+  ];
+  const { T } = app({ entries: es, prefs: { plots: [plot] } });
+  const by = Object.fromEntries([...T.groupMoney(T.facts(), 'crop')].map(x => [x.k, x.out]));
+  assert.equal(by.paddy, 1000);
+  assert.equal(by.banana, 3000);
+});
+
+test('stock warning says why: no purchase, other unit, or not enough', () => {
+  const { T } = app({ entries: [
+    { id: 'a', date: '2026-11-03', type: 'purchase', item: 'Urea', qty: 50, unit: 'kg', amount: 1300 },
+    { id: 'b', date: '2026-11-03', type: 'purchase', item: 'Potash', qty: 1, unit: 'bag', amount: 1700 },
+  ] });
+  const why = r => [...T.stockShort([r])].map(x => x.why).join();
+  assert.equal(why({ date: '2026-12-10', type: 'use', item: 'Urea', qty: 1, unit: 'bag' }), 'unit');
+  assert.equal(why({ date: '2026-12-10', type: 'use', item: 'Factamfos', qty: 1, unit: 'bag' }), 'none');
+  assert.equal(why({ date: '2026-12-10', type: 'use', item: 'Potash', qty: 2, unit: 'bag' }), 'short');
+  assert.equal(why({ date: '2026-12-10', type: 'use', item: 'Urea', qty: 20, unit: 'kg' }), '');
+});
+
+test('CSV keeps farmer text from running as a spreadsheet formula', () => {
+  const { T } = app({});
+  assert.equal(T.csvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
+  assert.equal(T.csvCell(-5), '-5');
+});
+
+test('a filter for a plot or month that no longer exists is dropped', () => {
+  const { T, doc } = app({ entries: ES, prefs: { plots: [north] } });
+  T.S.ui.rf = { q: '', type: '', plot: 'gone', month: '1999-01' };
+  T.R.records(T.facts());
+  assert.equal(T.S.ui.rf.plot, '');
+  assert.equal(T.S.ui.rf.month, '');
+  assert.equal(doc.querySelectorAll('#diary .row').length, 5);
+});

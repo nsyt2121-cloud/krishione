@@ -1046,6 +1046,8 @@ const W = {
   net:['Balance so far','ഇതുവരെയുള്ള ബാക്കി'],
   got:['received','കിട്ടി'], tocome:['still to come','ഇനി കിട്ടാനുണ്ട്'], m_received:['Received so far (₹)','ഇതുവരെ കിട്ടിയത് (₹)'],
   vr_received:['Money received cannot be more than the sale amount.','കിട്ടിയ തുക വിറ്റ തുകയേക്കാൾ കൂടുതലാകരുത്.'],
+  sw_none:['No purchase of {item} is recorded yet, so stock cannot be checked. You can still save.','{item} വാങ്ങിയത് രേഖപ്പെടുത്തിയിട്ടില്ല, അതുകൊണ്ട് സ്റ്റോക്ക് നോക്കാനാകില്ല. സേവ് ചെയ്യാം.'],
+  sw_unit:['Your records have {item} as {other}, not in {unit}, so this cannot be taken from stock exactly. You can still save.','രേഖകളിൽ {item} {other} ആയിട്ടാണ്, {unit} ആയിട്ടല്ല. അതുകൊണ്ട് സ്റ്റോക്കിൽ നിന്ന് കൃത്യമായി കുറയ്ക്കാനാകില്ല. സേവ് ചെയ്യാം.'],
   sw_short:['Your records show only {have} in stock. You can still save; add the purchase if you bought more.','രേഖകളിൽ {have} മാത്രമേ സ്റ്റോക്കുള്ളൂ. സേവ് ചെയ്യാം; കൂടുതൽ വാങ്ങിയിരുന്നെങ്കിൽ ആ വാങ്ങലും ചേർക്കുക.'],
   rf_search:['Search records','രേഖകളിൽ തിരയുക'], rf_alltypes:['All kinds','എല്ലാ തരവും'], rf_allmonths:['All months','എല്ലാ മാസവും'], rf_month:['Month','മാസം'],
   rf_allplots:['All plots','എല്ലാ സ്ഥലവും'], rf_noplot:['No plot named','സ്ഥലം പറയാത്തവ'], rf_records:['records','രേഖകൾ'], rf_clear:['Clear filters','ഫിൽട്ടർ മാറ്റുക'],
@@ -2166,7 +2168,7 @@ Reply with JSON only:
  "records":[{"date":"YYYY-MM-DD","type":"purchase|use|spray|sow|harvest|sale|expense|income|note","crop":crop key or null,"item":"standard English name","item_ml":"standard Malayalam name","field":string|null,"qty":number|null,"unit":"bag|kg|quintal|litre|bunch|nut"|null,"amount":number|null,"category":"labour|fertiliser|seed|spray|machinery|transport|other"|null,"market":string|null,"said_as":"the farmer's own word for the item"}],
  "ask_ml":"","ask_en":"","options_ml":[],"options_en":[],
  "answer_en":"","answer_ml":""}
-Money not received yet for a sale (credit, "paisa kittiyilla", "pinne tharam") = add "unpaid":true to that sale record and do not put 0 as amount. A planting count is the number of plants: unit null, not bunch.
+Money not received yet for a sale (credit, "paisa kittiyilla", "pinne tharam") = add "unpaid":true to that sale record and do not put 0 as amount. If part of the money was received ("2000 kitti, baakki pinne"), also add "received": the money received so far, never more than amount. A planting count is the number of plants: unit null, not bunch.
 Rules: purchase = bought (adds stock; amount = money paid). use = applied fertiliser or seed (takes from stock). Bought and applied at once = a purchase and a use with the same qty. spray = sprayed pesticide on a field (item = the product name exactly as said, e.g. Mancozeb; crop = the crop sprayed; never put the crop name in item). sow = planted (crop = the crop). harvest = harvested (crop; qty with unit; 1 quintal = 100 kg). sale = sold (crop, qty, amount received, market if said). Wages or machine/vehicle hire = expense with category. income = subsidy or other money received. Reuse known field names exactly; otherwise name fields like "Field 1" or "North plot". Never invent numbers; use null when not said.
 If one essential thing is truly ambiguous (for example "koduthu" could mean sold or given; a number could be money or quantity), still give your best records AND put one short question in ask_ml / ask_en with 2-3 short options.
 For a question, leave records empty and answer in 1-3 short sentences from the farm data, in English (answer_en) and simple Malayalam (answer_ml). If you cannot tell what was meant, use kind "unclear".`;
@@ -2178,7 +2180,7 @@ For a question, leave records empty and answer in 1-3 short sentences from the f
     r.id = uidGen(); r.at = Date.now();
     if (r.field && r.field.startsWith('@')) r.field = null;
     if (r.type==='sow' && ['bunch','bag','litre','quintal'].includes(r.unit)) r.unit = null; // "10 vazha" means ten plants
-    if (r.type==='sale' && (src[i]?.unpaid===true || src[i]?.unpaid==='true')) { r.unpaid = true; if (!num(r.amount)) r.amount = null; }
+    if (r.type==='sale' && (src[i]?.unpaid===true || src[i]?.unpaid==='true')) { r.unpaid = true; if (!num(r.amount)) r.amount = null; const rc = num(src[i]?.received); if (rc > 0 && (r.amount==null || rc < r.amount)) r.received = rc; }
   });
   return {kind: ['question','unclear'].includes(v?.kind)?v.kind:'records', records: recs, heard: String(v?.heard_ml||'').slice(0,240), saidEn: String(v?.said_en||'').slice(0,240),
     ask: {ml:String(v?.ask_ml||'').slice(0,160), en:String(v?.ask_en||'').slice(0,160), oml:arr(v?.options_ml), oen:arr(v?.options_en)},
@@ -2206,7 +2208,7 @@ const drawPending = () => {
     <div>${P.records.map((e,i)=>`<div class="prec"><span class="ic">${I[tyIcon[e.type]]}</span><div class="tx"><b>${esc(sentenceMl(e))}</b><span class="en">${esc(t('savedAs'))}: ${esc(sentenceEn(e))}</span>${plotChips(e,i)}<span>${esc(fd(e.date))}${e.category&&num(e.amount)?' · '+esc(t('ca_'+e.category)):''}</span>${validateRecord(e).map(k=>`<span class="vbad">${I.warn}${esc(t('vr_'+k))}</span>`).join('')}</div><button class="x" data-pedit="${i}" aria-label="${esc(t('edit'))}">${sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="x" data-dp="${i}" aria-label="${esc(t('delete'))}">${I.x}</button></div>`).join('')}</div>
     ${askQ?`<div class="ask"><b>${esc(askQ)}</b><div class="opts">${opts.map(o=>`<button class="btn soft sm" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`:''}
     ${bad.length ? `<p class="vbad" role="alert">${I.warn}${esc(t('vr_fix'))}</p>` : ''}
-    ${short.map(x=>`<p class="vnote">${I.warn}<span>${esc(t('sw_short').replace('{have}', `${+x.have.toFixed(2)} ${uName(x.unit)} ${x.name}`))}</span></p>`).join('')}
+    ${short.map(x=>`<p class="vnote">${I.warn}<span>${esc(t('sw_'+x.why).replace('{have}', `${+x.have.toFixed(2)} ${uName(x.unit)} ${x.name}`).replace('{item}', x.name).replace('{unit}', uName(x.unit)).replace('{other}', x.other))}</span></p>`).join('')}
     <div class="acts"><button class="btn" id="okSave" ${bad.length?'disabled':''}>${I.ok}${esc(t('yessave'))}</button><button class="btn ghost" id="dropAll">${esc(t('cancel'))}</button>${tts?`<button class="btn ghost" id="sayConf" aria-label="${esc(t('readaloud'))}">${I.speak}</button>`:''}</div>
     ${dict?`<p class="hint">${esc(t('replyHint'))}</p>`:''}
   </div>`);
@@ -2812,7 +2814,7 @@ const moneyOf = e => {
 };
 const sumMoney = list => list.reduce((a,e)=>{ const m = moneyOf(e); a.in += m.in; a.out += m.out; a.due += m.due; return a; }, {in:0, out:0, due:0});
 const monthLabel = k => { const [y,m] = k.split('-').map(Number); return new Date(y, m-1, 1).toLocaleDateString(loc(), {month:'long', year:'numeric'}); };
-const csvCell = v => { const s = v==null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+const csvCell = v => { let s = v==null ? '' : String(v); if (typeof v==='string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
 const recordsCSV = list => {
   const head = ['date','type','plot','crop','item','item_ml','quantity','unit','amount_rs','money_category','money_not_received','received_rs','said','saved_as'];
   const rows = list.map(e => [e.date, e.type, plotByName(e.field)?.name || e.field || '', e.crop || '', e.item || '', e.item_ml || '', num(e.qty) ?? '', e.unit || '', num(e.amount) ?? '', num(e.amount) ? guessCat(e) : '', e.unpaid ? 'yes' : '', e.unpaid ? (num(e.received) ?? 0) : '', e.said || '', sentenceEn(e)]);
@@ -2824,13 +2826,16 @@ const drawFilters = F => {
   const months = [...new Set(F.es.map(e=>(e.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`;
   const ps = plots();
+  if (rf.month && !months.includes(rf.month)) rf.month = '';
+  if (rf.plot && rf.plot!=='none' && !ps.some(p=>p.id===rf.plot)) rf.plot = '';
+  if (rf.plot==='none' && !ps.length) rf.plot = '';
   const html = `<label class="rsearch"><span class="sr">${esc(t('rf_search'))}</span>${I.search||''}<input type="search" id="rfQ" value="${esc(rf.q)}" placeholder="${esc(t('rf_search'))}" aria-label="${esc(t('rf_search'))}"></label>
     <div class="rsel">
       <select id="rfType" aria-label="${esc(t('f_type'))}">${opt('', t('rf_alltypes'), rf.type)}${types.map(x=>opt(x, t('ty_'+x), rf.type)).join('')}</select>
       <select id="rfMonth" aria-label="${esc(t('rf_month'))}">${opt('', t('rf_allmonths'), rf.month)}${months.map(m=>opt(m, monthLabel(m), rf.month)).join('')}</select>
       ${ps.length ? `<select id="rfPlot" aria-label="${esc(t('pl_in'))}">${opt('', t('rf_allplots'), rf.plot)}${ps.map(p=>opt(p.id, p.name, rf.plot)).join('')}${opt('none', t('rf_noplot'), rf.plot)}</select>` : ''}
     </div>`;
-  if (box.dataset.sig !== JSON.stringify([ML(), months, ps.map(p=>[p.id,p.name])])) { box.innerHTML = html; box.dataset.sig = JSON.stringify([ML(), months, ps.map(p=>[p.id,p.name])]); }
+  if (box.dataset.sig !== JSON.stringify([ML(), months, ps.map(p=>[p.id,p.name]), rf.month, rf.plot])) { box.innerHTML = html; box.dataset.sig = JSON.stringify([ML(), months, ps.map(p=>[p.id,p.name]), rf.month, rf.plot]); }
 };
 const drawDiary = F => {
   const rf = RF(), list = filterRecords(F.es, rf), m = sumMoney(list), on = !!(rf.q||rf.type||rf.plot||rf.month);
@@ -2867,13 +2872,20 @@ document.addEventListener('click', e => {
 const stockShort = recs => {
   const before = facts(), after = facts(recs.filter(r => !allEntries().some(x => x.id && x.id===r.id)));
   return Object.keys(after.stock).filter(k => after.stock[k].qty < -1e-9 && (before.stock[k]?.qty ?? 0) > after.stock[k].qty + 1e-9)
-    .map(k => ({name: after.stock[k].name, unit: after.stock[k].unit, have: Math.max(0, before.stock[k]?.qty ?? 0)}));
+    .map(k => { const key = after.stock[k].key, other = Object.values(before.stock).filter(x => x.key===key && x.unit!==after.stock[k].unit && x.qty > 0);
+      return {name: after.stock[k].name, unit: after.stock[k].unit, have: Math.max(0, before.stock[k]?.qty ?? 0), why: other.length ? 'unit' : before.stock[k] ? 'short' : 'none', other: other.map(x=>`${+x.qty.toFixed(2)} ${uName(x.unit)}`).join(', ')}; });
 };
 
 /* ================= MONEY: VIEW BY MONTH, YEAR, SEASON, CROP, PLOT ================= */
 // Kerala's three paddy seasons, grouped by calendar month (an approximation: sowing dates vary by region)
 const SEASONS = [['virippu',[5,6,7,8]], ['mundakan',[9,10,11,12]], ['puncha',[1,2,3,4]]];
 const seasonOf = d => { const m = +d.slice(5,7), y = +d.slice(0,4); const s = SEASONS.find(x=>x[1].includes(m))[0]; return {k:`${y}-${s}`, label:`${t('se_'+s)} ${y}`}; };
+// the crop a plot had on a date: the latest planting on or before it, else what the farmer set on the plot
+const cropOn = (p, date, F) => {
+  const sows = F.es.filter(r => r.type==='sow' && r.date <= date && plotByName(r.field)?.id===p.id).sort((a,b)=>a.date<b.date?1:-1);
+  const c = sows.length ? (cropOf(sows[0].crop) || cropOf(sows[0].item)) : null;
+  return c ? c.k : p.crop || null;
+};
 const groupMoney = (F, by) => {
   const g = {};
   for (const e of F.es) {
@@ -2882,7 +2894,7 @@ const groupMoney = (F, by) => {
     if (by==='month') { k = e.date.slice(0,7); label = monthLabel(k); }
     else if (by==='year') { k = e.date.slice(0,4); label = k; }
     else if (by==='season') ({k, label} = seasonOf(e.date));
-    else if (by==='crop') { const p = plotByName(e.field); const c = cropOf(e.crop) || (['sow','harvest','sale'].includes(e.type) ? cropOf(e.item) : null) || (p ? cropOf(plotCrop(p, F)) : null); k = c ? c.k : '~farm'; label = c ? (ML()?c.ml:c.en) : t('by_farm'); }
+    else if (by==='crop') { const p = plotByName(e.field); const c = cropOf(e.crop) || (['sow','harvest','sale'].includes(e.type) ? cropOf(e.item) : null) || (p ? cropOf(cropOn(p, e.date, F)) : null); k = c ? c.k : '~farm'; label = c ? (ML()?c.ml:c.en) : t('by_farm'); }
     else { const p = plotByName(e.field); k = p ? p.id : e.field ? 'f:'+e.field : '~farm'; label = p ? p.name : e.field ? fieldName(e.field) : t('by_farm'); }
     const x = g[k] ||= {k, label, in:0, out:0, due:0, n:0};
     x.in += m.in; x.out += m.out; x.due += m.due; x.n++;
