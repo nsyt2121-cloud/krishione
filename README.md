@@ -29,6 +29,13 @@ Every AI-understood record is confirmed by the farmer before it is saved. The bu
 
 Each plot has a name, location, area (acres, cents or hectares), crop, variety, number of plants, planting date and an optional expected harvest date. A record belongs to a plot when its field name is the plot's name or one of its earlier names, so renaming a plot never rewrites records. When the farmer does not name a plot, the app fills it in only when there is one clear answer (a single plot, or a single plot with that crop); otherwise the voice preview asks which plot. Plots are saved with the farmer's settings and sync with the account.
 
+## Records and money
+
+- Records: search (Malayalam, Manglish or English words), filter by kind, month and plot, download the filtered list as CSV (opens in Excel or Google Sheets, Malayalam kept), or print / save as PDF.
+- Credit sales can record part-payments ("5000 രൂപയ്ക്ക് വിറ്റു, 2000 കിട്ടി"): the received part counts as money in, the rest as still to receive.
+- Money can be viewed by month, season (Virippu / Mundakan / Puncha, grouped by calendar month), year, crop and plot.
+- Using more fertiliser than the records show in stock gives a warning, not a block, since not every purchase may have been recorded.
+
 ## Tests
 
 `npm test` runs the automated tests in `tests/`. They load the real `index.html` in jsdom and check records, money, stock, calculators, plots and the pages. Speech recognition, sign-in and the live AI are not covered by these tests.

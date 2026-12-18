@@ -1341,7 +1341,7 @@ const typeAndFill = (raw, s, crop, input, qty, unit, amount, rest) => {
 /* close-word suggestions for a misheard note ("ഇതാണോ?") */
 const lev = (a, b) => { a=[...a]; b=[...b]; const m=a.length, n=b.length; if (!m) return n; if (!n) return m; let p=Array.from({length:n+1},(_,j)=>j); for (let i=1;i<=m;i++){ const c=[i]; for (let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; };
 const VOCAB = (() => { const v = new Set(); [...CROPS, ...INPUTS].forEach(c => c.syn.forEach(w => v.add(w))); Object.values(VERBS).forEach(l => l.forEach(w => v.add(w))); UNITW.forEach(([,ws]) => ws.forEach(w => v.add(w))); MONEYW.forEach(w => v.add(w)); Object.keys(NUMW).forEach(w => v.add(w)); return [...v].filter(w => w.length >= 2 && !/\s/.test(w)); })();
-const STOPW = ['ഞാൻ','ഞങ്ങൾ','ഇന്ന്','ഇന്നു','ഇന്നലെ','എന്ന്','ഉണ്ട്','ആണ്','പിന്നെ','കൂടി','എന്റെ','ഒക്കെ','ഇല്ല'];
+const STOPW = ['ഞാൻ','ഞങ്ങൾ','ഇന്ന്','ഇന്നു','ഇന്നലെ','എന്ന്','ഉണ്ട്','ആണ്','പിന്നെ','കൂടി','എന്റെ','ഒക്കെ','ഇല്ല','ബാക്കി','baakki','baki','bakki','കിട്ടി','kitti','കിട്ടിയില്ല','തരും','tharum','തരാം','tharam','പൈസ','paisa','രൂപ','രൂപയ്ക്ക്','roopa','rupees','കടം','kadam'];
 const plotWord = t => plots().some(p => [p.name, ...(p.aliases||[])].some(n => lc(n).split(/\s+/).some(w => w.length>=3 && (t===w || t.startsWith(w.slice(0, Math.max(3, w.length-2)))))));
 const closeWord = tok => { const t = lc(tok); if (t.length < 3 || STOPW.includes(t) || plotWord(t) || /^\d/.test(t) || VOCAB.includes(t) || VOCAB.some(w => w.length >= 3 && t.startsWith(lc(w)))) return null; let best = null, bd = 99; for (const w of VOCAB) { if (Math.abs(w.length - t.length) > 3) continue; const d = lev(t, lc(w)); if (d < bd) { bd = d; best = w; } } return best && bd > 0 && bd <= Math.max(1, Math.round([...t].length * 0.34)) ? best : null; };
 const suggestFor = text => {
@@ -2817,7 +2817,7 @@ const monthLabel = k => { const [y,m] = k.split('-').map(Number); return new Dat
 const csvCell = v => { let s = v==null ? '' : String(v); if (typeof v==='string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
 const recordsCSV = list => {
   const head = ['date','type','plot','crop','item','item_ml','quantity','unit','amount_rs','money_category','money_not_received','received_rs','said','saved_as'];
-  const rows = list.map(e => [e.date, e.type, plotByName(e.field)?.name || e.field || '', e.crop || '', e.item || '', e.item_ml || '', num(e.qty) ?? '', e.unit || '', num(e.amount) ?? '', num(e.amount) ? guessCat(e) : '', e.unpaid ? 'yes' : '', e.unpaid ? (num(e.received) ?? 0) : '', e.said || '', sentenceEn(e)]);
+  const rows = list.map(e => [e.date, e.type, plotByName(e.field)?.name || e.field || '', e.crop || '', e.item || '', e.item_ml || '', num(e.qty) ?? '', e.unit || '', num(e.amount) ?? '', num(e.amount) && !['sale','income'].includes(e.type) ? guessCat(e) : '', e.unpaid ? 'yes' : '', e.unpaid ? (num(e.received) ?? 0) : '', e.said || '', sentenceEn(e)]);
   return '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
 };
 const filterLabel = rf => [rf.month ? monthLabel(rf.month) : '', rf.type ? t('ty_'+rf.type) : '', rf.plot ? (rf.plot==='none' ? t('rf_noplot') : plotById(rf.plot)?.name || '') : '', rf.q ? `“${rf.q}”` : ''].filter(Boolean).join(' · ') || t('rf_all');

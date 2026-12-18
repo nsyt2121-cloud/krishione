@@ -144,3 +144,8 @@ test('a filter for a plot or month that no longer exists is dropped', () => {
   assert.equal(T.S.ui.rf.month, '');
   assert.equal(doc.querySelectorAll('#diary .row').length, 5);
 });
+
+test('"did you mean" leaves everyday money words alone', () => {
+  const { T } = app({});
+  for (const w of ['ബാക്കി', 'baakki', 'കിട്ടി', 'തരും', 'രൂപയ്ക്ക്']) assert.equal(T.closeWord(w), null, w);
+});
