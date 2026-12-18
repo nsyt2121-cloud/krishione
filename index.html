@@ -345,6 +345,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .psug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 14px;font:inherit;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}
 .psug button:first-child{border-top:0}.psug button:hover,.psug button:focus{background:var(--soft)}
 .psug small{color:var(--mute);margin-left:6px}
+.offp{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.offp h3{font-size:15px;margin:0 0 8px}
+.offp .r{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+.offp .r:first-of-type{border-top:0}.offp .r small{display:block;color:var(--mute);font-size:12px}
 .verdict{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px;font-weight:600;margin:12px 0 6px}
 .verdict.good{background:color-mix(in srgb,var(--leaf) 28%,var(--card));color:var(--green)}
 .verdict.care{background:color-mix(in srgb,var(--gold) 30%,var(--card))}
@@ -734,6 +738,7 @@ button,a,input,select,textarea{touch-action:manipulation}
             <button class="btn" id="getPrices" data-t="getprices"></button>
           </div>
           <div class="mlist" id="mkt"></div>
+          <div id="offp"></div>
           <div style="margin-top:12px"><button class="btn ghost sm" id="addMkt" data-t="addmkt"></button></div>
           <div class="src" id="psrc"></div>
         </div>
@@ -869,7 +874,9 @@ const W = {
   readaloud:['Read aloud','ഉറക്കെ വായിക്കുക'], answer:['Answer','മറുപടി'],
   aifail:['Could not understand that. Say it again a little differently, or fill the form.','മനസ്സിലായില്ല. കുറച്ചു മാറ്റി വീണ്ടും പറയുക, അല്ലെങ്കിൽ ഫോം വഴി ചേർക്കുക.'],
   busy:['The free AI is busy right now. Your notes still save; try this search again in a minute.','സൗജന്യ AI ഇപ്പോൾ തിരക്കിലാണ്. കുറിപ്പുകൾ സാധാരണ പോലെ സേവ് ചെയ്യാം; ഈ തിരയൽ ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും നോക്കൂ.'],
-  nolive:['Live price search is not available on the free AI key. Type today\'s prices in the table.','സൗജന്യ AI-യിൽ ഇപ്പോൾ ഓൺലൈൻ വില തിരയൽ ലഭ്യമല്ല. ഇന്നത്തെ വില പട്ടികയിൽ ടൈപ്പ് ചെയ്യുക.'], nolive_note:['Answered without a live web search (free AI limit), from the forecast and season facts above.','ഓൺലൈൻ തിരയൽ ഇല്ലാതെ (സൗജന്യ AI പരിധി), മുകളിലെ കാലാവസ്ഥയും കൃഷിക്കാലവും നോക്കി പറഞ്ഞത്.'],
+  nolive:['No live price for this crop right now. Type today\'s prices in the table.','ഈ വിളയ്ക്ക് ഇപ്പോൾ ഓൺലൈൻ വില കിട്ടിയില്ല. ഇന്നത്തെ വില പട്ടികയിൽ ടൈപ്പ് ചെയ്യുക.'], nolive_note:['Answered without a live web search (free AI limit), from the forecast and season facts above.','ഓൺലൈൻ തിരയൽ ഇല്ലാതെ (സൗജന്യ AI പരിധി), മുകളിലെ കാലാവസ്ഥയും കൃഷിക്കാലവും നോക്കി പറഞ്ഞത്.'],
+  offh:['Official prices in Kerala today (Agmarknet)','കേരളത്തിലെ ഇന്നത്തെ ഔദ്യോഗിക വില (Agmarknet)'], offadd:['Add','ചേർക്കുക'], offnone:['No official price for this crop in Kerala today. Type the prices, or try again tomorrow.','ഈ വിളയ്ക്ക് ഇന്ന് കേരളത്തിൽ ഔദ്യോഗിക വില വന്നിട്ടില്ല. വില ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ നാളെ നോക്കൂ.'],
+  offnote:['Official Agmarknet price (₹ per quintal, modal), converted to your unit.','Agmarknet ഔദ്യോഗിക വില (ക്വിന്റലിന് ₹, സാധാരണ വില), നിങ്ങളുടെ അളവിലേക്ക് മാറ്റിയത്.'],
   place_ph:['Type a place: Kollam, Thrissur…','സ്ഥലം ടൈപ്പ് ചെയ്യൂ: കൊല്ലം, തൃശ്ശൂർ…'], noplace:['Place not found. Try the town or district name.','സ്ഥലം കണ്ടില്ല. പട്ടണത്തിന്റെയോ ജില്ലയുടെയോ പേര് നോക്കൂ.'],
   wxfree:['Forecast from Open-Meteo (free, updated hourly)','Open-Meteo-ൽ നിന്നുള്ള പ്രവചനം (സൗജന്യം, മണിക്കൂർ തോറും പുതുക്കുന്നു)'],
   plant_h:['Is now a good time to plant?','ഇപ്പോൾ നടാൻ പറ്റിയ സമയമാണോ?'], plant_p:['Checks the season, the next 16 days of weather at your place, and market prices.','കൃഷിക്കാലം, നിങ്ങളുടെ സ്ഥലത്തെ അടുത്ത 16 ദിവസത്തെ കാലാവസ്ഥ, ചന്ത വില എന്നിവ നോക്കി പറയും.'],
@@ -1348,6 +1355,7 @@ R.market = F => {
     box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(m.prices?.[c.k]??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):'—'}</span></div><button class="x" data-delmk="${i}" aria-label="Remove">${I.x}</button></div>`;}).join('');
   }
   const day = S.prefs.priceDay[c.k], src = S.prefs.priceSrc[c.k] || [];
+  $('#offp').innerHTML = offHtml(c);
   $('#psrc').innerHTML = day ? `${day==='sample'?esc(t('samplenote')):esc(fd(day))}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}${S.prefs.priceNote[c.k]?`<br>${esc(S.prefs.priceNote[c.k])}`:''}` : '';
 };
 R.harvest = F => {
@@ -1769,13 +1777,42 @@ Search for this season's ${c.en} price trend in Kerala and any planting advice f
   b.disabled = false;
 });
 
+/* ---------- official prices: Agmarknet via /api/prices ---------- */
+const PERQ = {quintal:1, kg:0.01};                       // ₹/quintal → your unit
+const official = async ck => { if (!/^https?:/.test(location.protocol)) return null; try { const r = await fetch('/api/prices?crop='+encodeURIComponent(ck)); if (!r.ok) return {err:(await r.json().catch(()=>({}))).error||'source'}; return await r.json(); } catch(e) { return null; } };
+const sameMkt = (a,b) => { a = lc(a).replace(/[^a-z]/g,''); b = lc(b).replace(/[^a-z]/g,''); return a && b && (a.includes(b) || b.includes(a)); };
+const applyOfficial = (c, j) => {
+  const conv = PERQ[c.unit], rows = j.rows; let n = 0;
+  if (conv) S.prefs.markets.forEach(m => { const r = rows.find(x=>sameMkt(x.market, m.n)); if (r) { m.prices[c.k] = Math.round(r.modal*conv); n++; } });
+  (S.prefs.official ||= {})[c.k] = {at: iso(today()), rows: rows.slice(0,10)};
+  S.prefs.priceDay[c.k] = iso(today()); S.prefs.priceSrc[c.k] = [{url:'https://agmarknet.gov.in/', title:'Agmarknet (data.gov.in)'}];
+  S.prefs.priceNote[c.k] = t('offnote') + (rows[0]?.date ? ' · ' + rows[0].date : '');
+  return n;
+};
+const offHtml = c => {
+  const o = S.prefs.official?.[c.k]; if (!o || !o.rows?.length) return '';
+  const conv = PERQ[c.unit];
+  return `<div class="offp"><h3>${esc(t('offh'))}</h3>${o.rows.map((r,i)=>`<div class="r"><span>${esc(r.market)}<small>${esc([r.district, r.variety, r.date].filter(Boolean).join(' · '))}</small></span><b>${rs(r.modal)}/${esc(uName('quintal'))}${conv&&conv!==1?`<small>${rs(r.modal*conv)}/${esc(uName(c.unit))}</small>`:''}</b>${conv && !S.prefs.markets.some(m=>sameMkt(m.n, r.market))?`<button class="btn soft sm" data-addoff="${i}">${esc(t('offadd'))}</button>`:'<span></span>'}</div>`).join('')}</div>`;
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-addoff]'); if (!b) return;
+  const c = cropOf(S.prefs.mcrop), r = S.prefs.official?.[c.k]?.rows?.[+b.dataset.addoff]; if (!r) return;
+  S.prefs.markets.push({n:r.market, truck:null, prices:{[c.k]: Math.round(r.modal*(PERQ[c.unit]||1))}}); $('#mkt').innerHTML=''; savePrefs();
+});
+
 /* web search: prices, forecast; tips from records */
 const busyBtn = (b, on) => { b.disabled = on; if (on) { b.dataset.l = b.textContent; b.innerHTML = `<span class="dots">${esc(t('searching'))}</span>`; } else b.textContent = b.dataset.l || b.textContent; };
 const srcs = v => (Array.isArray(v) ? v : []).filter(s=>s && /^https:\/\//.test(s.url||'')).slice(0,4).map(s=>({url:String(s.url), title:String(s.title||'').slice(0,80)}));
 $('#getPrices').addEventListener('click', async e => {
-  const b = e.currentTarget; if (!sample || !canSearch || !online()) { toast(t('nonet')); return; }
+  const b = e.currentTarget; if (!online()) { toast(t('nonet')); return; }
   const c = cropOf(S.prefs.mcrop) || CROPS[0];
   busyBtn(b, true);
+  const off = await official(c.k);
+  if (off && Array.isArray(off.rows)) {
+    if (off.rows.length) { applyOfficial(c, off); $('#mkt').innerHTML = ''; savePrefs(); busyBtn(b, false); return; }
+    toast(t('offnone')); S.prefs.official && delete S.prefs.official[c.k]; $('#offp').innerHTML = ''; busyBtn(b, false); return;
+  }
+  if (!sample || !canSearch) { toast(t('nonet')); busyBtn(b, false); return; }
   try {
     const names = S.prefs.markets.map(m=>m.n).filter(Boolean);
     const v = await sJson(`Find the most recent farm-gate or wholesale price of ${c.en} (${c.ml}) in Kerala, India, per ${c.unit}, for these markets: ${JSON.stringify(names)}. If there is a Kerala government procurement or support price for it, give that too. If a market has no published price, use null. Reply with JSON only: {"markets":[{"name":string,"price":number|null}],"procurement":number|null,"note":"one short sentence on how current and reliable these figures are","sources":[{"title":string,"url":string}]}`, {webSearch:true});

@@ -8,7 +8,7 @@ a
 |---|---|---|
 | Speech to text | Browser speech recognition in Malayalam (`ml-IN`) | `index.html` (`webSpeech`) |
 | Understanding a note in any Kerala dialect or Manglish into structured records, corrections, clarifying questions and answers about the farm | Gemini (free tier) or Claude | `api/ask.js`, `understand()` in `index.html` |
-| Today's market price for each crop and market | Gemini with Google Search, or Claude with web search | `#getPrices` handler |
+| Today's market price for each crop and market | Official Agmarknet prices from data.gov.in (`api/prices.js`); AI web search only if that is not set up | `#getPrices` handler |
 | 16-day weather forecast and place search | Open-Meteo (free, no key, no AI limit); AI web search only as a fallback | `getForecast()`, `geoSearch()` |
 | Planting advice ("is now a good time to plant kappa?") | Season calendar + forecast + market prices on the phone; AI with web search for more detail | `plantAdvice()`, `#plantGo` |
 | Personal tips from the farmer's own records | Gemini or Claude | `#getTips` handler |
@@ -28,6 +28,7 @@ The harvest-to-sale decision engine itself (ripeness, spray waiting time, first 
 1. Import this repository at vercel.com → **Add New… → Project**.
 2. In **Settings → Environment Variables** add:
    - `GEMINI_API_KEY` – free key from aistudio.google.com/apikey (no card needed). This keeps the whole app free: Vercel Hobby, Gemini free tier, browser speech.
+   - `DATA_GOV_KEY` – free key from data.gov.in (sign up, then My Account → API key) for official daily market prices (Agmarknet).
    - `APP_ACCESS_CODE` – any code; visitors are asked for it once, so strangers cannot use up your free AI limit (recommended).
    - Optional: `GEMINI_MODEL` (default `gemini-flash-latest`), or `ANTHROPIC_API_KEY` and `AI_MODEL` to use Claude (paid) instead when no Gemini key is set.
 3. Deploy, then open the site in Chrome. On a phone, use **Add to Home screen**.
