@@ -2092,7 +2092,8 @@ const CHAT_KEY = 'k1chat';
 let chat = (() => { try { return JSON.parse(localStorage.getItem(CHAT_KEY)) || []; } catch (e) { return []; } })();
 let chatBusy = false;
 const saveChat = () => { chat = chat.slice(-40); try { localStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch (e) {} };
-const SUGG = [['Yellow leaves on my banana. What should I check?','വാഴയുടെ ഇല മഞ്ഞളിക്കുന്നു. എന്ത് ചെയ്യണം?'],
+const SUGG = [['How much did I spend this month?','ഈ മാസം എത്ര ചെലവായി?'], ['What did I record yesterday?','ഇന്നലെ എന്തൊക്കെ രേഖപ്പെടുത്തി?'], ['Which of my crops are close to harvest?','ഏതൊക്കെ വിളകൾ വിളവെടുപ്പിന് അടുത്തു?'],
+  ['Yellow leaves on my banana. What should I check?','വാഴയുടെ ഇല മഞ്ഞളിക്കുന്നു. എന്ത് ചെയ്യണം?'],
   ['Is this a good time to plant tapioca?','ഇപ്പോൾ കപ്പ നടാൻ പറ്റിയ സമയമാണോ?'],
   ['How do I control rhinoceros beetle in coconut?','തെങ്ങിലെ കൊമ്പൻ ചെല്ലിയെ എങ്ങനെ നിയന്ത്രിക്കാം?'],
   ['Which organic manure is good for vegetables?','പച്ചക്കറിക്ക് ഏത് ജൈവവളമാണ് നല്ലത്?']];
@@ -2117,8 +2118,40 @@ R.ask = () => {
   $('#chatClear').hidden = !chat.length;
   log.scrollTop = log.scrollHeight;
 };
+// facts worked out from the records, in plain lines, so the AI never has to add up or guess
+const farmFacts = F => {
+  const L = [], d0 = iso(today()), y = iso(addDays(today(),-1)), w7 = iso(addDays(today(),-7)), mk = d0.slice(0,7);
+  const pm = new Date(today().getFullYear(), today().getMonth()-1, 1), pk = iso(pm).slice(0,7);
+  const money = (label, es) => { const m = sumMoney(es); L.push(`${label}: money in ₹${Math.round(m.in)}, spent ₹${Math.round(m.out)}${m.due ? `, still to receive ₹${Math.round(m.due)}` : ''}.`);
+    const byCrop = groupMoney({...F, es}, 'crop').filter(x => x.out || x.in).map(x => `${x.label}: spent ₹${Math.round(x.out)}, in ₹${Math.round(x.in)}`);
+    if (byCrop.length) L.push(`  by crop: ${byCrop.join('; ')}.`);
+    const byCat = {}; for (const e of es) { const v = moneyOf(e).out; if (v) { const c = guessCat(e); byCat[c] = (byCat[c]||0) + v; } }
+    if (Object.keys(byCat).length) L.push(`  spending by type: ${Object.entries(byCat).map(([c,v]) => `${c} ₹${Math.round(v)}`).join('; ')}.`); };
+  L.push(`Records kept: ${F.es.length}${F.es.length ? `, from ${F.es.at(-1)?.date || F.es[0].date} to ${F.es[0].date}` : ''}.`);
+  money(`This month (${mk})`, F.es.filter(e => (e.date||'').startsWith(mk)));
+  money(`Last month (${pk})`, F.es.filter(e => (e.date||'').startsWith(pk)));
+  money('All records', F.es);
+  const line = e => `${e.date}: ${sentenceEn(e)}${num(e.amount) ? '' : ''}`;
+  const todayR = F.es.filter(e => e.date===d0), yR = F.es.filter(e => e.date===y), wR = F.es.filter(e => e.date>=w7 && e.date<y);
+  L.push(`Recorded today (${d0}): ${todayR.length ? todayR.map(line).join(' | ') : 'nothing'}.`);
+  L.push(`Recorded yesterday (${y}): ${yR.length ? yR.map(line).join(' | ') : 'nothing'}.`);
+  if (wR.length) L.push(`Earlier this week: ${wR.slice(0,20).map(line).join(' | ')}.`);
+  const crops = Object.keys(F.fields).map(n => plan(F,n)).filter(p => p && p.crop && !p.unknown);
+  if (crops.length) L.push('Crops: ' + crops.map(p => { const where = p.field[0]==='@' ? 'no plot named' : fieldName(p.field);
+    if (p.done) return `${p.crop.en} in ${where}: harvested ${p.f.harvest.date}`;
+    if (p.perennial) return `${p.crop.en} in ${where}: harvested through the year`;
+    return `${p.crop.en} in ${where}: planted ${p.f.sow.date}, about ${Math.round(p.pct*100)}% of its usual ${p.days} days${p.confirmed ? ', farmer says it is ready' : `, could be ready about ${iso(p.ready)} (estimate)`}${p.blocked ? ', harvest on hold: a spray has no recorded waiting period' : p.safe && p.safe > today() ? `, spray waiting period ends ${iso(p.safe)}` : ''}`; }).join(' | ') + '.');
+  else L.push('Crops: no planting recorded.');
+  const ps = plots(); if (ps.length) L.push('Plots: ' + ps.map(p => `${p.name}${p.crop ? ' ('+(cropOf(p.crop)?.en||p.crop)+')' : ''}${p.place ? ' at '+p.place : ''}${plotAcres(p) ? ', '+(+plotAcres(p).toFixed(2))+' acre' : ''}${(p.tasks||[]).filter(x=>!x.done).length ? ', open jobs: '+p.tasks.filter(x=>!x.done).map(x=>x.text).join(', ') : ''}`).join(' | ') + '.');
+  const st = Object.values(F.stock).filter(x => Math.abs(x.qty) > 1e-9); L.push(`Stock by records: ${st.length ? st.map(x => `${x.name} ${+x.qty.toFixed(2)} ${x.unit}`).join('; ') : 'none recorded'}.`);
+  const f = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null;
+  if (f && fc().length) L.push(`Weather forecast for ${S.prefs.place} (Open-Meteo, fetched ${new Date(f.ts).toISOString().slice(0,16)}${wxOld() ? ', OLD' : ''}): ${fc().slice(0,4).map(d => `${d.date} rain chance ${d.rain ?? 'unknown'}%, ${d.mm ?? 'unknown'} mm`).join('; ')}.`);
+  else L.push('Weather: no forecast loaded in the app.');
+  const pr = markets(F, S.prefs.mcrop).filter(m => m.p > 0); if (pr.length) L.push(`Prices in the app for ${cropOf(S.prefs.mcrop)?.en}: ${pr.map(m => `${m.n} ₹${m.p} per ${m.unit} (${t('src_'+m.src.t)}${m.src.d ? ' '+m.src.d : ''})`).join('; ')}.`);
+  return L.join('\n');
+};
 const chatPrompt = text => {
-  const F = facts(), sum = summary(F);
+  const F = facts(), ff = farmFacts(F);
   const hist = chat.filter(m=>!m.err).slice(-7, -1).map(m=>`${m.r==='me'?'Farmer':'KrishiOne AI'}: ${String(m.t).slice(0,700)}`).join('\n');
   return `You are KrishiOne AI, a friendly and practical farming assistant for small farmers in Kerala, India.
 ${GLOSS}
@@ -2126,7 +2159,10 @@ Answer the farmer's latest message. Use simple words. Keep it short: a few sente
 Reply in the language of the farmer's latest message: Malayalam script if they wrote in Malayalam or Manglish, otherwise English. (App language: ${ML()?'Malayalam':'English'}.)
 Follow Kerala Agricultural University (KAU) and Krishi Bhavan practice. Prefer safe and organic options first. For a pesticide, say to follow the label dose and the waiting time before harvest; never guess a dose you are not sure of. If a photo or field visit is needed, or you are not sure, say so and suggest the local Krishi Bhavan. Do not invent prices or weather: use the farm data below when it helps, and say when you do not know.
 Today: ${iso(today())}. Farmer's place: ${S.prefs.place||'Kerala'}.
-Farm data: ${sum.length>3500 ? sum.slice(0,3500)+'…' : sum}
+FARM FACTS (worked out by the app from the farmer's own records; these are the only facts about this farm):
+${ff.length > 7000 ? ff.slice(0, 7000) + '\n(more records not shown)' : ff}
+Rules for questions about the farmer's own farm (money, records, crops, stock, harvest): answer only from FARM FACTS; quote the numbers as given, do not add them up again. If the answer is not in FARM FACTS, say it is not recorded in KrishiOne and suggest recording it. Never invent records, amounts or dates.
+When you give general farming advice, keep it clearly separate from the farmer's records (for example "In general, …"), and do not present it as something from their farm.
 ${hist ? 'Conversation so far:\n'+hist+'\n' : ''}Farmer's latest message: """${text}"""
 
 Reply with JSON only: {"reply":"your answer"}`;

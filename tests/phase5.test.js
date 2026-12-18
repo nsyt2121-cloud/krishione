@@ -152,3 +152,23 @@ test('Today lists open plot jobs and heavy-rain warnings; crops card shows progr
   assert.equal(doc.querySelector('#cropCard').hidden, false);
   assert.match(doc.querySelector('#crops').textContent, /North plot/);
 });
+
+test('Ask AI gets worked-out facts: this month by crop, yesterday, crops near harvest', () => {
+  const es = [
+    { id: 'b1', date: '2026-12-02', type: 'expense', item: 'Wages', amount: 2400, category: 'labour', field: 'North plot' },
+    { id: 'b2', date: '2026-12-17', type: 'purchase', item: 'Potash', qty: 1, unit: 'bag', amount: 1700, category: 'fertiliser', field: 'North plot' },
+    { id: 's', date: '2026-08-01', type: 'sow', crop: 'paddy', item: 'Paddy', field: 'Field 1' },
+    { id: 'o', date: '2026-10-05', type: 'expense', item: 'Wages', amount: 999, category: 'labour' },
+  ];
+  const plot = { id: 'p1', name: 'North plot', aliases: [], crop: 'banana', planted: '2026-06-01', tasks: [] };
+  const { T } = app({ now: NOW, entries: es, prefs: { plots: [plot] } });
+  const ff = T.farmFacts(T.facts());
+  assert.match(ff, /This month \(2026-12\): money in ₹0, spent ₹4100/);
+  assert.match(ff, /by crop: Banana: spent ₹4100/);
+  assert.match(ff, /Recorded yesterday \(2026-12-17\): 2026-12-17: Bought 1 bag Potash/);
+  assert.match(ff, /Paddy in Field 1: planted 2026-08-01/);
+  assert.doesNotMatch(ff.split('\n').find(l => l.startsWith('This month')), /999/);
+  const pr = T.chatPrompt('How much did I spend on banana this month?');
+  assert.match(pr, /answer only from FARM FACTS/);
+  assert.doesNotMatch(pr, /Farm data: /);
+});
