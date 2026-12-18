@@ -28,7 +28,7 @@ async function keralaRows(key) {
       let r;
       try { r = await fetch(`${BASE}?api-key=${encodeURIComponent(key)}&format=json&limit=1000&offset=${offset}&${f}`, { signal: ctl.signal }); }
       finally { clearTimeout(t); }
-      if (r.status === 401 || r.status === 403) { const m = (await r.text().catch(()=>"")).slice(0, 200); throw { status: 503, error: "bad_key", detail: r.status + " " + m, keyShape: { length: key.length, looksRight: /^579b[0-9a-f]{52}$/.test(key) } }; }
+      if (r.status === 401 || r.status === 403) throw { status: 503, error: "bad_key" };
       if (!r.ok) throw { status: 502, error: "source", detail: r.status };
       const j = await r.json();
       const recs = Array.isArray(j.records) ? j.records : [];
@@ -41,6 +41,11 @@ async function keralaRows(key) {
 }
 
 const num = (v) => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) && n > 0 ? n : null; };
+const dateKey = (v) => {
+  const day = /^(\d{2})[/-](\d{2})[/-](\d{4})$/.exec(v);
+  if (day) return `${day[3]}-${day[2]}-${day[1]}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+};
 
 export default async function handler(req, res) {
   res.setHeader("content-type", "application/json");
@@ -55,7 +60,7 @@ export default async function handler(req, res) {
     return res.status(200).send(JSON.stringify({ keralaCommodities: kc, status: r.status, total: j.total, fields: (j.field || []).map((f) => f.id || f.name), sample: recs[0], states, updated: j.updated_date }));
   }
   const crop = String(req.query?.crop || "");
-  const re = NAMES[crop];
+  const re = Object.hasOwn(NAMES, crop) ? NAMES[crop] : null;
   if (!re) return res.status(400).send(JSON.stringify({ error: "crop" }));
   try {
     const rows = await keralaRows(key);
@@ -70,12 +75,19 @@ export default async function handler(req, res) {
         date: String(pick(o, "arrival_date") || ""),
         min: num(pick(o, "min_price")), max: num(pick(o, "max_price")), modal: num(pick(o, "modal_price")),
       }))
-      .filter((x) => x.market && x.modal)
-      .sort((a, b) => b.modal - a.modal)
-      .slice(0, 25);
+      .filter((x) => x.market && x.modal && dateKey(x.date))
+      .sort((a, b) => dateKey(b.date).localeCompare(dateKey(a.date)));
+    const latest = [];
+    const seen = new Set();
+    for (const row of out) {
+      const key = `${row.district}|${row.market}|${row.variety}`.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      latest.push(row);
+    }
     res.setHeader("cache-control", "s-maxage=1800, stale-while-revalidate=3600");
-    return res.status(200).send(JSON.stringify({ crop, unit: "quintal", rows: out, total: rows.length, source: "https://agmarknet.gov.in/" }));
+    return res.status(200).send(JSON.stringify({ crop, unit: "quintal", rows: latest, total: latest.length, source: "https://agmarknet.gov.in/" }));
   } catch (e) {
-    return res.status(e?.status || 500).send(JSON.stringify({ error: e?.error || "server", detail: e?.detail, keyShape: e?.keyShape }));
+    return res.status(e?.status || 500).send(JSON.stringify({ error: e?.error || "server" }));
   }
 }
