@@ -92,3 +92,36 @@ test('without confirmation a young crop is not ready and no day is picked', () =
   assert.equal(p.confirmed, false);
   assert.equal(p.inForecast, false);
 });
+
+test('markets compare net earnings after commission and other costs, not the highest price', () => {
+  const mk = [
+    { n: 'Thrissur', truck: 500, comm: 10, other: 0, prices: { paddy: 3000 }, src: { paddy: { t: 'manual', d: '2026-12-18' } } },
+    { n: 'Palakkad', truck: 900, comm: 0, other: 200, prices: { paddy: 2900 } },
+  ];
+  const { T } = app({ now: NOW, prefs: { markets: mk, mcrop: 'paddy', sellQty: { paddy: 10 } } });
+  const ms = [...T.markets(T.facts(), 'paddy')];
+  // Thrissur: 30000 − 10% − 500 = 26500; Palakkad: 29000 − 900 − 200 = 27900
+  assert.equal(ms[0].n, 'Palakkad');
+  assert.equal(ms[0].net, 27900);
+  assert.equal(ms.find(m => m.n === 'Thrissur').net, 26500);
+  assert.equal(ms.find(m => m.n === 'Thrissur').src.t, 'manual');
+  assert.equal(ms.find(m => m.n === 'Palakkad').src.t, 'old');
+});
+
+test('a market with a bad commission or no truck cost gets no net figure and says why', () => {
+  const mk = [{ n: 'A', truck: null, prices: { paddy: 3000 } }, { n: 'B', truck: 0, comm: 150, prices: { paddy: 3000 } }];
+  const { T } = app({ now: NOW, prefs: { markets: mk, mcrop: 'paddy', sellQty: { paddy: 10 } } });
+  const ms = [...T.markets(T.facts(), 'paddy')];
+  assert.ok(ms.every(m => m.net === null));
+  assert.match(T.netWhy(ms.find(m => m.n === 'A')), /truck/);
+  assert.match(T.netWhy(ms.find(m => m.n === 'B')), /Commission/);
+});
+
+test('official prices are marked as Agmarknet with their date and remembered for the trend', () => {
+  const { T } = app({ now: NOW, prefs: { markets: [{ n: 'Thrissur', truck: 0, prices: {} }], mcrop: 'paddy' } });
+  const c = T.facts() && { k: 'paddy', en: 'Paddy', ml: 'നെല്ല്', unit: 'quintal' };
+  T.applyOfficial({ ...c }, { rows: [{ market: 'Thrissur', district: 'Thrissur', modal: 2800, date: '17/12/2026' }] }, 'quintal');
+  assert.deepEqual({ ...T.S.prefs.markets[0].src.paddy }, { t: 'agm', d: '2026-12-17' });
+  T.rememberPrices('paddy', [{ market: 'Thrissur', modal: 2850, date: '18/12/2026' }]);
+  assert.equal(T.S.prefs.phist.paddy.length, 2);
+});

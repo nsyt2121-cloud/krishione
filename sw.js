@@ -1,5 +1,5 @@
 // Offline support: the app opens without internet; AI calls always go to the network.
-const CACHE = 'krishione-v24';
+const CACHE = 'krishione-v25';
 const FILES = ['/', '/index.html', '/shim.js', '/login.js', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
