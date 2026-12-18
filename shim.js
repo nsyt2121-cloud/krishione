@@ -2,7 +2,7 @@
    sample   -> our /api/ask server function (Claude API, with web search)
    tts      -> the browser's own speech synthesis
    dictation-> browser speech recognition, or a recording the AI writes down
-   db, user -> null, so records are kept on this device */
+   db, user -> Firestore and the signed-in farmer (login.js); before sign-in, records stay on this device */
 (function () {
   if (window.claude && window.claude.use) return;
 
@@ -147,8 +147,11 @@
   }
   const canMic = !!(SR || (navigator.mediaDevices && window.MediaRecorder));
 
+  // db and user come from login.js once the farmer has signed in (Firebase); until then the app keeps records on the device
+  let cloudSet; const cloud = new Promise(r => { cloudSet = r; });
+  window.K1cloudSet = v => cloudSet(v || null);
   const caps = { sample, tts, dictation: canMic ? makeDictation() : null };
-  window.claude = { use: name => new Promise(r => setTimeout(() => r(caps[name] || null), 0)) };
+  window.claude = { use: name => name === 'db' || name === 'user' ? cloud.then(c => (c && c[name]) || null) : new Promise(r => setTimeout(() => r(caps[name] || null), 0)) };
 
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();

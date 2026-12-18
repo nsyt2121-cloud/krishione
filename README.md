@@ -21,6 +21,7 @@ The harvest-to-sale decision engine itself (ripeness, spray waiting time, first 
 - `index.html` – the whole app (UI, dialect parser, ledger, decision engine).
 - `shim.js` – connects the page to the AI endpoint and browser speech features.
 - `api/ask.js` – Vercel serverless function that calls the AI model (Gemini free tier by default, Claude optional). Keys stay on the server.
+- `login.js`, `firestore.rules`, `firebase-config.json` – sign-in (phone OTP or Google) and the per-farmer database.
 - `sw.js`, `manifest.webmanifest`, `icon.svg` – installable app that opens offline.
 
 ## Deploy on Vercel
@@ -32,6 +33,15 @@ The harvest-to-sale decision engine itself (ripeness, spray waiting time, first 
    - `APP_ACCESS_CODE` – any code; visitors are asked for it once, so strangers cannot use up your free AI limit (recommended).
    - Optional: `GEMINI_MODEL` (default `gemini-flash-latest`), or `ANTHROPIC_API_KEY` and `AI_MODEL` to use Claude (paid) instead when no Gemini key is set.
 3. Deploy, then open the site in Chrome. On a phone, use **Add to Home screen**.
+
+## Sign-in and database (Firebase)
+
+`login.js` adds sign-in with a phone OTP or Google, and saves each farmer's records in Firestore. Without `firebase-config.json` the app runs on the device only, with no sign-in.
+
+1. At console.firebase.google.com create a project, then **Add app → Web**. Copy the `firebaseConfig` values into `firebase-config.json` (`apiKey`, `authDomain`, `projectId`, `appId`). This config is public by design; the rules below protect the data.
+2. **Authentication → Sign-in method**: turn on **Google** and **Phone**. Under **Settings → Authorized domains** add your Vercel domain.
+3. **Firestore Database → Create database**, then paste `firestore.rules` into **Rules** and publish. Each farmer can read and write only `users/{their uid}`.
+4. Phone OTP sends real SMS; Firebase may ask for a billing account on the project for it. Google sign-in and Firestore stay on the free plan.
 
 ## Run locally
 
