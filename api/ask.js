@@ -15,19 +15,29 @@ const json = (res, status, body) => { res.status(status).setHeader("content-type
 /* ---------- Gemini (free tier) ---------- */
 // The free tier is sometimes briefly busy (500/503): wait and retry, then try a lighter model.
 async function gemini(body, model) {
-  const models = [model, process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest"];
-  let r;
-  for (let i = 0; i < 3; i++) {
-    const m = models[i < 2 ? 0 : 1];
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify(body),
-    });
-    if (r.status !== 500 && r.status !== 503) return r;
-    await new Promise((res) => setTimeout(res, 700 * (i + 1)));
+  const lite = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
+  const tries = [[model, 15000], [model, 12000], [lite, 15000]];
+  let r = null;
+  for (let i = 0; i < tries.length; i++) {
+    const [m, ms] = tries[i];
+    const b = { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: "low" } } };
+    const call = async (payload) => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+      try {
+        return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+          method: "POST", signal: ctl.signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+          body: JSON.stringify(payload),
+        });
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    };
+    r = await call(b);
+    if (r && r.status === 400) { const txt = await r.clone().text(); if (/thinking/i.test(txt)) r = await call(body); }
+    if (r && r.status === 429 && m !== lite) { i = tries.length - 2; continue; } // own limit used up: go to the lighter model
+    if (r && r.status !== 500 && r.status !== 503) return r;
+    await new Promise((res) => setTimeout(res, 500));
   }
-  return r;
+  return r || new Response("{}", { status: 504 });
 }
 
 async function askGemini(prompt, webSearch) {
