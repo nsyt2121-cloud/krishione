@@ -118,3 +118,32 @@ test('a plot or item name the AI wrote in another script (Tamil) is not kept', a
   assert.equal(rec.field, null);
   assert.equal(rec.item_ml, null);
 });
+
+test('fertiliser given to a crop is taken from the fertiliser stock, not the crop seed', () => {
+  const es = [{ id: 'p', date: '2026-12-18', type: 'purchase', item: 'Factamfos', qty: 2, unit: 'bag', amount: 2700, category: 'fertiliser', at: 1 }];
+  const { T } = load({ entries: es, now: '2026-12-18T10:00:00' });
+  const use = { date: '2026-12-18', type: 'use', item: 'Factamfos', crop: 'banana', qty: 1, unit: 'bag', field: 'South plot' };
+  assert.equal(T.stockKey(use).startsWith('in:'), true);
+  assert.deepEqual([...T.stockShort([use])], []);
+  assert.equal(T.stockKey({ type: 'purchase', item: 'Banana sucker', crop: 'banana', qty: 300 }), 'seed:banana');
+  const F = T.facts([use]); const st = Object.values(F.stock).find(x => x.key.startsWith('in:'));
+  assert.equal(st.qty, 1);
+});
+
+test('selling a crop with no harvest recorded says the harvest is missing, not a purchase', () => {
+  const { T } = load({ now: '2026-12-18T10:00:00' });
+  const s = [...T.stockShort([{ date: '2026-12-18', type: 'sale', item: 'Banana', crop: 'banana', qty: 40, unit: 'bunch', amount: 24000 }])];
+  assert.equal(s[0].why, 'noharv');
+  assert.match(T.t('sw_noharv'), /No harvest/);
+});
+
+test('offline reading does not guess a harvest from weeding, or a done job from a plan for tomorrow', () => {
+  const { T } = load({ now: '2026-12-18T10:00:00' });
+  assert.equal(T.localParse('വാഴത്തോട്ടത്തിൽ കള പറിച്ചു, നാളെ വളം ഇടണം'), null);
+  assert.equal(T.localParse('വാഴത്തോട്ടത്തിൽ കള പറിച്ചു'), null);
+  assert.equal(T.localParse('നാളെ 2 ചാക്ക് യൂറിയ വാങ്ങണം'), null);
+  // ordinary notes still work offline
+  assert.equal(T.localParse('2 ചാക്ക് പൊട്ടാഷ് 900 രൂപയ്ക്ക് മേടിച്ചു')?.type, 'purchase');
+  assert.equal(T.localParse('40 കുല കായ 24000 രൂപയ്ക്ക് വിറ്റു')?.type, 'sale');
+  assert.equal(T.localParse('കപ്പ പറിച്ചു 6 ക്വിന്റൽ')?.type, 'harvest');
+});
