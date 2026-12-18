@@ -3,18 +3,21 @@
 An AI-powered, Malayalam-first farm book for small farmers in Kerala. The farmer speaks in their own dialect, checks what the app understood, and saves it. Records then drive stock, money, spray safety and a harvest-to-sale plan.
 
 ## Where AI is used
-a
 | Feature | AI | Code |
 |---|---|---|
 | Speech to text | Browser speech recognition in Malayalam (`ml-IN`) | `index.html` (`webSpeech`) |
 | Understanding a note in any Kerala dialect or Manglish into structured records, corrections, clarifying questions and answers about the farm | Gemini (free tier) or Claude | `api/ask.js`, `understand()` in `index.html` |
-| Today's market price for each crop and market | Official Agmarknet prices from data.gov.in (`api/prices.js`); AI web search only if that is not set up | `#getPrices` handler |
-| 16-day weather forecast and place search | Open-Meteo (free, no key, no AI limit); AI web search only as a fallback | `getForecast()`, `geoSearch()` |
+| Reported market prices by crop and market | Official Agmarknet prices from data.gov.in. Each quote shows its reported date and variety. | `api/prices.js`, `#getPrices` handler |
+| 16-day weather forecast and place search | Open-Meteo (free, no key, no AI limit) | `getForecast()`, `geoSearch()` |
 | Planting advice ("is now a good time to plant kappa?") | Season calendar + forecast + market prices on the phone; AI with web search for more detail | `plantAdvice()`, `#plantGo` |
-| Personal tips from the farmer's own records | Gemini or Claude | `#getTips` handler |
+| Personal tips from the farmer's own records | Calculated from the ledger, market comparison and forecast | `#getTips` handler |
 | Reading confirmations and plans aloud | Browser speech synthesis | `shim.js` |
 
-The harvest-to-sale decision engine itself (ripeness, spray waiting time, first dry day, best market after truck cost) is deterministic, so safety does not depend on an AI guess. Every AI-understood record is confirmed by the farmer before it is saved. When there is no internet or the free AI limit is reached, a built-in dialect word list still understands common notes, and other notes wait in a queue.
+The harvest-to-sale plan uses crop age, forecast data and the net market earnings for the selected unit and quantity. Kilograms and quintals convert by weight. Bunches, bags and counts stay separate. A blank truck cost is unknown, and a local sale with no transport cost can be entered as zero.
+
+An unverified or incomplete spray record puts the affected harvest plan on hold. Use the record editor to enter the product, crop, field and pre-harvest interval from the applicable product label. KrishiOne calculates dates from those entries. It does not verify product labels or choose an interval.
+
+Every AI-understood record is confirmed by the farmer before it is saved. The built-in dialect parser handles common notes offline, and unrecognized notes wait in a queue. On Vercel, records and trips are stored on the current device. Rain alerts refresh in the app while it is open. Shared-trip suggestions use trips and neighbours already entered in the planner.
 
 ## Files
 
