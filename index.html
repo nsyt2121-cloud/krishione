@@ -1294,7 +1294,8 @@ const typeAndFill = (raw, s, crop, input, qty, unit, amount, rest) => {
 const lev = (a, b) => { a=[...a]; b=[...b]; const m=a.length, n=b.length; if (!m) return n; if (!n) return m; let p=Array.from({length:n+1},(_,j)=>j); for (let i=1;i<=m;i++){ const c=[i]; for (let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; };
 const VOCAB = (() => { const v = new Set(); [...CROPS, ...INPUTS].forEach(c => c.syn.forEach(w => v.add(w))); Object.values(VERBS).forEach(l => l.forEach(w => v.add(w))); UNITW.forEach(([,ws]) => ws.forEach(w => v.add(w))); MONEYW.forEach(w => v.add(w)); Object.keys(NUMW).forEach(w => v.add(w)); return [...v].filter(w => w.length >= 2 && !/\s/.test(w)); })();
 const STOPW = ['ഞാൻ','ഞങ്ങൾ','ഇന്ന്','ഇന്നു','ഇന്നലെ','എന്ന്','ഉണ്ട്','ആണ്','പിന്നെ','കൂടി','എന്റെ','ഒക്കെ','ഇല്ല'];
-const closeWord = tok => { const t = lc(tok); if (t.length < 3 || STOPW.includes(t) || /^\d/.test(t) || VOCAB.includes(t) || VOCAB.some(w => w.length >= 3 && t.startsWith(lc(w)))) return null; let best = null, bd = 99; for (const w of VOCAB) { if (Math.abs(w.length - t.length) > 3) continue; const d = lev(t, lc(w)); if (d < bd) { bd = d; best = w; } } return best && bd > 0 && bd <= Math.max(1, Math.round([...t].length * 0.34)) ? best : null; };
+const plotWord = t => plots().some(p => [p.name, ...(p.aliases||[])].some(n => lc(n).split(/\s+/).some(w => w.length>=3 && (t===w || t.startsWith(w.slice(0, Math.max(3, w.length-2)))))));
+const closeWord = tok => { const t = lc(tok); if (t.length < 3 || STOPW.includes(t) || plotWord(t) || /^\d/.test(t) || VOCAB.includes(t) || VOCAB.some(w => w.length >= 3 && t.startsWith(lc(w)))) return null; let best = null, bd = 99; for (const w of VOCAB) { if (Math.abs(w.length - t.length) > 3) continue; const d = lev(t, lc(w)); if (d < bd) { bd = d; best = w; } } return best && bd > 0 && bd <= Math.max(1, Math.round([...t].length * 0.34)) ? best : null; };
 const suggestFor = text => {
   const toks = String(text).split(/\s+/).filter(Boolean), out = [], seen = new Set();
   const fixes = toks.map(closeWord);
@@ -1413,9 +1414,16 @@ const cloudInit = async () => {
       S.entries = s.docs.map(x => ({...x.data(), id: x.id})).filter(e => e.type && e.date);
       setSync('ok'); render(); flushOut();
     }, () => setSync('err'));
+    const localPlots = plots().slice();
     db.doc(prefPath()).onSnapshot(s => {
+      const was = prefsReady;
       if (s.exists) S.prefs = fixPrefs(s.data());
-      const was = prefsReady; prefsReady = true;
+      if (!was && s.exists && localPlots.length) {
+        const have = new Set(plots().flatMap(p=>[lc(p.name), ...(p.aliases||[]).map(lc)]));
+        const add = localPlots.filter(p => !have.has(lc(p.name)));
+        if (add.length) { S.prefs.plots = [...plots(), ...add]; lsSet('k1p', S.prefs); prefsReady = true; flushPrefs(); }
+      }
+      prefsReady = true;
       if (!s.exists && !was) flushPrefs();
       applyLang(); render();
     }, () => { prefsReady = true; });
@@ -1440,7 +1448,14 @@ const lowStock = s => !s.key.startsWith('crop:') && LOW[s.unit] != null && s.qty
 // Plots live in the farmer's settings (S.prefs.plots), so they sync with the account like every other setting.
 // A record belongs to a plot when its field name is the plot's name or one of its old names: records are never rewritten.
 const plots = () => Array.isArray(S.prefs.plots) ? S.prefs.plots : [];
-const plotByName = n => { if (!n) return null; const l = lc(String(n).trim()); return plots().find(p => lc(p.name)===l || (p.aliases||[]).some(a => lc(a)===l)) || null; };
+// one key for the same place said different ways: "വടക്കേ പറമ്പ്", "vadakke parambu" and "North plot" are one place
+const fieldKey = n => {
+  const v = lc(String(n||'').trim()).replace(/\s+/g,' ');
+  const i = ORDML.findIndex((o,k) => k && (v===o+' കണ്ടം' || v===o+' കണ്ടത്തിൽ')); if (i>0) return 'field '+i;
+  for (const [w,d] of Object.entries(DIR)) if (v.startsWith(lc(w)+' ') && /പറമ്പ|parambu|paramb|plot/.test(v)) return lc(d)+' plot';
+  return v;
+};
+const plotByName = n => { if (!n) return null; const k = fieldKey(n); return plots().find(p => fieldKey(p.name)===k || (p.aliases||[]).some(a => fieldKey(a)===k)) || null; };
 const plotById = id => plots().find(p => p.id===id) || null;
 const AREA_ACRE = {acre:1, cent:0.01, hectare:2.47105};
 const plotAcres = p => num(p.area)!=null && AREA_ACRE[p.areaUnit] ? num(p.area) * AREA_ACRE[p.areaUnit] : null;
@@ -1452,23 +1467,25 @@ const areaText = p => {
   return `${main} (${other})`;
 };
 const PLOT_TYPES = ['sow','use','spray','harvest'];
+const plotCrop = (p, F = facts()) => { const f = F.fields[p.name]; return cropOf(f?.sow?.crop)?.k || cropOf(f?.sow?.item)?.k || p.crop || null; };
 // which plot a new record belongs to, when the farmer did not say: only when there is exactly one sensible answer
 const autoPlot = r => {
   if (!r) return r;
   if (r.field) { const p = plotByName(r.field); if (p) r.field = p.name; return r; }
   if (!PLOT_TYPES.includes(r.type)) return r;
   const ps = plots(); if (!ps.length) return r;
-  if (ps.length===1) { r.field = ps[0].name; return r; }
   const c = cropOf(r.crop) || (r.type==='sow' ? cropOf(r.item) : null);
-  const same = c ? ps.filter(p => p.crop===c.k) : [];
-  if (same.length===1 && r.type!=='sow') r.field = same[0].name;
+  if (r.type==='sow') return r; // a new planting may be a new plot: ask
+  if (!c) { if (ps.length===1 && r.type==='use') r.field = ps[0].name; return r; }
+  const F = facts(), same = ps.filter(p => plotCrop(p, F)===c.k);
+  if (same.length===1) r.field = same[0].name;
   return r;
 };
 const plotCheck = (d, others) => {
   const name = String(d.name||'').trim();
   if (!name) return 'pl_v_name';
   if (name.startsWith('@') || name.length>40) return 'pl_v_name';
-  if (others.some(p => lc(p.name)===lc(name) || (p.aliases||[]).some(a=>lc(a)===lc(name)))) return 'pl_v_dup';
+  if (others.some(p => fieldKey(p.name)===fieldKey(name) || (p.aliases||[]).some(a=>fieldKey(a)===fieldKey(name)))) return 'pl_v_dup';
   const a = d.area===''||d.area==null ? null : +d.area;
   if (a!=null && (!isFinite(a) || a<=0 || a>100000)) return 'pl_v_area';
   const pl = d.plants===''||d.plants==null ? null : +d.plants;
@@ -1485,11 +1502,12 @@ const plotChips = (e,i) => {
 };
 const savePlots = list => { S.prefs.plots = list; savePrefs(); };
 
+const isCropName = x => { const v = lc(String(x||'').trim()); return !!v && CROPS.some(c => [c.en, c.ml, ...c.syn].some(w => lc(w)===v)); };
 const GENERIC_SPRAY = /^(pesticide|spray|insecticide|fungicide|chemical|medicine|മരുന്ന്|കീടനാശിനി|വിഷം)$/i;
 const validateRecord = e => {
   const p = [];
   if (!types.includes(e.type)) return ['type'];
-  if (e.type==='spray') { if (!e.item || GENERIC_SPRAY.test(String(e.item).trim()) || cropOf(e.item)) p.push('sprayItem'); if (!cropOf(e.crop)) p.push('sprayCrop'); }
+  if (e.type==='spray') { if (!e.item || GENERIC_SPRAY.test(String(e.item).trim()) || isCropName(e.item)) p.push('sprayItem'); if (!cropOf(e.crop)) p.push('sprayCrop'); }
   if (e.type==='sow' && !cropOf(e.crop) && !cropOf(e.item)) p.push('sowCrop');
   if (['purchase','use','harvest','sale'].includes(e.type) && !e.item && !e.crop) p.push('item');
   const q = num(e.qty), a = num(e.amount);
@@ -1534,7 +1552,7 @@ const facts = () => {
       f.sow = {type:'sow', date:p.planted, crop:p.crop, item:cropOf(p.crop)?.en||null, qty: p.plants ?? (f.sow && f.sow.date===p.planted ? f.sow.qty : null), field:p.name, fromPlot:true};
       if (f.harvest && f.harvest.date < p.planted) f.harvest = null;
       f.sprays = (f.sprays||[]).filter(x=>x.date>=p.planted);
-    } else if (f.sow && p.plants!=null) f.sow = {...f.sow, qty:p.plants};
+    } else if (f.sow && p.plants!=null && f.sow.date===p.planted && num(f.sow.qty)==null) f.sow = {...f.sow, qty:p.plants};
   }
   const cropStock = (k, unit) => Math.max(0, Object.values(stock).filter(s=>s.key==='crop:'+k).reduce((sum,s)=>sum+(convertQty(s.qty, s.unit, unit) ?? 0), 0));
   return {es, inn, out, due, dueN, byCat, stock, months, fields, cropStock, unassignedSprays};
@@ -1674,7 +1692,7 @@ R.farm = F => {
     ['money','money', t('net'), (pr<0?'−':'')+rs(Math.abs(pr))],
     ['records','rec', t('stock'), cs.length ? `${+cs[0].qty.toFixed(1)} ${uName(cs[0].unit)} ${cs[0].name}` : inStock ? `${inStock} ${t(inStock===1?'g_item':'g_items')}` : t('g_stock_none')],
     ['market','market', t('n_market'), best ? best.n : t('g_addprice')],
-    ['harvest','harvest', t('n_harvest'), nextP ? fd(nextP.when,{day:'numeric',month:'short'}) : growing ? `${ML()?growing.crop.ml:growing.crop.en} · ${t('g_ready')} ${fd(growing.ready,{day:'numeric',month:'short'})}` : Object.keys(F.fields).length ? t('g_checkwx') : t('g_plant')]
+    ['harvest','harvest', t('n_harvest'), nextP ? fd(nextP.when,{day:'numeric',month:'short'}) : growing ? `${ML()?growing.crop.ml:growing.crop.en} · ${t('g_ready')} ${fd(growing.ready,{day:'numeric',month:'short'})}` : Object.values(F.fields).some(f=>f.sow) ? t('g_checkwx') : t('g_plant')]
   ].map(([r,ic,l,v])=>`<a class="lk" href="#${r}">${I[ic]}<span>${esc(l)}</span><b>${esc(v)}</b></a>`).join('');
 };
 R.records = F => {
@@ -2599,8 +2617,8 @@ const plotSummary = (F, p) => {
 const progressHtml = pl => pl && pl.pct!=null && !pl.done ? `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pl.pct*100)}"><i style="width:${Math.round(Math.min(1,pl.pct)*100)}%"></i></div>` : '';
 
 const plotCard = (F, p) => {
-  const s = plotSummary(F, p), c = cropOf(p.crop) || s.pl?.crop;
-  const cropTxt = c ? (ML()?c.ml:c.en) + (p.variety ? ' · '+p.variety : '') : t('pl_addcrop');
+  const s = plotSummary(F, p), c = s.pl?.crop || cropOf(p.crop), sameCrop = c && c.k===p.crop;
+  const cropTxt = c ? (ML()?c.ml:c.en) + (p.variety && sameCrop ? ' · '+p.variety : '') : t('pl_addcrop');
   const bits = [areaText(p), num(s.f.sow?.qty) ? `${num(s.f.sow.qty)} ${t('pl_plants_s')}` : ''].filter(Boolean).join(' · ');
   const when = s.pl?.ready && !s.pl.done ? `${t('g_ready')} ${fd(s.pl.ready,{day:'numeric',month:'short',year:'numeric'})}` : '';
   return `<button class="card plotc" data-plot-open="${esc(p.id)}">
@@ -2612,14 +2630,14 @@ const plotCard = (F, p) => {
 };
 
 const plotDetail = (F, p) => {
-  const s = plotSummary(F, p), pl = s.pl, c = cropOf(p.crop) || pl?.crop;
+  const s = plotSummary(F, p), pl = s.pl, c = pl?.crop || cropOf(p.crop);
   const recs = F.es.filter(e => plotByName(e.field)?.id===p.id);
   const uses = {};
   for (const e of recs) if (e.type==='use' && num(e.qty)) { const k = itemName(e)+'|'+(e.unit||''); uses[k] = (uses[k]||0) + num(e.qty); }
   const plants = num(s.f.sow?.qty), net = s.inn - s.out;
   const row = (k,v) => v ? `<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>` : '';
   const facts_ = [
-    row('crop', c ? (ML()?c.ml:c.en) : t('pl_nocrop')), row('pl_variety', p.variety), row('pl_area', areaText(p)), row('pl_place', p.place),
+    row('crop', c ? (ML()?c.ml:c.en) : t('pl_nocrop')), row('pl_variety', c && c.k===p.crop ? p.variety : ''), row('pl_area', areaText(p)), row('pl_place', p.place),
     row('pl_plants', plants!=null ? String(plants) : ''), row('pl_planted', s.f.sow?.date ? fd(s.f.sow.date) : ''),
     row('pl_expected', pl?.ready && !pl.done ? `${p.harvestBy?'':'≈ '}${fd(pl.ready,{day:'numeric',month:'short',year:'numeric'})}` : ''),
     row('pl_harvested', pl?.done ? fd(pl.f.harvest.date) : ''),

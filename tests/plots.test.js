@@ -51,9 +51,34 @@ test('new records link to a plot only when there is one sensible answer', () => 
   assert.equal(named.field, 'North plot');
 });
 
-test('with only one plot, farm work goes to it', () => {
+test('with only one plot, only work that fits its crop goes to it', () => {
   const { T } = app({ prefs: { plots: [north] } });
   assert.equal(T.autoPlot({ type: 'use', item: 'Urea', qty: 1 }).field, 'North plot');
+  assert.equal(T.autoPlot({ type: 'spray', crop: 'banana', item: 'Mancozeb' }).field, 'North plot');
+  assert.equal(T.autoPlot({ type: 'spray', crop: 'paddy', item: 'Mancozeb' }).field, undefined);
+  assert.equal(T.autoPlot({ type: 'sow', crop: 'tapioca', item: 'Tapioca', qty: 50 }).field, undefined);
+});
+
+test("a newer planting record wins over the plot's setup", () => {
+  const { T } = app({ prefs: { plots: [north] }, entries: [
+    { id: 's2', date: '2026-12-10', type: 'sow', crop: 'banana', item: 'Banana', qty: 80, field: 'North plot' } ] });
+  const f = T.facts().fields['North plot'];
+  assert.equal(f.sow.date, '2026-12-10');
+  assert.equal(f.sow.qty, 80);
+});
+
+test('the did-you-mean helper leaves plot names alone', () => {
+  const { T } = app({ prefs: { plots: [{ ...north, name: 'വടക്കേ പറമ്പ്' }] } });
+  assert.equal(T.closeWord('വടക്കേ'), null);
+  assert.equal(T.closeWord('പറമ്പിൽ'), null);
+});
+
+test('real product names pass the spray check; a bare crop name does not', () => {
+  const { T } = app({});
+  const names = ['Neem oil', 'Mancozeb', 'Bordeaux mixture', 'Copper oxychloride', 'Coconut oil soap', 'Banana pseudostem trap', 'Pseudomonas', 'മാങ്കോസെബ്', 'വേപ്പെണ്ണ'];
+  const bad = names.filter(n => [...T.validateRecord({ date: '2026-12-01', type: 'spray', item: n, crop: 'paddy' })].includes('sprayItem'));
+  assert.deepEqual([...bad], []);
+  for (const n of ['Paddy', 'നെല്ല്', 'banana']) assert.ok([...T.validateRecord({ date: '2026-12-01', type: 'spray', item: n, crop: 'paddy' })].includes('sprayItem'), n);
 });
 
 test('the voice preview asks which plot, and a tap sets it', () => {
@@ -139,4 +164,12 @@ test('records written with an old plot name show the current plot name', () => {
   const { T } = app({ prefs: { plots: [north] } });
   assert.equal(T.fieldName('Vadakke parambu'), 'North plot');
   assert.match(T.sentenceEn({ type: 'use', item: 'Urea', qty: 1, unit: 'bag', field: 'vadakke parambu', date: '2026-12-01' }), /in North plot/);
+});
+
+test('a plot named in Malayalam matches the same place said in English or Manglish', () => {
+  const { T } = app({ prefs: { plots: [{ ...north, name: 'വടക്കേ പറമ്പ്', aliases: [] }, { ...field1, name: 'ഒന്നാം കണ്ടം' }] } });
+  assert.equal(T.plotByName('North plot').id, 'p1');
+  assert.equal(T.plotByName('vadakke parambu').id, 'p1');
+  assert.equal(T.plotByName('Field 1').id, 'p2');
+  assert.equal(T.plotByName('South plot'), null);
 });
