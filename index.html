@@ -634,6 +634,14 @@ button,a,input,select,textarea{touch-action:manipulation}
 .crow:first-child{border-top:0}.crow span{display:grid;gap:2px;min-width:0}.crow small{font-size:13.5px;color:var(--mute)}
 .crow .pbar{grid-column:1/-1;grid-row:2;display:block;margin:0;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.crow .pbar i{display:block;height:100%;background:var(--green);border-radius:99px}
 .crow em{grid-column:2;grid-row:1;font-style:normal;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+/* a long label wraps instead of running off a narrow phone */
+.btn{max-width:100%;white-space:normal;text-wrap:balance}
+button.say{min-height:40px}
+.tabbar a span{white-space:normal;text-align:center;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+/* Malayalam letters look smaller than English ones at the same size: no Malayalam text below 14px (menu labels 12.5px) */
+html:lang(ml) :is(small,dt,.src,.cnote,.ctag,.lbl,.cwarn span,.lk span,.psrc,.lab2,.wbig span,.wet span,.sync span,.mute,.crow small,.wxcard small){font-size:14px}
+html:lang(ml) .wet em{font-size:12.5px}
+html:lang(ml) :is(nav,.tabbar) a span,html:lang(ml) .spk>span{font-size:12.5px}
 .cmpriv{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13.5px;color:var(--mute);line-height:1.45}.cmpriv svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--green)}
 .cmsearch{display:grid;gap:10px}.cmsearch .rsel select[hidden]{display:none}
 .mcost{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13.5px}
@@ -1958,7 +1966,7 @@ R.market = F => {
     box.dataset.crop = key;
     box.innerHTML = `<div class="mrow hd"><span>${esc(t('mk'))}</span><span>${esc(per)}</span><span>${esc(t('truck'))}</span><span style="text-align:right">${esc(t('home'))}</span><span></span></div>` + S.prefs.markets.map((m,i)=>{const mm = ms.find(x=>x.i===i);return `<div class="mrow ${i===bestI?'best':''}"><div><span class="lab2">${esc(t('mk'))}</span><input data-mk="${i}" data-k="n" value="${esc(m.n)}" aria-label="${esc(t('mk'))}"></div><div><span class="lab2">${esc(per)}</span><input data-mk="${i}" data-k="p" type="number" min="0" inputmode="decimal" value="${esc(mm.p??'')}" aria-label="${esc(per)}"></div><div><span class="lab2">${esc(t('truck'))}</span><input data-mk="${i}" data-k="truck" type="number" min="0" inputmode="numeric" value="${esc(m.truck??'')}" aria-label="${esc(t('truck'))}"></div><div class="mnet"><span class="lab2">${esc(t('home'))}</span><span data-net="${i}">${mm.net!=null?rs(mm.net):esc(t('mk_nonet'))}</span></div><button class="x" data-delmk="${i}" aria-label="${esc(t('delete'))}">${I.x}</button><div class="mcost">${srcBadge(mm.src)||`<span class="psrc none">${esc(t('src_none'))}</span>`}<label><span>${esc(t('mk_comm'))}</span><input data-mk="${i}" data-k="comm" type="number" min="0" max="99" step="any" inputmode="decimal" value="${esc(m.comm??'')}" placeholder="0"></label><label><span>${esc(t('mk_other'))}</span><input data-mk="${i}" data-k="other" type="number" min="0" step="any" inputmode="numeric" value="${esc(m.other??'')}" placeholder="0"></label><span class="small mute" data-why="${i}">${esc(netWhy(mm))}</span></div></div>`;}).join('') + histHtml(c);
   }
-  const day = S.prefs.priceDay[c.k], src = S.prefs.priceSrc[c.k] || [];
+  const day = S.prefs.priceDay[c.k], src = srcs(S.prefs.priceSrc[c.k]);
   $('#offp').innerHTML = offHtml(c,unit);
   $('#psrc').innerHTML = day ? `${day==='sample'?esc(t('samplenote')):esc(fd(day))}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}${S.prefs.priceNote[c.k] && !/null|unavailable/i.test(S.prefs.priceNote[c.k])?`<br>${esc(S.prefs.priceNote[c.k])}`:''}` : '';
 };
@@ -2010,7 +2018,7 @@ R.weather = F => {
   $('#hours').innerHTML = hs.length ? hs.map(h=>`<div class="${num(h.rain)>=60||num(h.mm)>=1?'wet':''}"><span>${esc(hhmm(h.time))}</span>${I[h.sky==='rain'?'rain':h.sky]||''}<b>${esc(val(h.temp,'°'))}</b><span>${h.rain==null?esc(t('wx_na')):esc(h.rain)+'%'}</span>${num(h.mm)?`<i>${esc(h.mm)} mm</i>`:''}</div>`).join('') : `<p class="small mute">${esc(t(fw ? 'wx_nohours' : 'wx_empty'))}</p>`;
   const seen = new Set(), places = [S.prefs.place, ...(S.prefs.wxPlaces||[]), ...plots().map(p=>p.place)].map(x=>String(x||'').trim()).filter(x => { const k = lc(placeQ(x)); if (!x || seen.has(k)) return false; seen.add(k); return true; });
   $('#wplaces').innerHTML = places.length > 1 ? places.map(p=>`<button type="button" class="chip ${p===S.prefs.place?'on':''}" data-wplace="${esc(p)}" aria-pressed="${p===S.prefs.place}">${esc(p.split(',')[0])}</button>`).join('') : '';
-  const f = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null, src = f?.sources || [];
+  const f = S.prefs.forecast?.place===S.prefs.place ? S.prefs.forecast : null, src = srcs(f?.sources);
   $('#wsrc').innerHTML = f ? `${f.sample?esc(t('samplenote')):f.free?esc(t('wxfree')):esc(fd(f.at))} · ${esc(f.place||'')}${src.map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}` : '';
   const sprays = [...Object.values(F.fields).filter(f=>!f.harvest).flatMap(f=>f.sprays||[]), ...F.unassignedSprays];
   const rows = sprays.map(e=>{const sd = sprayEnd(e), ok = sd && sd<=today(); return row('shield', esc(e.field?fieldName(e.field):t('sprayfield')), `${esc(e.item||t('ty_spray'))} · ${esc(t('sprayed_on'))} ${esc(fd(e.date))}`, `<span class="pill ${ok?'':'gold'}">${esc(!sd?t('sprayunknown'):ok?t('safe_now'):t('safe_from')+' '+fd(sd,{day:'numeric',month:'short'}))}</span>`);});

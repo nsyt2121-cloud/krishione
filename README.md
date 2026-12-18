@@ -45,6 +45,14 @@ Each plot has a name, location, area (acres, cents or hectares), crop, variety, 
 - Ask AI: questions about your own farm are answered only from facts the app works out from your records.
 - Community: search, crop and district filters over the latest posts, and a note on what is public.
 
+## Offline, uploads and security
+
+- Saving never waits for the internet. Each record is shown as saved on this phone, waiting to upload, or failed to upload (kept on the phone, with Try again). A record is only removed from the phone's list once the account has it.
+- The app opens from its saved copy when there is no internet, and after 4 seconds on a weak signal.
+- The database refuses every request that is not from the signed-in farmer (checked: unsigned reads return 403). Farm records and settings are readable only by their owner (firestore.rules).
+- The AI endpoint refuses requests from other websites, refuses broken requests, and slows down one address after 60 calls in 10 minutes. Keys stay in Vercel's environment.
+- Known limit: settings (including plots) are saved as one document, so two phones editing at the same moment keep the last save.
+
 ## Tests
 
 `npm test` runs the automated tests in `tests/`. They load the real `index.html` in jsdom and check records, money, stock, calculators, plots and the pages. Speech recognition, sign-in and the live AI are not covered by these tests.

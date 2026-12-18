@@ -10,6 +10,18 @@ You only help with farming: understanding what a farmer said (in any Kerala dial
 If a request is not about farming, reply with JSON {"kind":"unclear"} and nothing else.
 Follow the output format the request asks for exactly: reply with only the JSON object, no extra text. Never invent numbers.`;
 
+// Abuse limits. Best effort: each server instance counts on its own, so this slows a misuser down, it is not a hard quota.
+const WINDOW_MS = 10 * 60 * 1000, MAX_CALLS = 60, hits = new Map();
+const limited = ip => {
+  const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < WINDOW_MS);
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
+  return list.length > MAX_CALLS;
+};
+const clientIp = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+// a browser on another website may not use this endpoint (tools without a browser can still send no Origin)
+const otherSite = req => { const o = req.headers.origin; if (!o) return false; try { return new URL(o).host !== req.headers.host; } catch (e) { return true; } };
+
 const json = (res, status, body) => { res.status(status).setHeader("content-type", "application/json"); res.send(JSON.stringify(body)); };
 
 /* ---------- Gemini (free tier) ---------- */
@@ -127,7 +139,11 @@ export default async function handler(req, res) {
   const code = process.env.APP_ACCESS_CODE;
   if (code && req.headers["x-access-code"] !== code) return json(res, 401, { error: "access_code" });
 
-  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  if (otherSite(req)) return json(res, 403, { error: "origin" });
+  if (limited(clientIp(req))) return json(res, 429, { error: "rate_limited" });
+  let body;
+  try { body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {}); } catch (e) { return json(res, 400, { error: "body" }); }
+  if (!body || typeof body !== "object") return json(res, 400, { error: "body" });
 
   // a voice recording to write down
   if (body.audio) {
