@@ -1744,7 +1744,12 @@ const sendChat = async text => {
   if (!online()) { toast(t('nonet')); return; }
   chat.push({r:'me', t:text, at:Date.now()}); chatBusy = true; saveChat(); R.ask();
   try {
-    const res = await sJson(chatPrompt(text));
+    const p = chatPrompt(text);
+    let res;
+    for (let i = 0; ; i++) { // the free AI tier is sometimes busy for a moment: wait and try again
+      try { res = await sJson(p); break; }
+      catch (e) { if (i>=2 || !['api','failed','offline'].includes(e?.code) && !(e instanceof SyntaxError)) throw e; await new Promise(r=>setTimeout(r, 2500*(i+1))); }
+    }
     const reply = typeof res?.reply === 'string' && res.reply.trim() ? res.reply.trim() : (res?.kind==='unclear' ? t('ask_off') : null);
     chat.push(reply ? {r:'ai', t:reply, at:Date.now()} : {r:'ai', t:t('ask_fail'), err:true});
   } catch (e) { const m = errMsg(e); chat.push({r:'ai', t: m===t('aifail') ? t('ask_fail') : m, err:true}); }
