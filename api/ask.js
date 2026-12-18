@@ -49,7 +49,7 @@ async function transcribeGemini(audio) {
   const body = {
     contents: [{ role: "user", parts: [
       { inline_data: { mime_type: audio.mime, data: audio.data } },
-      { text: "A farmer in Kerala is speaking, in Malayalam (any dialect), Manglish or English. Write down exactly what they said, in the same language: Malayalam words in Malayalam script, English words as spoken, numbers as digits. Reply with only the words said. If nothing is said, reply with nothing." },
+      { text: "A farmer in Kerala is speaking, in Malayalam (any dialect), Manglish or English. Write down exactly what they said, in the same language: Malayalam words in Malayalam script, English words as spoken, numbers as digits (രണ്ട് -> 2). They talk about farm work, so expect words like: ഏത്തപ്പഴം, ഏത്തക്കായ, നേന്ത്രൻ, വാഴക്കുല, കുല, കപ്പ, കൊള്ളി, മരച്ചീനി, നെല്ല്, തേങ്ങ, അടയ്ക്ക, കുരുമുളക്, റബ്ബർ, ഇഞ്ചി, മഞ്ഞൾ, ചേന, പയർ, വെണ്ടയ്ക്ക, പാവയ്ക്ക, യൂറിയ, പൊട്ടാഷ്, ഫാക്ടംഫോസ്, ചാണകം, കുമ്മായം, മരുന്ന്, കിലോ, ക്വിന്റൽ, ചാക്ക്, ലിറ്റർ, രൂപ, കിട്ടി, വിറ്റു, വാങ്ങി, മേടിച്ചു, പിഴുതു, കൊയ്തു, വെട്ടി, നട്ടു, തളിച്ചു, കൂലി, ഇന്നലെ, കണ്ടം, പറമ്പ്. Prefer these spellings when the sound is close. Reply with only the words said. If nothing is said, reply with nothing." },
     ] }],
     generationConfig: { temperature: 0, maxOutputTokens: 1024 },
   };

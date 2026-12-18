@@ -98,6 +98,21 @@
       };
       mr.start(1000);
       timer = setTimeout(() => { if (mr && mr.state === 'recording') mr.stop(); }, 60000);
+      // stop by itself after ~1.6 s of quiet once the farmer has spoken
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), an = ac.createAnalyser();
+        ac.createMediaStreamSource(stream).connect(an); an.fftSize = 1024;
+        const buf = new Uint8Array(an.fftSize); let spoke = false, quietSince = 0, floor = 0, n = 0;
+        const iv = setInterval(() => {
+          if (!mr || mr.state !== 'recording') { clearInterval(iv); ac.close().catch(() => {}); return; }
+          an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) * (v - 128);
+          const level = Math.sqrt(sum / buf.length), now = performance.now();
+          if (n < 4) { floor = Math.max(floor, level); n++; }            // first ~0.25 s: room noise
+          const loud = level > Math.max(6, floor * 1.8);
+          if (loud) { spoke = true; quietSince = 0; }
+          else if (spoke) { if (!quietSince) quietSince = now; else if (now - quietSince > 1600) { clearInterval(iv); mr.stop(); return; } }
+        }, 60);
+      } catch (e) {}
       cb.s({ state: 'listening' });
     }
 

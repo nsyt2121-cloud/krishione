@@ -883,7 +883,7 @@ const uName = u => UNITS[u] ? UNITS[u][ML()?1:0] : (u||'');
 const CROPS = [
   {k:'paddy', en:'Paddy', ml:'നെല്ല്', days:120, unit:'quintal', syn:['paddy','rice','nellu','nell','nelu','njaru','നെല്ല്','നെൽ','നെല്ല','ഞാറ്','ഞാറ']},
   {k:'tapioca', en:'Tapioca', ml:'കപ്പ', days:270, unit:'quintal', syn:['tapioca','cassava','kappa','kolli','kolly','maracheeni','marachini','poola','cheeni','chini','kuchikizhangu','kizhangu','കപ്പ','കൊള്ളി','മരച്ചീനി','പൂള','ചീനി','കുച്ചിക്കിഴങ്ങ്','കപ്പക്കിഴങ്ങ്','ചീനിക്കിഴങ്ങ്','കിഴങ്ങ്']},
-  {k:'banana', en:'Banana', ml:'വാഴക്കുല', days:300, unit:'bunch', syn:['banana','plantain','nendran','vazha','vaazha','kaaya','kaya','ethakka','ethapazham','pazham','kula','വാഴ','വാഴക്കുല','കായ','ഏത്തക്കായ','ഏത്തവാഴ','നേന്ത്രൻ','നേന്ത്രക്കായ','കുല','പഴം','പൂവൻ','ഞാലിപ്പൂവൻ','റോബസ്റ്റ']},
+  {k:'banana', en:'Banana', ml:'ഏത്തപ്പഴം', days:300, unit:'bunch', syn:['banana','plantain','nendran','vazha','vaazha','kaaya','kaya','ethakka','ethapazham','pazham','kula','വാഴ','വാഴക്കുല','കായ','ഏത്തക്കായ','ഏത്തവാഴ','നേന്ത്രൻ','നേന്ത്രക്കായ','കുല','പഴം','പൂവൻ','ഞാലിപ്പൂവൻ','റോബസ്റ്റ','ഏത്തപ്പഴം','ഏത്തപഴം','എത്തപ്പഴം','ഏത്തക്ക','എത്തക്ക','ഏത്തക്കുല','നേന്ത്രപ്പഴം','വാഴപ്പഴം','കായക്കുല','ethappazham','ethakkula','nenthran','nendram']},
   {k:'coconut', en:'Coconut', ml:'തേങ്ങ', days:0, unit:'nut', syn:['coconut','thenga','theng','thengu','nalikeram','copra','kopra','തേങ്ങ','തെങ്ങ്','നാളികേരം','കൊപ്ര']},
   {k:'arecanut', en:'Arecanut', ml:'അടയ്ക്ക', days:0, unit:'kg', syn:['arecanut','areca','adakka','adaykka','kavungu','pakku','supari','അടയ്ക്ക','അടക്ക','കവുങ്ങ്','പാക്ക്','കൊട്ടടയ്ക്ക']},
   {k:'pepper', en:'Pepper', ml:'കുരുമുളക്', days:0, unit:'kg', syn:['pepper','kurumulaku','kurumulak','kurumolak','കുരുമുളക്','കുരുമൊളക്','മുളക് കൊടി']},
@@ -926,16 +926,17 @@ const INPUTS = [
 const VERBS = {
   spray:['sprayed','spray','thalichu','thelichu','marunnadichu','adichu','തളിച്ചു','തളിച്ച്','തെളിച്ചു','മരുന്നടിച്ചു','അടിച്ചു','അടിച്ച്','സ്പ്രേ'],
   sow:['sowed','sown','planted','transplanted','vithachu','nattu','nadu','vechu','വിതച്ചു','വിതച്ച്','നട്ടു','നട്ട്','നട്ടത്','കുഴിച്ചിട്ടു','വെച്ചു'],
-  harvest:['harvested','harvest','plucked','tapped','koythu','koyth','pizhuthu','parichu','paricchu','vetti','eduthu','ittu','കൊയ്തു','കൊയ്ത്','കൊയ്ത്ത്','പിഴുതു','പിഴുത്','പറിച്ചു','പറിച്ച്','വെട്ടി','എടുത്തു','എടുത്ത്','ഇട്ടു','ഇടീച്ചു','ടാപ്പ്'],
+  harvest:['harvested','harvest','got from','vilavu','vilaveduthu','വിളവ്','വിളവെടുത്തു','plucked','tapped','koythu','koyth','pizhuthu','parichu','paricchu','vetti','eduthu','ittu','കൊയ്തു','കൊയ്ത്','കൊയ്ത്ത്','പിഴുതു','പിഴുത്','പറിച്ചു','പറിച്ച്','വെട്ടി','എടുത്തു','എടുത്ത്','ഇട്ടു','ഇടീച്ചു','ടാപ്പ്'],
   sale:['sold','sell','vittu','vitt','koduthu','kodutthu','വിറ്റു','വിറ്റ്','കൊടുത്തു','കൊടുത്ത്','കച്ചവടം'],
   purchase:['bought','buy','purchased','vaangi','vangi','vaangichu','vangichu','medichu','medicchu','വാങ്ങി','വാങ്ങിച്ചു','വാങ്ങിച്ച്','മേടിച്ചു','മേടിച്ച്','മേടിച്ചത്'],
   use:['applied','used','put','ittu','vithari','ഉപയോഗിച്ചു','ചേർത്തു','വിതറി','ഇട്ടു','ഇട്ട്','വളമിട്ടു'],
-  income:['subsidy','got','kitti','കിട്ടി','സബ്സിഡി']
+  income:['subsidy','got','kitti','kitty','കിട്ടി','കിട്ടീ','കിട്ടിയെ','ലഭിച്ചു','സബ്സിഡി']
 };
 const NUMW = {'ഒന്നര':1.5,'ഒന്ന്':1,'ഒരു':1,'രണ്ടര':2.5,'രണ്ട്':2,'മൂന്ന്':3,'നാല്':4,'അഞ്ച്':5,'ആറ്':6,'ഏഴ്':7,'എട്ട്':8,'ഒമ്പത്':9,'ഒൻപത്':9,'പത്ത്':10,'പതിനൊന്ന്':11,'പന്ത്രണ്ട്':12,'പതിനഞ്ച്':15,'ഇരുപത്':20,'ഇരുപത്തഞ്ച്':25,'മുപ്പത്':30,'നാല്പത്':40,'നാൽപത്':40,'അമ്പത്':50,'അൻപത്':50,'അറുപത്':60,'എഴുപത്':70,'എൺപത്':80,'തൊണ്ണൂറ്':90,'നൂറ്':100,'ഇരുനൂറ്':200,'മുന്നൂറ്':300,'നാനൂറ്':400,'അഞ്ഞൂറ്':500,'അറുനൂറ്':600,'എഴുനൂറ്':700,'എണ്ണൂറ്':800,'തൊള്ളായിരം':900,'ആയിരം':1000,'രണ്ടായിരം':2000,'മൂവായിരം':3000,'നാലായിരം':4000,'അയ്യായിരം':5000,'ആറായിരം':6000,'ഏഴായിരം':7000,'എണ്ണായിരം':8000,'ഒമ്പതിനായിരം':9000,'പതിനായിരം':10000,'ഇരുപതിനായിരം':20000,'ലക്ഷം':100000,
   'onnara':1.5,'onnu':1,'oru':1,'randara':2.5,'randu':2,'moonnu':3,'munnu':3,'naalu':4,'nalu':4,'anchu':5,'aaru':6,'ezhu':7,'ettu':8,'onpathu':9,'pathu':10,'irupathu':20,'muppathu':30,'nalpathu':40,'anpathu':50,'ambathu':50,'nooru':100,'irunooru':200,'munnooru':300,'naanooru':400,'anjooru':500,'aayiram':1000,'ayiram':1000,'randayiram':2000,'moovayiram':3000,'naalayiram':4000,'ayyayiram':5000,'pathinayiram':10000,'lakh':100000,'laksham':100000,
-  'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'twenty':20,'fifty':50,'hundred':100,'thousand':1000};
+  'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'twenty':20,'fifty':50,'hundred':100,'thousand':1000};
 for (const k of Object.keys(NUMW)) if (k.endsWith('ം')) NUMW[k.slice(0,-1)+'ത്ത'] = NUMW[k];
+Object.assign(NUMW, {'ഒന്നു':1,'രണ്ടു':2,'മൂന്നു':3,'നാലു':4,'അഞ്ചു':5,'ആറു':6,'ഏഴു':7,'എട്ടു':8,'ഒമ്പതു':9,'പത്തു':10,'നൂറു':100,'ഒരഞ്ച്':5,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'randu':2,'moonnu':3,'naalu':4,'anju':5,'pathu':10});
 const NUMK = Object.keys(NUMW).sort((a,b)=>b.length-a.length);
 const UNITW = [['quintal',['quintal','qtl','ക്വിന്റൽ','ക്വിന്റല്','ക്വിന്റലിന്']],['bag',['bag','sack','chakku','chaakku','ചാക്ക്','ബാഗ്']],['kg',['kg','kilo','കിലോ','കി.ഗ്രാം']],['litre',['litre','liter','ltr','ലിറ്റർ','ലിറ്റര്']],['bunch',['bunch','kula','കുല']],['nut',['nos','ennam','എണ്ണം']],['ton',['ton','tonne','ടൺ']]];
 const MONEYW = ['₹','rs','rupee','roopa','rupa','urupika','രൂപ','ഉറുപ്പിക','റുപ്പിക'];
@@ -1002,6 +1003,7 @@ const typeAndFill = (raw, s, crop, input, qty, unit, amount, rest) => {
   else if (input && input.cat === 'fertiliser' && has('use')) type = 'use';
   else if (has('sow') && (crop || input?.cat === 'seed')) type = 'sow';
   else if (crop && has('harvest')) type = 'harvest';
+  else if (crop && has('income') && amount == null && (qty != null || rest.length)) type = 'harvest';
   else if (has('use') && input) type = 'use';
   else if (has('income') && amount != null) type = 'income';
   if (!type) return null;
@@ -1387,7 +1389,7 @@ const summary = F => JSON.stringify({today: iso(today()), acres: S.prefs.acres, 
   fields: Object.keys(F.fields).map(n=>{const p=plan(F,n);return p?{field:n, crop:p.crop.k, planted:p.f.sow?.date, harvested:!!p.done, readyPct:p.pct!=null?Math.round(p.pct*100):null, sprayed:p.f.spray?.date||null, suggestedHarvest:p.when?iso(p.when):null}:{field:n};}),
   markets: S.prefs.markets, forecast: fc().slice(0,7),
   recent: F.es.slice(0,30).map(e=>({date:e.date,type:e.type,crop:e.crop,field:e.field,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,category:e.category}))});
-const GLOSS = `Kerala dialects from Thiruvananthapuram to Kasaragod, Manglish (Malayalam in English letters), English, and speech-recognition mistakes are all normal; read them generously. Same thing, different places: tapioca = kappa/kolli/maracheeni/poola/cheeni/kuchikizhangu; banana = vazha/kaaya/ethakka/nendran/kula (bunch); arecanut = adakka/kavungu/pakku; coconut = thenga/nalikeram (count in nos); pepper = kurumulaku; urad = uzhunnu; long bean = payar/achinga; okra = vendakka; bitter gourd = pavakka/kaipakka. Verbs: bought = vaangi/vangichu/medichu; sold = vittu, koduthu (to a trader or society); harvested = koythu (paddy), pizhuthu/eduthu (tapioca, ginger, yam), vetti (banana bunch; rubber tapping), ittu/paricchu (coconut, vegetables); sprayed = thalichu/marunnadichu/adichu; planted = nattu/vithachu/njaru nattu/vechu; applied fertiliser = valam ittu; wages = kooli/pani/panikkar/thozhilurappu; sack = chaakku; yesterday = innale; day before yesterday = minnanu/miniyannu/minjanu. Fields: kandam/vayal/padam (paddy field), parambu/thottam (garden); "onnam kandam" = Field 1, "randam kandam" = Field 2, "vadakke parambu" = North plot (also South/East/West plot).`;
+const GLOSS = `Kerala dialects from Thiruvananthapuram to Kasaragod, Manglish (Malayalam in English letters), English, and speech-recognition mistakes are all normal; read them generously. Same thing, different places: tapioca = kappa/kolli/maracheeni/poola/cheeni/kuchikizhangu; banana = vazha/kaaya/ethakka/nendran/kula (bunch); arecanut = adakka/kavungu/pakku; coconut = thenga/nalikeram (count in nos); pepper = kurumulaku; urad = uzhunnu; long bean = payar/achinga; okra = vendakka; bitter gourd = pavakka/kaipakka. kitti/കിട്ടി (got) with a crop amount and no money = harvested from the farm ("2 കിലോ ഏത്തപ്പഴം കിട്ടി" = harvested 2 kg banana); with money it is income. Banana also = ഏത്തപ്പഴം/ethapazham/ethakka/nendran/poovan/robusta. Verbs: bought = vaangi/vangichu/medichu; sold = vittu, koduthu (to a trader or society); harvested = koythu (paddy), pizhuthu/eduthu (tapioca, ginger, yam), vetti (banana bunch; rubber tapping), ittu/paricchu (coconut, vegetables); sprayed = thalichu/marunnadichu/adichu; planted = nattu/vithachu/njaru nattu/vechu; applied fertiliser = valam ittu; wages = kooli/pani/panikkar/thozhilurappu; sack = chaakku; yesterday = innale; day before yesterday = minnanu/miniyannu/minjanu. Fields: kandam/vayal/padam (paddy field), parambu/thottam (garden); "onnam kandam" = Field 1, "randam kandam" = Field 2, "vadakke parambu" = North plot (also South/East/West plot).`;
 const understand = async (text, extra='') => {
   const F = facts();
   const prompt = `You are KrishiOne, the farm record keeper for a small farmer in Kerala.
@@ -1443,6 +1445,8 @@ const savePending = async () => {
   toast(`${t('saved')} · ${n}`); burst($('#send')); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
 };
 const runUnderstand = async (text, extra='') => {
+  // quick path: a short, complete note is understood on the phone at once, no waiting for the AI
+  if (!extra) { const q = localParse(text); if (q && (q.item || q.crop) && (q.qty != null || q.amount != null) && tokenize(text).length <= 10) { q.offline = false; pending = {text, records:[q], offline:false}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; } }
   thinking(); let failed = false, busyErr = false;
   if (sample && online()) {
     try {
