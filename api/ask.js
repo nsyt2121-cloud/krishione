@@ -1,32 +1,53 @@
-// KrishiOne AI endpoint: the page sends a task, Claude answers.
-// The Anthropic API key lives only in Vercel's environment (ANTHROPIC_API_KEY).
+// KrishiOne AI endpoint: the page sends a task, an AI model answers.
+// Free by default: Google Gemini's free tier (GEMINI_API_KEY from aistudio.google.com).
+// Optional: Claude (ANTHROPIC_API_KEY) if no Gemini key is set.
+// Keys live only in Vercel's environment, never in the page.
 import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic();
-const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
 const MAX_PROMPT = 12000;
-
 const SYSTEM = `You are the AI engine of KrishiOne, a farm record and decision app for small farmers in Kerala, India.
 You only help with farming: understanding what a farmer said (in any Kerala dialect, Manglish or English), their farm records, crop and market prices, weather, and farming advice.
 If a request is not about farming, reply with JSON {"kind":"unclear"} and nothing else.
-Follow the output format the request asks for exactly. Never invent numbers.`;
+Follow the output format the request asks for exactly: reply with only the JSON object, no extra text. Never invent numbers.`;
 
 const json = (res, status, body) => { res.status(status).setHeader("content-type", "application/json"); res.send(JSON.stringify(body)); };
 
-export default async function handler(req, res) {
-  if (req.method !== "POST") return json(res, 405, { error: "method" });
+/* ---------- Gemini (free tier) ---------- */
+async function askGemini(prompt, webSearch) {
+  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const body = {
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
+  };
+  // Google Search grounding for prices and weather; JSON mode for everything else
+  if (webSearch) body.tools = [{ google_search: {} }];
+  else body.generationConfig.responseMimeType = "application/json";
 
-  const code = process.env.APP_ACCESS_CODE;
-  if (code && req.headers["x-access-code"] !== code) return json(res, 401, { error: "access_code" });
-  if (!process.env.ANTHROPIC_API_KEY) return json(res, 503, { error: "no_key" });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify(body),
+  });
+  if (r.status === 429) return { status: 429, body: { error: "rate_limited" } };
+  if (r.status === 400 || r.status === 401 || r.status === 403) return { status: 503, body: { error: "bad_key" } };
+  if (!r.ok) return { status: 502, body: { error: "api", status: r.status } };
 
-  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-  const prompt = String(body.prompt || "");
-  const webSearch = body.webSearch === true;
-  if (!prompt || prompt.length > MAX_PROMPT) return json(res, 400, { error: "prompt" });
+  const data = await r.json();
+  const cand = data.candidates?.[0];
+  if (!cand) return { status: 422, body: { error: "refusal" } };
+  const text = (cand.content?.parts || []).map((p) => p.text || "").join("");
+  const sources = (cand.groundingMetadata?.groundingChunks || [])
+    .map((c) => c.web).filter((w) => w?.uri?.startsWith("https://"))
+    .slice(0, 6).map((w) => ({ url: w.uri, title: w.title || "" }));
+  return { status: 200, body: { text, sources, ai: "gemini" } };
+}
 
+/* ---------- Claude (optional, paid API) ---------- */
+async function askClaude(prompt, webSearch) {
+  const client = new Anthropic();
   const params = {
-    model: MODEL,
+    model: process.env.AI_MODEL || "claude-opus-5-5",
     max_tokens: 16000,
     system: SYSTEM,
     output_config: { effort: webSearch ? "medium" : "low" },
@@ -35,17 +56,14 @@ export default async function handler(req, res) {
     messages: [{ role: "user", content: prompt }],
   };
   if (webSearch) params.tools = [{ type: "web_search_20260318", name: "web_search", max_uses: 5, user_location: { type: "approximate", country: "IN", region: "Kerala" } }];
-
   try {
     let response;
-    // web search can pause a long turn; continue it a few times
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 4; i++) { // web search can pause a long turn; continue it
       response = await client.beta.messages.create(params);
       if (response.stop_reason !== "pause_turn") break;
       params.messages = [...params.messages, { role: "assistant", content: response.content }];
     }
-    if (response.stop_reason === "refusal") return json(res, 422, { error: "refusal" });
-
+    if (response.stop_reason === "refusal") return { status: 422, body: { error: "refusal" } };
     const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     const sources = [];
     for (const b of response.content) {
@@ -53,11 +71,33 @@ export default async function handler(req, res) {
         for (const r of b.content) if (r.url && sources.length < 6) sources.push({ url: r.url, title: r.title || "" });
       }
     }
-    return json(res, 200, { text, sources });
+    return { status: 200, body: { text, sources, ai: "claude" } };
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) return json(res, 429, { error: "rate_limited" });
-    if (error instanceof Anthropic.AuthenticationError) return json(res, 503, { error: "bad_key" });
-    if (error instanceof Anthropic.APIError) return json(res, 502, { error: "api", status: error.status });
+    if (error instanceof Anthropic.RateLimitError) return { status: 429, body: { error: "rate_limited" } };
+    if (error instanceof Anthropic.AuthenticationError) return { status: 503, body: { error: "bad_key" } };
+    if (error instanceof Anthropic.APIError) return { status: 502, body: { error: "api", status: error.status } };
+    throw error;
+  }
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return json(res, 405, { error: "method" });
+
+  const code = process.env.APP_ACCESS_CODE;
+  if (code && req.headers["x-access-code"] !== code) return json(res, 401, { error: "access_code" });
+
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  const prompt = String(body.prompt || "");
+  const webSearch = body.webSearch === true;
+  if (!prompt || prompt.length > MAX_PROMPT) return json(res, 400, { error: "prompt" });
+
+  try {
+    let out;
+    if (process.env.GEMINI_API_KEY) out = await askGemini(prompt, webSearch);
+    else if (process.env.ANTHROPIC_API_KEY) out = await askClaude(prompt, webSearch);
+    else return json(res, 503, { error: "no_key" });
+    return json(res, out.status, out.body);
+  } catch (e) {
     return json(res, 500, { error: "server" });
   }
 }

@@ -1442,7 +1442,7 @@ const savePending = async () => {
   toast(`${t('saved')} · ${n}`); burst($('#send')); if (fromVoice) speak(ML()?'സേവ് ചെയ്തു':'Saved');
 };
 const runUnderstand = async (text, extra='') => {
-  thinking(); let failed = false;
+  thinking(); let failed = false, busyErr = false;
   if (sample && online()) {
     try {
       const r = await understand(text, extra);
@@ -1459,12 +1459,13 @@ const runUnderstand = async (text, extra='') => {
       showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><p>${esc(t('aifail'))}</p></div>`); if (fromVoice) speak(t('aifail'));
       return;
     } catch(e) {
-      if (e?.code === 'rate_limited') { showResult(`<div class="result"><p>${esc(t('busy'))}</p></div>`); return; }
+      if (e?.code === 'rate_limited') busyErr = true;
       if (e?.code === 'not_granted') sample = null; else failed = true;
     }
   }
   const local = localParse(text);
   if (local) { pending = {text, records:[local], offline:true}; drawPending(); if (fromVoice) speak(confirmText() + (ML()?'. ശരിയാണോ?':'. Is that right?')); return; }
+  if (busyErr) { showResult(`<div class="result"><p>${esc(t('busy'))}</p></div>`); return; }
   if (!online() || failed) { enqueue(text); showResult(`<div class="result"><p>${esc(t('queued'))}</p></div>`); return; }
   showResult(`<div class="result"><p class="heard">${esc(t('youSaid'))}: <q>${esc(text)}</q></p><p>${esc(t('aifail'))}</p><div class="acts"><button class="btn ghost sm" id="toForm">${esc(t('byhand'))}</button></div></div>`);
 };
